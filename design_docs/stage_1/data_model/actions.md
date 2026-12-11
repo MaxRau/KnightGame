@@ -1,4 +1,4 @@
-Every action increases one or more subskills. There is a timer, time taken can be affected by attributes. There is a success rate, which again is based on attributes. Actions can only be taken in particular locations. Actions may be grayed out if not yet available, in which case the unlock conditions should be visible to the player.
+Every action increases one or more subskills. There is a action time (suggest better name), ticks taken can be affected by attributes. There is a success rate, which again is based on attributes. Actions can only be taken in particular locations. Actions may be grayed out if not yet available, in which case the unlock conditions should be visible to the player.
 
 Actions can produce items or coins in the player inventory. Actions can increase standing with NPCs or factions (tbd). There should be a table of possible items produced and their probability
 
