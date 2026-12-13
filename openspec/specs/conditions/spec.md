@@ -1,0 +1,52 @@
+# conditions Specification
+
+## Purpose
+
+Defines one declarative format for unlock and requirement conditions, shared by actions, moves, subskills and items, which can be both evaluated against the game state and shown to the player.
+
+## Requirements
+
+### Requirement: Condition tree format
+A condition SHALL be a JSON tree of `all` nodes (every child must hold), `any` nodes (at least one child must hold) and leaf nodes. An absent condition SHALL always hold.
+
+#### Scenario: Nested condition
+- **WHEN** a condition is `{ "all": [ A, { "any": [ B, C ] } ] }` and A and C hold but B does not
+- **THEN** the condition holds
+
+#### Scenario: Absent condition
+- **WHEN** an action defines no unlock condition
+- **THEN** the action is unlocked
+
+### Requirement: Stage 1 leaf types
+The following leaf types SHALL be supported:
+- `subskill` with `minLevel`
+- `attribute` with `min`, using the effective value
+- `item` with `count`, the owned quantity
+- `visited`, a location id
+- `flag`, a story flag that is set or unset, defined in content with a display label
+
+#### Scenario: Subskill leaf
+- **WHEN** a leaf is `{ "subskill": "herbalism.farming", "minLevel": 2 }` and farming is level 2
+- **THEN** the leaf holds
+
+#### Scenario: Item leaf
+- **WHEN** a leaf is `{ "item": "tool.sickle", "count": 1 }` and the player owns none
+- **THEN** the leaf does not hold
+
+#### Scenario: Flag leaf
+- **WHEN** a leaf is `{ "flag": "met_hermit" }` and that flag has never been set
+- **THEN** the leaf does not hold
+
+### Requirement: Extensible leaf types
+The condition format SHALL allow new leaf types to be added (for example faction rank, quest completion, NPC affinity in stage 2) without changing the meaning of existing conditions.
+
+#### Scenario: Unknown leaf rejected at load
+- **WHEN** content uses a leaf type the game does not support
+- **THEN** content loading fails, naming the unsupported leaf type
+
+### Requirement: Human-readable labels
+Every condition leaf SHALL produce a human-readable label from a text-catalog template, filled with display names, never ids (for example "Farming level 2", "Visited Forest"). Evaluating a condition SHALL report each leaf's label and whether it is met, so that locked content can show what's missing.
+
+#### Scenario: Report unmet leaves
+- **WHEN** a move to the forest requires farming level 2 and the player has level 1
+- **THEN** the evaluation reports the label "Farming level 2" as unmet
