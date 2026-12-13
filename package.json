@@ -8,8 +8,9 @@
     "build": "bun scripts/build.ts",
     "build:test": "bun scripts/build.ts --test",
     "typecheck": "tsc --noEmit",
+    "lint": "bun scripts/lint.ts",
     "test": "bun test",
-    "e2e": "bun test ./e2e/smoke.e2e.ts"
+    "e2e": "E2E=1 bun test ./e2e/smoke.e2e.ts ./e2e/ui.e2e.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -17,6 +18,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.7",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
