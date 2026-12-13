@@ -30,6 +30,6 @@
 
 ## 5. End-to-end
 
-- [ ] 5.1 Add a Playwright test against the fixture build: click an action, set 100x through the hook, and assert the progress bar changes and a log line appears with no console errors; verify it passes locally and in CI
-- [ ] 5.2 Add a Playwright test that loads a headless-scenario state through the hook and asserts the Map and Inventory show it; verify it passes locally and in CI
-- [ ] 5.3 Keep the console-error smoke test against the real `data/` build; verify it passes in CI
+- [x] 5.1 Add a Playwright test against the fixture build: click an action, set 100x through the hook, and assert the progress bar changes and a log line appears with no console errors; verify it passes locally and in CI
+- [x] 5.2 Add a Playwright test that loads a headless-scenario state through the hook and asserts the Map and Inventory show it; verify it passes locally and in CI
+- [x] 5.3 Keep the console-error smoke test against the real `data/` build; verify it passes in CI
