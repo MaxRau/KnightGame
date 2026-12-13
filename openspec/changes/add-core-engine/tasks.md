@@ -55,6 +55,6 @@
 
 ## 9. CI and deploy
 
-- [ ] 9.1 Add a GitHub Actions workflow running install, typecheck, `bun test` and Playwright on push and PR; verify a green run on a test branch
-- [ ] 9.2 Add a GitHub Pages deploy job on push to `main`; verify the deployed page loads without console errors
+- [x] 9.1 Add a GitHub Actions workflow running install, typecheck, `bun test` and Playwright on push and PR; verify a green run on a test branch
+- [x] 9.2 Add a GitHub Pages deploy job on push to `main`; verify the deployed page loads without console errors
 - [x] 9.3 Write a short `README.md` covering dev, test and the data directory layout; verify the documented commands run as written
