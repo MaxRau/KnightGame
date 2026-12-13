@@ -12,8 +12,9 @@ bun run dev            # dev server with rebuild-on-change at http://localhost:3
 bun run build          # production build into dist/
 bun run build:test     # build with dev hooks (window.__game) into dist-test/, used by E2E tests
 bun run typecheck      # TypeScript, no emit
-bun test               # unit, content-validation, scenario and build tests
-bun run e2e            # browser smoke tests (Playwright)
+bun run lint           # no string literals in JSX under src/ui (all UI text comes from data/text/en.json)
+bun test               # unit, component (happy-dom), content-validation, scenario and build tests
+bun run e2e            # browser tests (Playwright): smoke on data/, UI tests on the fixture content
 ```
 
 Build against an extra content layer (for example the test fixtures) with `DATA_DIR`:
@@ -31,10 +32,11 @@ DATA_DIR=tests/fixtures/data bun run build:test
 | `src/text/` | The text layer: all player-visible text comes from here. |
 | `src/persistence/` | Save format, migrations, offline catch-up. |
 | `src/driver/` | Real-time driver (frames to ticks, autosave) and the dev-only `window.__game` hook. |
-| `src/ui/` | React UI. |
+| `src/ui/` | Prototype React UI: reads state only through `useGame(selector)` and changes it only through commands. Every string comes from the text layer. |
 | `data/` | All game content as JSON. |
 | `tests/` | Unit tests, scenario harness (`tests/test_data/*.json`), fixture content (`tests/fixtures/data`). |
 | `e2e/` | Browser tests. |
+| `tests/ui/` | Component tests (happy-dom + Testing Library, preloaded via `bunfig.toml`). |
 
 ## Content (`data/`)
 

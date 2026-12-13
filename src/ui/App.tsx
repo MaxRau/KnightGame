@@ -1,20 +1,50 @@
-/**
- * Placeholder UI shell. The prototype UI arrives in the add-prototype-ui change; this only
- * proves the app boots and renders a few values through the text layer.
- */
-import { useMemo, useSyncExternalStore } from "react";
+/** Root of the prototype UI: builds the store, text and log, then renders the shell. */
+import { useState } from "react";
 import type { Driver } from "../driver/driver.ts";
 import type { SessionStart } from "../persistence/save.ts";
-import { createText } from "../text/text.ts";
+import { createText, type TextOptions } from "../text/text.ts";
+import { formatDuration, joinList, summaryParts } from "./format.ts";
+import { createLogStore } from "./log.ts";
+import { OfflineDialog, showsOfflineDialog } from "./OfflineDialog.tsx";
+import { Shell } from "./Shell.tsx";
+import { createGameStore, GameContext, type GameContextValue, type Schedule } from "./store.ts";
+import { UiStateProvider } from "./uiState.tsx";
 
-export function App({ driver, session }: { driver: Driver; session: SessionStart }) {
-  const state = useSyncExternalStore(driver.subscribe, driver.getState);
-  const text = useMemo(() => createText(driver.content), [driver]);
+export interface AppProps {
+  driver: Driver;
+  session: SessionStart;
+  /** How store notifications are batched; defaults to once per animation frame. */
+  schedule?: Schedule;
+  textOptions?: TextOptions;
+}
+
+export function createGameContext(driver: Driver, schedule?: Schedule, textOptions?: TextOptions): GameContextValue {
+  const text = createText(driver.content, textOptions);
+  const log = createLogStore(text);
+  driver.onEvents((events) => log.pushEvents(events));
+  return { driver, store: createGameStore(driver, schedule), content: driver.content, text, log };
+}
+
+export function App({ driver, session, schedule, textOptions }: AppProps) {
+  const [ctx] = useState(() => {
+    const value = createGameContext(driver, schedule, textOptions);
+    const summary = session.status === "loaded" ? session.catchUp : null;
+    if (summary && showsOfflineDialog(summary)) {
+      const parts = summaryParts(summary, value.text);
+      if (parts.length > 0) {
+        value.log.push(value.text.t("log.catchUp", { time: formatDuration(value.text, summary.elapsedMs), details: joinList(value.text, parts) }));
+      }
+    }
+    return value;
+  });
+  const [dialogOpen, setDialogOpen] = useState(true);
+  const summary = session.status === "loaded" ? session.catchUp : null;
   return (
-    <main>
-      <h1>{state.characterName}</h1>
-      <p data-testid="location">{text.name("location", state.location)}</p>
-      {session.status === "broken" && <p role="alert">{text.t(session.reason === "newer" ? "save.newer" : "save.corrupt")}</p>}
-    </main>
+    <GameContext.Provider value={ctx}>
+      <UiStateProvider>
+        <Shell broken={session.status === "broken" ? session.reason : null} />
+        {dialogOpen && <OfflineDialog summary={summary} onClose={() => setDialogOpen(false)} />}
+      </UiStateProvider>
+    </GameContext.Provider>
   );
 }

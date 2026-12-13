@@ -1,0 +1,138 @@
+/* Prototype styling: deliberately minimal and throwaway (design D3). */
+:root {
+  --bg: #f6f3ec;
+  --panel: #fffdf8;
+  --border: #c9bfa8;
+  --text: #2b2620;
+  --muted: #8a8172;
+  --accent: #6b4f2a;
+  --ok: #2e7d32;
+  --bad: #c62828;
+  --rarity-common: #5f5f5f;
+  --rarity-uncommon: #2e7d32;
+  --rarity-rare: #1565c0;
+  --rarity-epic: #6a1b9a;
+  --rarity-legendary: #e65100;
+  --theme-bg: var(--panel);
+  --theme-border: var(--border);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body { margin: 0; }
+h2 { font-size: 1.2em; margin: 0.3em 0; }
+h3 { font-size: 1em; margin: 0.6em 0 0.2em; }
+ul, ol { margin: 0; padding-left: 1.2em; }
+button { font: inherit; cursor: pointer; }
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* ---------- six-region grid ---------- */
+.shell {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: auto auto 1fr 3rem;
+  grid-template-areas:
+    "top top top"
+    "left tabs right"
+    "left main right"
+    "bottom bottom bottom";
+  height: 100vh;
+  gap: 4px;
+  padding: 4px;
+  box-sizing: border-box;
+}
+.region { background: var(--panel); border: 1px solid var(--border); min-width: 0; min-height: 0; overflow: auto; }
+.region-top { grid-area: top; }
+.region-tabs { grid-area: tabs; }
+.region-main { grid-area: main; padding: 8px; background: var(--theme-bg); border-color: var(--theme-border); transition: background 0.4s, border-color 0.4s; }
+.region-left { grid-area: left; }
+.region-right { grid-area: right; }
+.region-bottom { grid-area: bottom; }
+.panel-body { padding: 6px; }
+
+/* Location themes: subtle background and border only. */
+.theme-farm, .theme-field { --theme-bg: #fbf8e9; --theme-border: #c8b76a; }
+.theme-forest, .theme-grove { --theme-bg: #eef5ec; --theme-border: #7fa877; }
+
+.top-bar { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
+.character-name { font-weight: bold; }
+.version { margin-left: auto; color: var(--muted); }
+.speed-control { display: inline-flex; gap: 2px; }
+.speed-active { font-weight: bold; outline: 2px solid var(--accent); }
+.alert { color: var(--bad); margin: 4px 8px; }
+
+.tab-bar { display: flex; gap: 2px; border-bottom: 1px solid var(--border); }
+.tab { border: none; background: none; padding: 4px 10px; }
+.tab-active { border-bottom: 2px solid var(--accent); font-weight: bold; }
+.locked { opacity: 0.5; }
+
+/* ---------- tooltips ---------- */
+.has-tip { position: relative; display: inline-block; }
+.has-tip > .tip {
+  display: none; position: absolute; z-index: 10; left: 0; top: 100%;
+  background: #2b2620; color: #fff; padding: 4px 6px; border-radius: 3px; white-space: nowrap;
+}
+.has-tip:hover > .tip, .has-tip:focus-within > .tip { display: block; }
+.tip .requirements, .tip .breakdown { display: flex; flex-direction: column; }
+.req-met { color: #9be29f; }
+.req-unmet { color: #ff9e9e; }
+
+/* ---------- action grid ---------- */
+.action-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.action-cell { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.action-cell > .has-tip { display: block; }
+.action-button { position: relative; width: 100%; padding: 10px 6px 12px; border: 1px solid var(--border); background: #fff; overflow: hidden; }
+.action-move { font-style: italic; }
+.action-button.active { border: 2px solid var(--accent); background: #f3e6cf; }
+.progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: #0001; }
+.progress-fill { display: block; height: 100%; background: var(--accent); }
+.progress-pulse .progress-fill { animation: pulse 0.6s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 0.4; } to { opacity: 1; } }
+.details-toggle { font-size: 0.8em; border: none; background: none; color: var(--muted); text-decoration: underline; }
+.popover { border: 1px solid var(--border); background: #fff; padding: 6px; box-shadow: 0 2px 6px #0002; }
+
+/* ---------- bars ---------- */
+.bar-wrap { display: inline-flex; align-items: center; gap: 4px; }
+.bar { display: inline-block; width: 80px; height: 8px; background: #0001; border: 1px solid var(--border); }
+.bar-fill { display: block; height: 100%; background: var(--accent); }
+.bar-label { font-size: 0.85em; color: var(--muted); }
+
+/* ---------- items ---------- */
+.item-controls { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; font-size: 0.9em; }
+.item-section ul, .pick-list, .attribute-list, .known-places, .event-log { list-style: none; padding: 0; }
+.item-row { padding: 3px 0; border-bottom: 1px dotted var(--border); }
+.item-actions { display: flex; gap: 4px; align-items: center; }
+.delete-count { width: 4em; }
+.rarity-common .item-name { color: var(--rarity-common); }
+.rarity-uncommon .item-name { color: var(--rarity-uncommon); }
+.rarity-rare .item-name { color: var(--rarity-rare); }
+.rarity-epic .item-name { color: var(--rarity-epic); }
+.rarity-legendary .item-name { color: var(--rarity-legendary); }
+.item-rarity { font-size: 0.8em; color: var(--muted); }
+.badge { font-size: 0.75em; border: 1px solid var(--accent); border-radius: 8px; padding: 0 5px; margin-left: 4px; }
+.hint { font-size: 0.85em; color: var(--muted); }
+.empty { color: var(--muted); }
+
+/* ---------- equipment ---------- */
+.slot-group ul { list-style: none; padding: 0; }
+.slot { display: flex; gap: 6px; align-items: center; padding: 2px 0; }
+.slot-name { min-width: 8em; color: var(--muted); }
+.missing-marker { color: var(--bad); }
+.picked { outline: 2px solid var(--accent); }
+.delta-up { color: var(--ok); }
+.delta-down { color: var(--bad); }
+
+/* ---------- skills ---------- */
+.outline, .outline ul { list-style: none; padding-left: 1em; }
+.outline-row { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.outline-toggle { border: none; background: none; padding: 0; text-align: left; }
+.outline-subskill.locked, .undiscovered { color: var(--muted); }
+.reward-marker { padding: 0 2px; }
+.reward-next { color: var(--accent); font-weight: bold; }
+
+/* ---------- log & dialog ---------- */
+.event-log li { padding: 2px 0; border-bottom: 1px dotted var(--border); }
+.dialog-backdrop { position: fixed; inset: 0; background: #0005; display: flex; align-items: center; justify-content: center; }
+.dialog { background: var(--panel); padding: 16px; border: 1px solid var(--border); min-width: 300px; max-height: 80vh; overflow: auto; }

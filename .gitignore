@@ -4,3 +4,4 @@ dist/
 *.log
 test-results/
 dist-test/
+dist-e2e-fixture/

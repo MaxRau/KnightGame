@@ -3,12 +3,12 @@ import { Glob } from "bun";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "../../scripts/build.ts";
+import { build, type BuildOptions } from "../../scripts/build.ts";
 
-async function bundleText(hooks: boolean): Promise<string> {
+async function bundleText(opts: Omit<BuildOptions, "outdir" | "minify">): Promise<string> {
   const outdir = mkdtempSync(join(tmpdir(), "kg-build-"));
   try {
-    await build({ hooks, minify: true, outdir });
+    await build({ ...opts, minify: true, outdir });
     let all = "";
     for await (const f of new Glob("*.js").scan({ cwd: outdir })) all += await Bun.file(join(outdir, f)).text();
     return all;
@@ -18,14 +18,39 @@ async function bundleText(hooks: boolean): Promise<string> {
 }
 
 describe("build", () => {
-  test("production bundle has no dev hook and inlines content", async () => {
-    const js = await bundleText(false);
+  test("production bundle has no dev hook or speed control and inlines content", async () => {
+    const js = await bundleText({ hooks: false });
     expect(js).not.toContain("__game");
+    expect(js).not.toContain("speed-control");
     expect(js).not.toContain("readdirSync");
     expect(js).toContain("A quiet camp at the edge of the known world");
+    expect(js).not.toContain("A sturdy stick.");
   }, 60_000);
 
-  test("test bundle includes the dev hook", async () => {
-    expect(await bundleText(true)).toContain("__game");
+  test("test bundle includes the dev hook and speed control", async () => {
+    const js = await bundleText({ hooks: true });
+    expect(js).toContain("__game");
+    expect(js).toContain("speed-control");
+  }, 60_000);
+
+  test("DATA_DIR layers the fixture content set into the bundle", async () => {
+    const js = await bundleText({ hooks: true, dataDir: "tests/fixtures/data" });
+    expect(js).toContain("A sturdy stick.");
+    expect(process.env.DATA_DIR).toBeUndefined();
+  }, 60_000);
+
+  test("DATA_DIR=tests/fixtures/data bun run build bundles the fixture content", async () => {
+    const outdir = mkdtempSync(join(tmpdir(), "kg-cli-"));
+    try {
+      const proc = Bun.spawnSync([process.execPath, "scripts/build.ts", "--outdir", outdir], {
+        env: { ...process.env, DATA_DIR: "tests/fixtures/data" },
+      });
+      expect(proc.exitCode).toBe(0);
+      let all = "";
+      for await (const f of new Glob("*.js").scan({ cwd: outdir })) all += await Bun.file(join(outdir, f)).text();
+      expect(all).toContain("A sturdy stick.");
+    } finally {
+      rmSync(outdir, { recursive: true, force: true });
+    }
   }, 60_000);
 });

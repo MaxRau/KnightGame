@@ -65,6 +65,26 @@ export function refreshUnlocks(ctx: Ctx, silent = false): void {
   }
 }
 
+export interface SubskillXp {
+  level: number;
+  xp: number;
+  /** Cumulative XP of the current level's threshold (0 at level 0). */
+  floor: number;
+  /** Cumulative XP needed for the next level; null at MAX_LEVEL. */
+  next: number | null;
+  /** Progress from floor to next (1 at MAX_LEVEL). */
+  fraction: number;
+}
+
+export function subskillXp(state: GameState, content: Content, subskill: string): SubskillXp {
+  const s = state.subskills[subskill] ?? { xp: 0, level: 0, unlocked: false };
+  const thresholds = thresholdsFor(content, subskill);
+  const floor = s.level > 0 ? (thresholds[s.level - 1] ?? 0) : 0;
+  const next = s.level >= MAX_LEVEL ? null : (thresholds[s.level] ?? null);
+  const fraction = next === null ? 1 : Math.max(0, Math.min(1, (s.xp - floor) / (next - floor)));
+  return { level: s.level, xp: s.xp, floor, next, fraction };
+}
+
 export interface Progress {
   earned: number;
   max: number;
