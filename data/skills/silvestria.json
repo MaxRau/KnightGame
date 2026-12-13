@@ -1,3 +1,19 @@
 [
-  { "id": "silvestria", "category": "mechanical", "name": "Forestry", "latinName": "Silvestria", "description": "Woodcutting, skinning, butchering and mining: the work of the wild lands.", "subskills": [] }
+  {
+    "id": "silvestria", "category": "mechanical", "name": "Forestry", "latinName": "Silvestria",
+    "description": "Woodcutting, skinning, butchering and mining: the work of the wild lands.",
+    "subskills": [
+      {
+        "id": "silvestria.woodcutting", "name": "Woodcutting",
+        "description": "Felling trees and gathering timber.",
+        "unlock": { "visited": "forest" },
+        "rewards": [
+          { "level": 1, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
+          { "level": 3, "label": "+1 Endurance", "effects": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
+          { "level": 5, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
+          { "level": 7, "label": "+1 Consumable Slot", "effects": [{ "type": "attribute", "attribute": "consumable_slots", "add": 1 }] }
+        ]
+      }
+    ]
+  }
 ]
