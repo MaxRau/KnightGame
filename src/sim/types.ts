@@ -1,0 +1,121 @@
+/** Game state, commands and events of the simulation core. Plain serialisable data only. */
+import type { GearSlot } from "../content/schema.ts";
+import type { LeafResult } from "./conditions.ts";
+import type { RngState } from "./rng.ts";
+
+export const SAVE_VERSION = 1;
+export const QUICK_SLOT_COUNT = 3;
+export const LOADOUT_COUNT = 3;
+
+export interface SubskillState {
+  xp: number;
+  level: number;
+  unlocked: boolean;
+}
+
+export interface Loadout {
+  gear: Partial<Record<GearSlot, string>>;
+  /** Consumable quick slots; null when empty. */
+  quick: (string | null)[];
+}
+
+export type ActiveAction =
+  | { kind: "action"; id: string; startedAt: number; duration: number }
+  | { kind: "move"; to: string; startedAt: number; duration: number };
+
+export interface Buff {
+  /** The consumable item that applied the buff (buffs refresh per source). */
+  source: string;
+  modifiers: Record<string, number>;
+  expiresAt: number;
+}
+
+export interface GameState {
+  version: number;
+  tick: number;
+  rng: RngState;
+  characterName: string;
+  location: string;
+  visited: string[];
+  activeAction: ActiveAction | null;
+  /** Remaining fast-travel hops after the current move. */
+  travelQueue: string[];
+  subskills: Record<string, SubskillState>;
+  inventory: Record<string, number>;
+  coins: number;
+  loadouts: Loadout[];
+  activeLoadout: number;
+  buffs: Buff[];
+  flags: Record<string, true>;
+}
+
+/** Slot references accepted by equip/unequip: a gear slot or a quick slot (0-based). */
+export type SlotRef = { gear: GearSlot } | { quick: number };
+
+export type Command =
+  | { type: "startAction"; action: string }
+  | { type: "stopAction" }
+  | { type: "move"; to: string }
+  | { type: "fastTravel"; to: string }
+  | { type: "equip"; slot: SlotRef; item: string }
+  | { type: "unequip"; slot: SlotRef }
+  | { type: "switchLoadout"; index: number }
+  | { type: "useItem"; item: string }
+  | { type: "useQuickSlot"; index: number }
+  | { type: "deleteItem"; item: string; count: number };
+
+export type RejectCode =
+  | "unknown"
+  | "notHere"
+  | "locked"
+  | "noExit"
+  | "notVisited"
+  | "alreadyHere"
+  | "noRoute"
+  | "wrongSlot"
+  | "notOwned"
+  | "slotLocked"
+  | "loadoutLocked"
+  | "notConsumable"
+  | "quickSlotEmpty"
+  | "invalidCount"
+  | "exceedsFree"
+  | "notActive";
+
+export interface Rejection {
+  code: RejectCode;
+  /** For "locked": every leaf with its met/unmet status. */
+  requirements?: LeafResult[];
+  /** For "exceedsFree": how many could be removed. */
+  free?: number;
+}
+
+export type StopReason = "locked" | "routeBlocked";
+
+export type GameEventBody =
+  | { type: "itemGained"; item: string; count: number }
+  | { type: "coinsGained"; amount: number }
+  | { type: "xpGained"; subskill: string; amount: number }
+  | { type: "levelUp"; subskill: string; level: number }
+  | { type: "subskillUnlocked"; subskill: string }
+  | { type: "actionCompleted"; action: string; success: boolean }
+  | { type: "actionFailed"; action: string }
+  | { type: "actionStopped"; action?: string; to?: string; reason: StopReason }
+  | { type: "locationEntered"; location: string }
+  | { type: "buffApplied"; source: string; expiresAt: number }
+  | { type: "buffExpired"; source: string }
+  | { type: "itemUsed"; item: string }
+  | { type: "itemDeleted"; item: string; count: number }
+  | { type: "flagSet"; flag: string }
+  | { type: "loadoutSwitched"; index: number; missing: SlotRef[] };
+
+export type GameEvent = { tick: number } & GameEventBody;
+
+export type DispatchResult =
+  | { ok: true; state: GameState; events: GameEvent[] }
+  | { ok: false; state: GameState; events: []; rejection: Rejection };
+
+export interface AdvanceResult {
+  state: GameState;
+  events: GameEvent[];
+}

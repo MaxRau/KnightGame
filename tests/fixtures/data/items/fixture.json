@@ -1,0 +1,15 @@
+[
+  { "id": "stick", "name": "Stick", "description": "A sturdy stick.", "type": "material", "subtype": "carpentry", "rarity": "common", "baseValue": 1, "tags": ["wood"] },
+  { "id": "herb.berry", "name": "Berry", "description": "A sharp-tasting wild berry.", "type": "consumable", "subtype": "herb", "rarity": "uncommon", "baseValue": 4, "tags": ["herb", "food"],
+    "effects": [{ "type": "buff", "label": "Berry Sharpness", "attributes": { "perception": 2 }, "durationTicks": 60000 }] },
+  { "id": "coin_pouch", "name": "Coin Pouch", "description": "A small pouch of coins.", "type": "consumable", "subtype": "treasure", "rarity": "common", "baseValue": 5,
+    "effects": [{ "type": "coins", "amount": 5 }, { "type": "item", "item": "stick", "count": 1 }, { "type": "flag", "flag": "met_hermit" }] },
+  { "id": "charm", "name": "Hawk Charm", "description": "A charm in the shape of a hawk.", "type": "equipment", "subtype": "companion", "rarity": "rare", "baseValue": 50, "tags": ["hawk"],
+    "attributes": { "perception": 2 } },
+  { "id": "hat", "name": "Straw Hat", "description": "Keeps the sun off.", "type": "equipment", "subtype": "head", "rarity": "common", "baseValue": 3,
+    "attributes": { "strength": 1, "dexterity": 1 } },
+  { "id": "helm", "name": "Iron Helm", "description": "Heavy but protective.", "type": "equipment", "subtype": "head", "rarity": "uncommon", "baseValue": 20,
+    "attributes": { "strength": 3 } },
+  { "id": "sickle", "name": "Iron Sickle", "description": "For cutting.", "type": "equipment", "subtype": "sickle", "rarity": "common", "baseValue": 8 },
+  { "id": "gem", "name": "Gem", "description": "Shiny.", "type": "treasure", "subtype": "gem", "rarity": "legendary", "baseValue": 500 }
+]

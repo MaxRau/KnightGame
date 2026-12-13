@@ -1,0 +1,16 @@
+[
+  {
+    "id": "herbalism", "category": "mechanical", "name": "Herbalism", "latinName": "Agricultura",
+    "description": "Farming and the gathering of herbs.",
+    "subskills": [
+      {
+        "id": "herbalism.gathering", "name": "Gathering", "description": "Picking up useful things from the field.",
+        "rewards": [
+          { "level": 1, "label": "+1 Endurance", "effects": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
+          { "level": 3, "label": "+1 Dexterity", "effects": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },
+          { "level": 7, "label": "+1 Consumable Slot", "effects": [{ "type": "attribute", "attribute": "consumable_slots", "add": 1 }] }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,191 @@
+/**
+ * Zod schemas for every JSON content type in data/. TypeScript types are inferred
+ * from these schemas, so the schema is the single source of truth.
+ */
+import { z } from "zod";
+import { validateCondition, type Condition } from "./condition.ts";
+
+const id = z.string().regex(/^[a-z0-9_]+(\.[a-z0-9_]+)*$/, "ids are lowercase dotted snake_case");
+const text = z.string().trim().min(1, "display text must be a non-empty string");
+const nonNeg = z.number().finite().nonnegative();
+const prob = z.number().min(0).max(1);
+const attrMods = z.record(id, z.number().finite());
+
+export const conditionSchema = z.unknown().superRefine((value, ctx) => {
+  for (const issue of validateCondition(value)) {
+    ctx.addIssue({ code: "custom", message: issue.message, path: issue.path });
+  }
+}) as unknown as z.ZodType<Condition>;
+
+// ---------- enums ----------
+
+export const CORE_ATTRIBUTES = ["strength", "dexterity", "endurance", "perception", "intellect", "charisma", "luck"] as const;
+export const ITEM_TYPES = ["equipment", "consumable", "material", "treasure"] as const;
+export const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"] as const;
+export const GEAR_SLOTS = [
+  "head", "arms", "chest", "legs", "feet",
+  "primary", "offhand", "lumber_axe", "pickaxe", "sickle",
+  "companion", "mount",
+] as const;
+export const DIRECTIONS = ["N", "E", "S", "W"] as const;
+
+export type ItemType = (typeof ITEM_TYPES)[number];
+export type Rarity = (typeof RARITIES)[number];
+export type GearSlot = (typeof GEAR_SLOTS)[number];
+
+// ---------- attributes, flags, xp, game ----------
+
+export const attributeSchema = z.strictObject({
+  id,
+  kind: z.enum(["core", "special"]),
+  name: text,
+  description: text,
+  base: z.number().finite(),
+  visible: z.boolean().default(true),
+});
+
+export const flagSchema = z.strictObject({ id, label: text });
+
+export const xpTableSchema = z.strictObject({
+  thresholds: z.array(z.number().int().positive()).length(7),
+}).refine((t) => t.thresholds.every((v, i, a) => i === 0 || v > a[i - 1]!), "XP thresholds must be strictly increasing");
+
+export const gameConfigSchema = z.strictObject({
+  startLocation: id,
+  characterName: text,
+  failureXpFraction: prob,
+});
+
+// ---------- skills ----------
+
+export const categorySchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  direction: z.enum(DIRECTIONS),
+});
+
+export const rewardEffectSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("attribute"), attribute: id, add: z.number().finite() }),
+  z.strictObject({ type: z.literal("flag"), flag: id }),
+]);
+
+export const subskillSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  unlock: conditionSchema.optional(),
+  xpThresholds: z.array(z.number().int().positive()).length(7).optional(),
+  rewards: z.array(z.strictObject({
+    level: z.number().int().min(1).max(7),
+    label: text,
+    effects: z.array(rewardEffectSchema).min(1),
+  })).default([]),
+});
+
+export const skillSchema = z.strictObject({
+  id,
+  category: id,
+  name: text,
+  latinName: text.optional(),
+  description: text,
+  subskills: z.array(subskillSchema).default([]),
+});
+
+// ---------- items ----------
+
+export const itemEffectSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("coins"), amount: z.number().int().positive() }),
+  z.strictObject({ type: z.literal("item"), item: id, count: z.number().int().positive() }),
+  z.strictObject({ type: z.literal("flag"), flag: id }),
+  z.strictObject({ type: z.literal("buff"), label: text, attributes: attrMods, durationTicks: z.number().int().positive() }),
+]);
+
+export const itemSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  type: z.enum(ITEM_TYPES),
+  subtype: id,
+  rarity: z.enum(RARITIES),
+  baseValue: nonNeg,
+  tags: z.array(z.string().min(1)).default([]),
+  attributes: attrMods.optional(),
+  effects: z.array(itemEffectSchema).optional(),
+}).superRefine((item, ctx) => {
+  if (item.type === "equipment" && !(GEAR_SLOTS as readonly string[]).includes(item.subtype)) {
+    ctx.addIssue({ code: "custom", path: ["subtype"], message: `equipment subtype must be one of: ${GEAR_SLOTS.join(", ")}` });
+  }
+  if (item.type === "consumable" && (!item.effects || item.effects.length === 0)) {
+    ctx.addIssue({ code: "custom", path: ["effects"], message: "a consumable must define at least one effect" });
+  }
+  if (item.type !== "consumable" && item.effects) {
+    ctx.addIssue({ code: "custom", path: ["effects"], message: "only consumables can have effects" });
+  }
+  if (item.type !== "equipment" && item.attributes) {
+    ctx.addIssue({ code: "custom", path: ["attributes"], message: "only equipment can have attribute modifiers" });
+  }
+});
+
+// ---------- actions ----------
+
+const dropRange = { chance: prob, min: z.number().int().positive(), max: z.number().int().positive() };
+
+export const dropSchema = z.union([
+  z.strictObject({ item: id, ...dropRange }),
+  z.strictObject({ coins: z.literal(true), ...dropRange }),
+]).refine((d) => d.max >= d.min, { message: "drop max must be >= min", path: ["max"] });
+
+export const actionSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  subskill: id,
+  unlock: conditionSchema.optional(),
+  duration: z.strictObject({
+    baseTicks: z.number().int().positive(),
+    speedFrom: attrMods.default({}),
+    perSubskillLevel: z.number().finite().default(0),
+  }),
+  success: z.strictObject({
+    base: prob,
+    from: attrMods.default({}),
+    perSubskillLevel: z.number().finite().default(0),
+    min: prob,
+    max: prob,
+  }).refine((s) => s.max >= s.min, { message: "success max must be >= min", path: ["max"] }),
+  xp: z.array(z.strictObject({ subskill: id, amount: z.number().int().positive() })).min(1),
+  drops: z.array(dropSchema).default([]),
+});
+
+// ---------- locations ----------
+
+export const locationSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  theme: id.optional(),
+  actions: z.array(z.strictObject({ action: id, unlock: conditionSchema.optional() })).default([]),
+  exits: z.array(z.strictObject({ to: id, travelTicks: z.number().int().positive(), unlock: conditionSchema.optional() })).default([]),
+});
+
+// ---------- text ----------
+
+export const textCatalogSchema = z.record(z.string().min(1), z.string());
+
+// ---------- inferred types ----------
+
+export type AttributeDef = z.infer<typeof attributeSchema>;
+export type FlagDef = z.infer<typeof flagSchema>;
+export type XpTable = z.infer<typeof xpTableSchema>;
+export type GameConfig = z.infer<typeof gameConfigSchema>;
+export type CategoryDef = z.infer<typeof categorySchema>;
+export type SkillDef = z.infer<typeof skillSchema>;
+export type SubskillDef = z.infer<typeof subskillSchema>;
+export type RewardEffect = z.infer<typeof rewardEffectSchema>;
+export type ItemDef = z.infer<typeof itemSchema>;
+export type ItemEffect = z.infer<typeof itemEffectSchema>;
+export type ActionDef = z.infer<typeof actionSchema>;
+export type DropDef = z.infer<typeof dropSchema>;
+export type LocationDef = z.infer<typeof locationSchema>;
+export type ExitDef = LocationDef["exits"][number];

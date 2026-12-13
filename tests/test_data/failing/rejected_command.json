@@ -1,0 +1,7 @@
+{
+  "description": "Harness self-test: an unexpected rejection fails the scenario with unmet labels.",
+  "seed": 1,
+  "content": "fixture",
+  "expectFailure": { "step": 0, "messageIncludes": "rejected: locked" },
+  "steps": [{ "do": { "type": "move", "to": "grove" } }]
+}

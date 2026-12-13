@@ -1,0 +1,25 @@
+{
+  "description": "Fixture content playthrough: unlock the grove, find the charm, equip it, return and use a berry.",
+  "seed": 1,
+  "content": "fixture",
+  "steps": [
+    { "do": { "type": "move", "to": "grove" }, "expectRejected": true },
+    { "do": { "type": "startAction", "action": "field.gather" } },
+    { "advanceUntil": { "subskill": "herbalism.gathering", "minLevel": 1 }, "maxTicks": 100000 },
+    { "advanceUntil": { "item": "herb.berry", "count": 1 }, "maxTicks": 500000 },
+    { "do": { "type": "move", "to": "grove" } },
+    { "advanceUntil": { "visited": "grove" }, "maxTicks": 10000 },
+    { "expect": { "subskill": "hunting.tracking", "minLevel": 0 } },
+    { "do": { "type": "startAction", "action": "grove.track" } },
+    { "advanceUntil": { "item": "charm", "count": 1 }, "maxTicks": 5000000 },
+    { "do": { "type": "equip", "slot": { "gear": "companion" }, "item": "charm" } },
+    { "expect": { "attribute": "perception", "min": 7 } },
+    { "do": { "type": "fastTravel", "to": "field" } },
+    { "advanceTicks": 3000 },
+    { "do": { "type": "startAction", "action": "field.gather" } },
+    { "do": { "type": "useItem", "item": "herb.berry" } },
+    { "expect": { "attribute": "perception", "min": 9 } },
+    { "advanceTicks": 60000 },
+    { "expect": { "all": [{ "attribute": "perception", "min": 7 }, { "item": "stick", "count": 5 }] } }
+  ]
+}

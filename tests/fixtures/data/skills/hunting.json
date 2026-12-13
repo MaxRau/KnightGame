@@ -1,0 +1,20 @@
+[
+  {
+    "id": "hunting", "category": "knightly", "name": "Hunting",
+    "description": "Tracking and taking game.",
+    "subskills": [
+      {
+        "id": "hunting.tracking", "name": "Tracking", "description": "Following trails.",
+        "unlock": { "visited": "grove" },
+        "rewards": [
+          { "level": 1, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+          { "level": 4, "label": "+1 Loadout", "effects": [{ "type": "attribute", "attribute": "loadout_slots", "add": 1 }, { "type": "flag", "flag": "met_hermit" }] }
+        ]
+      },
+      {
+        "id": "hunting.falconry", "name": "Falconry", "description": "Hunting with birds of prey.",
+        "unlock": { "subskill": "hunting.tracking", "minLevel": 3 }
+      }
+    ]
+  }
+]
