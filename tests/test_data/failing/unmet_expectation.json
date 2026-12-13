@@ -1,0 +1,7 @@
+{
+  "description": "Harness self-test: an unmet expectation fails.",
+  "seed": 1,
+  "content": "fixture",
+  "expectFailure": { "step": 0, "messageIncludes": "expectation not met" },
+  "steps": [{ "expect": { "item": "gem", "count": 1 } }]
+}

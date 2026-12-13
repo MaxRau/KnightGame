@@ -1,0 +1,6 @@
+[
+  { "id": "knightly", "name": "Knightly", "description": "The arts of the knight: arms, horse and the hunt.", "direction": "N" },
+  { "id": "mechanical", "name": "Mechanical", "description": "The seven artisan crafts.", "direction": "E" },
+  { "id": "scholarly", "name": "Scholarly", "description": "The seven liberal arts.", "direction": "S" },
+  { "id": "sundry", "name": "Sundry", "description": "Everything else a well-rounded soul might pick up.", "direction": "W" }
+]

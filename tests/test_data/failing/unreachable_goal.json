@@ -1,0 +1,10 @@
+{
+  "description": "Harness self-test: a progression blocker fails at its tick limit.",
+  "seed": 1,
+  "content": "fixture",
+  "expectFailure": { "step": 1, "messageIncludes": "not reached within 50000 ticks" },
+  "steps": [
+    { "do": { "type": "startAction", "action": "field.gather" } },
+    { "advanceUntil": { "subskill": "hunting.tracking", "minLevel": 1 }, "maxTicks": 50000 }
+  ]
+}

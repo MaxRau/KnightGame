@@ -1,0 +1,87 @@
+import { describe, expect, test } from "bun:test";
+import type { Condition } from "../../src/content/condition.ts";
+import { evaluateCondition } from "../../src/sim/conditions.ts";
+import { newGame } from "../../src/sim/engine.ts";
+import type { GameState } from "../../src/sim/types.ts";
+import { requirementLabels } from "../../src/text/conditions.ts";
+import { createText } from "../../src/text/text.ts";
+import { fixtureContent } from "../helpers/content.ts";
+
+const content = fixtureContent();
+
+function stateWith(edit: (s: GameState) => void): GameState {
+  const s = newGame(content, 1);
+  edit(s);
+  return s;
+}
+
+const A: Condition = { visited: "field" }; // holds on a new game
+const B: Condition = { item: "stick", count: 1 }; // doesn't
+const C: Condition = { attribute: "strength", min: 5 }; // holds (base 5)
+
+describe("conditions: evaluation", () => {
+  test("absent condition holds", () => {
+    expect(evaluateCondition(undefined, newGame(content, 1), content)).toEqual({ met: true, leaves: [] });
+  });
+
+  test("nested all/any", () => {
+    const r = evaluateCondition({ all: [A, { any: [B, C] }] }, newGame(content, 1), content);
+    expect(r.met).toBe(true);
+    expect(r.leaves.map((l) => l.met)).toEqual([true, false, true]);
+  });
+
+  test("all fails when one child fails", () => {
+    expect(evaluateCondition({ all: [A, B] }, newGame(content, 1), content).met).toBe(false);
+  });
+
+  test("subskill leaf requires unlocked and level", () => {
+    const leaf = { subskill: "herbalism.gathering", minLevel: 2 };
+    expect(evaluateCondition(leaf, stateWith((s) => { s.subskills["herbalism.gathering"]!.level = 2; }), content).met).toBe(true);
+    expect(evaluateCondition(leaf, stateWith((s) => { s.subskills["herbalism.gathering"]!.level = 1; }), content).met).toBe(false);
+    // tracking is locked on a new game: even minLevel 0 fails
+    expect(evaluateCondition({ subskill: "hunting.tracking", minLevel: 0 }, newGame(content, 1), content).met).toBe(false);
+  });
+
+  test("item leaf with none owned", () => {
+    expect(evaluateCondition({ item: "sickle", count: 1 }, newGame(content, 1), content).met).toBe(false);
+  });
+
+  test("flag leaf never set", () => {
+    expect(evaluateCondition({ flag: "met_hermit" }, newGame(content, 1), content).met).toBe(false);
+    expect(evaluateCondition({ flag: "met_hermit" }, stateWith((s) => { s.flags.met_hermit = true; }), content).met).toBe(true);
+  });
+
+  test("attribute leaf uses effective value", () => {
+    const withHat = stateWith((s) => {
+      s.inventory.hat = 1;
+      s.loadouts[0]!.gear.head = "hat";
+    });
+    expect(evaluateCondition({ attribute: "strength", min: 6 }, withHat, content).met).toBe(true);
+    expect(evaluateCondition({ attribute: "strength", min: 6 }, newGame(content, 1), content).met).toBe(false);
+  });
+});
+
+describe("conditions: labels", () => {
+  const text = createText(content, { onMissing: (w) => { throw new Error(`missing ${w}`); } });
+
+  test("reports met and unmet leaves with display names, never ids", () => {
+    const s = stateWith((st) => { st.subskills["herbalism.gathering"]!.level = 1; });
+    const cond: Condition = { all: [{ subskill: "herbalism.gathering", minLevel: 2 }, { visited: "field" }, { item: "herb.berry", count: 2 }, { flag: "met_hermit" }, { attribute: "consumable_slots", min: 2 }] };
+    const labels = requirementLabels(evaluateCondition(cond, s, content).leaves, text);
+    expect(labels).toEqual([
+      { label: "Gathering level 2", met: false },
+      { label: "Visited Field", met: true },
+      { label: "2 × Berry", met: false },
+      { label: "Met the hermit", met: false },
+      { label: "Consumable Slots 2+", met: false },
+    ]);
+    for (const { label } of labels) {
+      for (const id of ["herbalism.gathering", "herb.berry", "met_hermit", "consumable_slots"]) expect(label).not.toContain(id);
+    }
+  });
+
+  test("level-0 subskill renders as unlocked", () => {
+    const labels = requirementLabels(evaluateCondition({ subskill: "hunting.tracking", minLevel: 0 }, newGame(content, 1), content).leaves, text);
+    expect(labels).toEqual([{ label: "Tracking unlocked", met: false }]);
+  });
+});
