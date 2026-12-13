@@ -1,3 +1,18 @@
 [
-  { "id": "hunting", "category": "knightly", "name": "Hunting", "description": "Tracking and taking game, falconry and the noble hunt.", "subskills": [] }
+  {
+    "id": "hunting", "category": "knightly", "name": "Hunting",
+    "description": "Tracking and taking game, falconry and the noble hunt.",
+    "subskills": [
+      {
+        "id": "hunting.tracking", "name": "Tracking",
+        "description": "Reading trails and signs to find and take game.",
+        "unlock": { "visited": "forest" },
+        "rewards": [
+          { "level": 1, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+          { "level": 4, "label": "+1 Dexterity", "effects": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },
+          { "level": 7, "label": "+1 Loadout", "effects": [{ "type": "attribute", "attribute": "loadout_slots", "add": 1 }] }
+        ]
+      }
+    ]
+  }
 ]

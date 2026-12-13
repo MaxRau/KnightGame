@@ -7,5 +7,6 @@
   { "id": "charisma", "kind": "core", "name": "Charisma", "description": "Presence and persuasion. Bargaining, performing, making friends.", "base": 5 },
   { "id": "luck", "kind": "core", "name": "Luck", "description": "Fortune's favour. A little help with everything.", "base": 5 },
   { "id": "consumable_slots", "kind": "special", "name": "Consumable Slots", "description": "How many consumables you can keep ready in quick slots.", "base": 1 },
-  { "id": "loadout_slots", "kind": "special", "name": "Loadouts", "description": "How many equipment loadouts you can keep.", "base": 1 }
+  { "id": "loadout_slots", "kind": "special", "name": "Loadouts", "description": "How many equipment loadouts you can keep.", "base": 1 },
+  { "id": "hunting_power", "kind": "special", "name": "Hunting Power", "description": "Skill and help in the hunt. Raises the chance that a hunt succeeds.", "base": 0, "visible": true }
 ]

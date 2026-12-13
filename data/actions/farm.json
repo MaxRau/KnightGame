@@ -1,0 +1,25 @@
+[
+  {
+    "id": "farm.till", "name": "Till", "description": "Break up the soil and turn it over for planting.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 2000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "endurance": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 10 }],
+    "drops": [
+      { "coins": true, "chance": 0.3, "min": 1, "max": 3 },
+      { "item": "farm.earthworm", "chance": 0.15, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "farm.weed", "name": "Weed", "description": "Pull the weeds from between the rows, and keep an eye out for useful herbs.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 2500, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.8, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 8 }],
+    "drops": [
+      { "item": "farm.weeds", "chance": 1, "min": 1, "max": 2 },
+      { "item": "herb.sorrel", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "herb.feverfew", "chance": 0.02, "min": 1, "max": 1 }
+    ]
+  }
+]
