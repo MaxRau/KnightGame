@@ -1,10 +1,14 @@
 {
-  "description": "Starter content playthrough: reach Farming 2, find both herbs, travel to the Forest, hunt down and equip a Sparrowhawk, level Woodcutting, return to the Farm and use a Sorrel.",
+  "description": "Starter content playthrough: walk to the field, reach Farming 2, find both herbs, travel to the Forest, hunt down and equip a Sparrowhawk at Hart's Run, level Woodcutting in the Forest Depths, return to the field and use a Sorrel.",
   "seed": 1,
   "content": "data",
   "steps": [
     { "expect": { "subskill": "herbalism.farming", "minLevel": 0 } },
-    { "do": { "type": "move", "to": "forest" }, "expectRejected": true },
+    { "do": { "type": "startAction", "action": "farm.till" }, "expectRejected": true },
+
+    { "do": { "type": "move", "to": "farm.field" } },
+    { "advanceUntil": { "visited": "farm.field" }, "maxTicks": 1000 },
+    { "do": { "type": "move", "to": "forest.outskirts" }, "expectRejected": true },
 
     { "do": { "type": "startAction", "action": "farm.till" } },
     { "advanceUntil": { "subskill": "herbalism.farming", "minLevel": 2 }, "maxTicks": 1000000 },
@@ -12,20 +16,30 @@
     { "do": { "type": "startAction", "action": "farm.weed" } },
     { "advanceUntil": { "all": [{ "item": "herb.sorrel", "count": 1 }, { "item": "herb.feverfew", "count": 1 }] }, "maxTicks": 5000000 },
 
-    { "do": { "type": "move", "to": "forest" } },
-    { "advanceUntil": { "visited": "forest" }, "maxTicks": 10000 },
+    { "do": { "type": "move", "to": "forest.outskirts" } },
+    { "advanceUntil": { "visited": "forest.outskirts" }, "maxTicks": 10000 },
     { "expect": { "all": [{ "subskill": "hunting.tracking", "minLevel": 0 }, { "subskill": "silvestria.woodcutting", "minLevel": 0 }] } },
+
+    { "do": { "type": "move", "to": "forest.kings_steps" } },
+    { "advanceUntil": { "visited": "forest.kings_steps" }, "maxTicks": 10000 },
+    { "do": { "type": "move", "to": "forest.harts_run" } },
+    { "advanceUntil": { "visited": "forest.harts_run" }, "maxTicks": 10000 },
 
     { "do": { "type": "startAction", "action": "forest.hunt" } },
     { "advanceUntil": { "item": "animal.sparrowhawk", "count": 1 }, "maxTicks": 20000000 },
     { "do": { "type": "equip", "slot": { "gear": "companion" }, "item": "animal.sparrowhawk" } },
     { "expect": { "all": [{ "attribute": "hunting_power", "min": 2 }, { "attribute": "perception", "min": 8 }] } },
 
+    { "do": { "type": "fastTravel", "to": "forest.outskirts" } },
+    { "advanceTicks": 20000 },
+    { "do": { "type": "move", "to": "forest.depths" } },
+    { "advanceUntil": { "visited": "forest.depths" }, "maxTicks": 10000 },
+
     { "do": { "type": "startAction", "action": "forest.chop" } },
     { "advanceUntil": { "subskill": "silvestria.woodcutting", "minLevel": 1 }, "maxTicks": 1000000 },
 
-    { "do": { "type": "fastTravel", "to": "farm" } },
-    { "advanceTicks": 5000 },
+    { "do": { "type": "fastTravel", "to": "farm.field" } },
+    { "advanceTicks": 20000 },
     { "do": { "type": "startAction", "action": "farm.till" } },
     { "do": { "type": "useItem", "item": "herb.sorrel" } },
     { "expect": { "attribute": "perception", "min": 10 } }
