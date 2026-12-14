@@ -8,7 +8,7 @@ import type { GameEvent } from "../sim/types.ts";
 import type { Text } from "../text/text.ts";
 import { formatEvent, joinList, summaryParts } from "./format.ts";
 
-export const LOG_CAP = 200;
+export const LOG_CAP = 500;
 export const COLLAPSE_ABOVE = 20;
 
 export interface LogEntry {

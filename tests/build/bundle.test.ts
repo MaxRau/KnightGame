@@ -23,7 +23,7 @@ describe("build", () => {
     expect(js).not.toContain("__game");
     expect(js).not.toContain("speed-control");
     expect(js).not.toContain("readdirSync");
-    expect(js).toContain("A modest farm of furrowed fields");
+    expect(js).toContain("A low, timber-framed house");
     expect(js).not.toContain("A sturdy stick.");
   }, 60_000);
 

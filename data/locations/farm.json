@@ -1,0 +1,26 @@
+[
+  {
+    "id": "farm.croft",
+    "name": "Croft",
+    "description": "A low, timber-framed house, its clay walls are covered in cracks and the thatch roof filled with moss. There is a small fire in the hearth, carrying the smell of peat and wet wood. Beyond the narrow doorway lies a small field.",
+    "theme": "farm",
+    "actions": [],
+    "exits": [
+      { "to": "farm.field", "travelTicks": 100 }
+    ]
+  },
+  {
+    "id": "farm.field",
+    "name": "Kleinacker Field",
+    "description": "The field spreads in uneven rows beyond the croft, a small patch of stubborn earth hemmed in by hawthorn and pine trees. The soil is thin and pale, furrowed by seasons of poor harvests.",
+    "theme": "farm",
+    "actions": [
+      { "action": "farm.till" },
+      { "action": "farm.weed" }
+    ],
+    "exits": [
+      { "to": "farm.croft", "travelTicks": 100 },
+      { "to": "forest.outskirts", "travelTicks": 5000, "unlock": { "subskill": "herbalism.farming", "minLevel": 2 } }
+    ]
+  }
+]

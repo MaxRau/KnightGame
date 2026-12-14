@@ -14,7 +14,7 @@ The Log tab SHALL show a human-readable message for each simulation event (item 
 - **THEN** the log shows a message like "+2 Pine Log"
 
 ### Requirement: Bounded and summarised
-The log SHALL keep at most the 200 most recent messages. When a single advance produces more than 20 events (for example during catch-up or at high speed), they SHALL be collapsed into one summary message.
+The log SHALL keep at most the 500 most recent messages. When a single advance produces more than 20 events (for example during catch-up or at high speed), they SHALL be collapsed into one summary message.
 
 #### Scenario: High-speed collapse
 - **WHEN** one advance produces 500 item-gained events
