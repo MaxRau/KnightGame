@@ -6,7 +6,7 @@
       {
         "id": "hunting.tracking", "name": "Tracking",
         "description": "Reading trails and signs to find and take game.",
-        "unlock": { "visited": "forest" },
+        "unlock": { "visited": "forest.outskirts" },
         "rewards": [
           { "level": 1, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
           { "level": 4, "label": "+1 Dexterity", "effects": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },

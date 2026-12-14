@@ -1,0 +1,104 @@
+[
+  {
+    "id": "forest.outskirts",
+    "name": "Forest Outskirts",
+    "description": "At the edge of Dornwald, the fields give way to pine and birch. The trees stand close enough to keep off the wind, but not so close as to block out the sky. Old hoofprints crease the soft ground, and somewhere deeper among the trunks a thrush sings its song. The air smells of resin and wet earth, and the forest seems to be waiting for you to step inside.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "farm.field", "travelTicks": 5000 },
+      { "to": "forest.depths", "travelTicks": 5000 },
+      { "to": "forest.charcoalers_glade", "travelTicks": 5000 },
+      { "to": "forest.kings_steps", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.depths",
+    "name": "Forest Depths",
+    "description": "Beneath the close canopy, the forest becomes a place of green twilight. Pines rise like pillars around you, their bark dark with rain and their roots twisted across the earth. The air smells of resin and leaf mould, and you can hear the rustle of creatures in the undergrowth.",
+    "theme": "forest",
+    "actions": [
+      { "action": "forest.chop" }
+    ],
+    "exits": [
+      { "to": "forest.outskirts", "travelTicks": 5000 },
+      { "to": "forest.blackwater_pond", "travelTicks": 5000 },
+      { "to": "forest.trappers_hut", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.blackwater_pond",
+    "name": "Blackwater Pond",
+    "description": "A large brackish pool lies beneath a curtain of alder branches. Its water is so dark that you cannot see to the bottom. A sharp rancid smell rises from the shore, where reeds lean away from the water as though they have learned to fear it.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.depths", "travelTicks": 5000 },
+      { "to": "forest.underwater_grotto", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.underwater_grotto",
+    "name": "Underwater Grotto",
+    "description": "Beyond the pond's black surface, a hollow opens beneath the stone. Pale crystals crowd the walls, catching what little light reaches them and returning it in cold, quiet colours. The vaulted chamber seems ancient, and the water that laps at its floor is so clear that you can see the stones beneath it, smooth and worn by down by the centuries",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.blackwater_pond", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.trappers_hut",
+    "name": "Trapper's Hut",
+    "description": "A small hut sits in a clearing, made from split logs and fitted with a bark roof. Smoke curls from its chimney, and strings of drying hides hang beneath the eaves. The door is barred from the inside, but a neat row of snares stands beside it.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.depths", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.charcoalers_glade",
+    "name": "Charcoaler's Glade",
+    "description": "The clearing is ringed by charred stumps and low shelters blackened by smoke. A great earthen mound holds the slow-burning heart of a charcoal kiln, and the air tastes of ash and pine. In the spaces between the huts, cords of split wood are stacked.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.outskirts", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.kings_steps",
+    "name": "King's Steps",
+    "description": "An old hunting track climbs through the trees, overgrown but still discernible beneath the moss. Stone steps emerge here and there from the earth, worn down hollow by centuries of traveller's boots and general neglect. Foxgloves crowd the forgotten path, and high above, the branches have begun to reclaim the road.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.outskirts", "travelTicks": 5000 },
+      { "to": "forest.white_ruins", "travelTicks": 5000 },
+      { "to": "forest.harts_run", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.white_ruins",
+    "name": "White Ruins",
+    "description": "Broken marble rises from the undergrowth, the pale stones stained by lichen and ivy. Once a royal hunting estate, the place has been reduced to columns and the faint outline of walls the forest has not yet reclaimed. In the center, a fountain holds rainwater as clear as glass.",
+    "theme": "forest",
+    "actions": [],
+    "exits": [
+      { "to": "forest.kings_steps", "travelTicks": 5000 }
+    ]
+  },
+  {
+    "id": "forest.harts_run",
+    "name": "Hart's Run",
+    "description": "The trees open onto a long, grassy hollow where the ground is stitched with the tracks of deer. Ferns bend along the trail, and the air carries a mingled scent of crushed clover, musk, and distant wood smoke. At the far end of the clearing, a stag's antlers flash for a moment between the trunks before the forest claims him.",
+    "theme": "forest",
+    "actions": [
+      { "action": "forest.hunt" }
+    ],
+    "exits": [
+      { "to": "forest.kings_steps", "travelTicks": 5000 }
+    ]
+  }
+]

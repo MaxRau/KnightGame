@@ -6,7 +6,7 @@
       {
         "id": "silvestria.woodcutting", "name": "Woodcutting",
         "description": "Felling trees and gathering timber.",
-        "unlock": { "visited": "forest" },
+        "unlock": { "visited": "forest.outskirts" },
         "rewards": [
           { "level": 1, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
           { "level": 3, "label": "+1 Endurance", "effects": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
