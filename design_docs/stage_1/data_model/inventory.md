@@ -1,1 +1,0 @@
-The player inventory should have a representation of items and their quantity held. There is no limit to the number of items a player can have. There should be a inventory tab that allows the user to quickly search their inventory, filtering by item category and other fields like rarity or do text search

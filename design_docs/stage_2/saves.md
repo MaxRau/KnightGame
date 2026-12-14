@@ -1,1 +1,0 @@
-We should be able to write out the entire save state as a single structured json which is base64 encoded. To load a save a string or file should be able to be passed in, it will be base64 decoded and then loaded as a save state. Inventory, quest progress, etc should all be able to be dumped out/loaded.
