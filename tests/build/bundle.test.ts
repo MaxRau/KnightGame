@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Glob } from "bun";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build, type BuildOptions } from "../../scripts/build.ts";
+import { build, BUILT_LINE, childBuildSucceeded, type BuildOptions } from "../../scripts/build.ts";
 
 async function bundleText(opts: Omit<BuildOptions, "outdir" | "minify">): Promise<string> {
   const outdir = mkdtempSync(join(tmpdir(), "kg-build-"));
@@ -45,7 +45,9 @@ describe("build", () => {
       const proc = Bun.spawnSync([process.execPath, "scripts/build.ts", "--outdir", outdir], {
         env: { ...process.env, DATA_DIR: "tests/fixtures/data" },
       });
-      expect(proc.exitCode).toBe(0);
+      // Exit code 9 after a finished build is a Bun-on-Windows shutdown quirk (see childBuildSucceeded).
+      expect(childBuildSucceeded(proc.exitCode!, proc.stdout.toString(), outdir)).toBe(true);
+      expect(proc.stdout.toString()).toContain("with content from data/ + tests/fixtures/data");
       let all = "";
       for await (const f of new Glob("*.js").scan({ cwd: outdir })) all += await Bun.file(join(outdir, f)).text();
       expect(all).toContain("A sturdy stick.");
@@ -53,4 +55,20 @@ describe("build", () => {
       rmSync(outdir, { recursive: true, force: true });
     }
   }, 60_000);
+});
+
+describe("child build success", () => {
+  test("exit 0 succeeds; exit 9 only counts when the build printed its success line and wrote index.html", () => {
+    const outdir = mkdtempSync(join(tmpdir(), "kg-child-"));
+    try {
+      expect(childBuildSucceeded(0, "", outdir)).toBe(true);
+      expect(childBuildSucceeded(9, `${BUILT_LINE}${outdir}`, outdir)).toBe(false);
+      writeFileSync(join(outdir, "index.html"), "<!doctype html>");
+      expect(childBuildSucceeded(9, `${BUILT_LINE}${outdir}`, outdir)).toBe(true);
+      expect(childBuildSucceeded(9, "error: something broke", outdir)).toBe(false);
+      expect(childBuildSucceeded(1, `${BUILT_LINE}${outdir}`, outdir)).toBe(false);
+    } finally {
+      rmSync(outdir, { recursive: true, force: true });
+    }
+  });
 });

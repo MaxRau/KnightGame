@@ -6,7 +6,9 @@
  * DATA_DIR (path-delimiter separated) layers extra content directories over data/, e.g.
  *   DATA_DIR=tests/fixtures/data bun run build
  */
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
+import { join } from "node:path";
 
 export interface BuildOptions {
   hooks: boolean;
@@ -39,6 +41,23 @@ export async function build(opts: BuildOptions) {
   return result;
 }
 
+/** The line a CLI build prints once it has finished successfully. */
+export const BUILT_LINE = "Built to ";
+
+/**
+ * Whether a child `bun scripts/build.ts` run succeeded.
+ *
+ * Bun 1.4.5 on Windows sometimes ends a process with exit code 9 during shutdown after a
+ * Bun.build that ran a macro (the content macro), although the build itself finished and its
+ * output is complete: roughly 1 in 20 builds, reproducible outside the test suite and not
+ * avoided by an explicit process.exit(0). Exit code 9 is therefore accepted when the child
+ * printed its success line and wrote index.html; a real failure throws before printing it.
+ */
+export function childBuildSucceeded(exitCode: number, stdout: string, outdir: string): boolean {
+  if (exitCode === 0) return true;
+  return exitCode === 9 && stdout.includes(BUILT_LINE) && existsSync(join(outdir, "index.html"));
+}
+
 async function buildInSubprocess(opts: BuildOptions) {
   const mode = !opts.hooks ? [] : opts.minify ? ["--test"] : ["--dev"];
   if (!opts.hooks && !opts.minify) throw new Error("unminified builds without hooks are not supported");
@@ -47,7 +66,8 @@ async function buildInSubprocess(opts: BuildOptions) {
     stdout: "pipe",
     stderr: "pipe",
   });
-  if ((await proc.exited) !== 0) throw new Error(`Build failed:\n${await new Response(proc.stderr).text()}`);
+  const [exitCode, stdout, stderr] = await Promise.all([proc.exited, new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
+  if (!childBuildSucceeded(exitCode, stdout, opts.outdir)) throw new Error(`Build failed (exit ${exitCode}):\n${stderr}${stdout}`);
   return null;
 }
 
@@ -59,5 +79,5 @@ if (import.meta.main) {
   const outdir = outIdx >= 0 ? args[outIdx + 1]! : test ? "dist-test" : "dist";
   await build({ hooks: dev || test, minify: !dev, outdir });
   const data = process.env.DATA_DIR ? ` with content from data/ + ${process.env.DATA_DIR}` : "";
-  console.log(`Built to ${outdir}${dev || test ? " (dev hooks enabled)" : ""}${data}`);
+  console.log(`${BUILT_LINE}${outdir}${dev || test ? " (dev hooks enabled)" : ""}${data}`);
 }
