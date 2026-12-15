@@ -3,7 +3,8 @@ import { SAVE_KEY, catchUp, parseSave, serializeSave, startSession } from "../..
 import { memoryStorage } from "../helpers/storage.ts";
 import { advance, dispatch, newGame } from "../../src/sim/engine.ts";
 import { SAVE_VERSION, type GameState } from "../../src/sim/types.ts";
-import { fixtureContent } from "../helpers/content.ts";
+import { loadContent } from "../../src/content/loader.ts";
+import { editFile, fixtureContent, fixtureFiles } from "../helpers/content.ts";
 
 const content = fixtureContent();
 const HOUR = 3_600_000;
@@ -101,5 +102,83 @@ describe("persistence: sessions and catch-up", () => {
     expect(r.reason).toBe("corrupt");
     expect(storage.data[SAVE_KEY]).toBe("garbage");
     expect(storage.data[r.backupKey]).toBe("garbage");
+  });
+});
+
+describe("persistence: farming state", () => {
+  const seeded = loadContent(editFile(fixtureFiles(), "game.json", (d) => void (d.startingItems = [{ item: "fx.seed", count: 8 }])));
+
+  test("a v1 save migrates: plots and upgrades added, starting seeds granted, a removed action dropped", () => {
+    const v2 = newGame(seeded, 1);
+    const { plots: _p, upgrades: _u, ...v1 } = { ...v2, version: 1, inventory: { stick: 3 }, activeAction: { kind: "action", id: "farm.till", startedAt: 0, duration: 2000 } };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 1, savedAt: 5, state: v1 }), seeded);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.version).toBe(SAVE_VERSION);
+    expect(parsed.state.inventory).toEqual({ stick: 3, "fx.seed": 8 });
+    expect(parsed.state.plots).toEqual(newGame(seeded, 1).plots);
+    expect(parsed.state.upgrades).toEqual({});
+    expect(parsed.state.activeAction).toBeNull();
+    expect(parsed.warnings).toContain("dropped active action");
+  });
+
+  test("plots, hands, upgrades and a targeted action survive a round trip", () => {
+    let s = newGame(content, 1);
+    s.inventory["fx.seed"] = 3;
+    s.upgrades["fx.hand"] = true;
+    s = dispatch(s, content, { type: "assignHand", plot: "fx.strip_1", crop: "fx.grain" }).state;
+    s = dispatch(s, content, { type: "startAction", action: "fx.prepare", plot: "fx.bed_1" }).state;
+    s = advance(s, content, 1200).state;
+    s = dispatch(s, content, { type: "startAction", action: "fx.prepare", plot: "fx.tree_1" }).state;
+    const parsed = parseSave(serializeSave(s, 1), content);
+    expect(parsed).toEqual({ status: "loaded", state: s, savedAt: 1, warnings: [] });
+  });
+
+  test("removed plots, crops and upgrades are dropped with warnings", () => {
+    const s = newGame(content, 1);
+    const raw: any = structuredClone(s);
+    raw.upgrades = { "fx.clear": true, "old.upgrade": true };
+    raw.plots["old.plot"] = { stage: "prepared", crop: null, sownAt: null, readyAt: null, hand: null };
+    raw.plots["fx.strip_1"] = { stage: "growing", crop: "old.crop", sownAt: 0, readyAt: 10, hand: null };
+    const parsed = parseSave(JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: 1, state: raw }), content);
+    if (parsed.status !== "loaded") throw new Error(parsed.status);
+    expect(parsed.state.upgrades).toEqual({ "fx.clear": true });
+    expect("old.plot" in parsed.state.plots).toBe(false);
+    expect(parsed.state.plots["fx.strip_1"]).toEqual({ stage: "unprepared", crop: null, sownAt: null, readyAt: null, hand: null });
+    expect(parsed.warnings).toEqual(expect.arrayContaining(['dropped upgrade "old.upgrade"', 'dropped plot "old.plot"', 'dropped crop in plot "fx.strip_1"']));
+  });
+
+  test("hands beyond the built capacity are released", () => {
+    const raw: any = structuredClone(newGame(content, 1));
+    raw.upgrades = { "fx.hand": true, "fx.clear": true };
+    const hand = { crop: "fx.grain", step: null, startedAt: 0, until: null, idle: false };
+    raw.plots["fx.strip_1"].hand = hand;
+    raw.plots["fx.strip_2"].hand = hand;
+    const parsed = parseSave(JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: 1, state: raw }), content);
+    if (parsed.status !== "loaded") throw new Error(parsed.status);
+    expect(parsed.state.plots["fx.strip_1"]!.hand).not.toBeNull();
+    expect(parsed.state.plots["fx.strip_2"]!.hand).toBeNull();
+    expect(parsed.warnings).toContain('dropped hired hand on plot "fx.strip_2" (over capacity)');
+  });
+
+  test("an active plot step whose plot is gone is dropped", () => {
+    const raw: any = structuredClone(newGame(content, 1));
+    raw.activeAction = { kind: "action", id: "fx.prepare", startedAt: 0, duration: 1000, target: { plot: "old.plot" } };
+    const parsed = parseSave(JSON.stringify({ saveVersion: SAVE_VERSION, savedAt: 1, state: raw }), content);
+    if (parsed.status !== "loaded") throw new Error(parsed.status);
+    expect(parsed.state.activeAction).toBeNull();
+    expect(parsed.warnings).toContain("dropped active action target");
+  });
+
+  test("offline catch-up with a growing crop and a busy hand matches a direct advance", () => {
+    let s = newGame(content, 1);
+    s.inventory["fx.seed"] = 2;
+    s.upgrades["fx.hand"] = true;
+    s = dispatch(s, content, { type: "assignHand", plot: "fx.strip_1", crop: "fx.grain" }).state;
+    const loaded = parseSave(serializeSave(s, 1000), content);
+    if (loaded.status !== "loaded") throw new Error(loaded.status);
+    const caught = catchUp(loaded.state, content, 1000, 1000 + 2 * HOUR);
+    expect(caught.state).toEqual(advance(s, content, 2 * HOUR).state);
+    expect(caught.summary.items["fx.grain"]).toBeGreaterThan(0);
   });
 });

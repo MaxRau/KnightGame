@@ -1,24 +1,30 @@
 {
-  "description": "Starter content playthrough: walk to the field, reach Farming 2, find both herbs, travel to the Forest, hunt down and equip a Sparrowhawk at Hart's Run, level Woodcutting in the Forest Depths, return to the field and use a Sorrel.",
+  "description": "Starter content playthrough: walk to the field, work Field 1 (prepare, sow wheat, tend) past Farming 2 until the wheat is ready, travel to the Forest, forage a Sorrel at the edge, hunt down and equip a Sparrowhawk at Hart's Run, level Woodcutting in the Forest Depths, return to the field to harvest, and use a Sorrel.",
   "seed": 1,
   "content": "data",
   "steps": [
-    { "expect": { "subskill": "herbalism.farming", "minLevel": 0 } },
-    { "do": { "type": "startAction", "action": "farm.till" }, "expectRejected": true },
+    { "expect": { "all": [{ "subskill": "herbalism.farming", "minLevel": 0 }, { "item": "seed.wheat", "count": 8 }] } },
+    { "do": { "type": "startAction", "action": "farm.prepare", "plot": "farm.field_1" }, "expectRejected": true },
 
     { "do": { "type": "move", "to": "farm.field" } },
     { "advanceUntil": { "visited": "farm.field" }, "maxTicks": 1000 },
     { "do": { "type": "move", "to": "forest.outskirts" }, "expectRejected": true },
 
-    { "do": { "type": "startAction", "action": "farm.till" } },
-    { "advanceUntil": { "subskill": "herbalism.farming", "minLevel": 2 }, "maxTicks": 1000000 },
-
-    { "do": { "type": "startAction", "action": "farm.weed" } },
-    { "advanceUntil": { "all": [{ "item": "herb.sorrel", "count": 1 }, { "item": "herb.feverfew", "count": 1 }] }, "maxTicks": 5000000 },
+    { "do": { "type": "startAction", "action": "farm.prepare", "plot": "farm.field_1" } },
+    { "advanceTicks": 200000 },
+    { "do": { "type": "startAction", "action": "farm.sow", "plot": "farm.field_1", "crop": "crop.wheat" } },
+    { "advanceTicks": 100000 },
+    { "expect": { "item": "seed.wheat", "count": 7 } },
+    { "do": { "type": "startAction", "action": "farm.tend", "plot": "farm.field_1" } },
+    { "advanceUntil": { "subskill": "herbalism.farming", "minLevel": 2 }, "maxTicks": 600000 },
+    { "advanceTicks": 400000 },
+    { "do": { "type": "startAction", "action": "farm.tend", "plot": "farm.field_1" }, "expectRejected": true },
 
     { "do": { "type": "move", "to": "forest.outskirts" } },
     { "advanceUntil": { "visited": "forest.outskirts" }, "maxTicks": 10000 },
-    { "expect": { "all": [{ "subskill": "hunting.tracking", "minLevel": 0 }, { "subskill": "silvestria.woodcutting", "minLevel": 0 }] } },
+    { "expect": { "all": [{ "subskill": "hunting.tracking", "minLevel": 0 }, { "subskill": "silvestria.woodcutting", "minLevel": 0 }, { "subskill": "herbalism.foraging", "minLevel": 0 }] } },
+    { "do": { "type": "startAction", "action": "forest.forage_edge" } },
+    { "advanceUntil": { "item": "herb.sorrel", "count": 1 }, "maxTicks": 2000000 },
 
     { "do": { "type": "move", "to": "forest.kings_steps" } },
     { "advanceUntil": { "visited": "forest.kings_steps" }, "maxTicks": 10000 },
@@ -28,7 +34,7 @@
     { "do": { "type": "startAction", "action": "forest.hunt" } },
     { "advanceUntil": { "item": "animal.sparrowhawk", "count": 1 }, "maxTicks": 20000000 },
     { "do": { "type": "equip", "slot": { "gear": "companion" }, "item": "animal.sparrowhawk" } },
-    { "expect": { "all": [{ "attribute": "hunting_power", "min": 2 }, { "attribute": "perception", "min": 8 }] } },
+    { "expect": { "all": [{ "attribute": "hunting_power", "min": 2 }, { "attribute": "perception", "min": 7 }] } },
 
     { "do": { "type": "fastTravel", "to": "forest.outskirts" } },
     { "advanceTicks": 20000 },
@@ -40,8 +46,9 @@
 
     { "do": { "type": "fastTravel", "to": "farm.field" } },
     { "advanceTicks": 20000 },
-    { "do": { "type": "startAction", "action": "farm.till" } },
+    { "do": { "type": "startAction", "action": "farm.harvest", "plot": "farm.field_1" } },
+    { "advanceUntil": { "item": "crop.wheat_grain", "count": 1 }, "maxTicks": 200000 },
     { "do": { "type": "useItem", "item": "herb.sorrel" } },
-    { "expect": { "attribute": "perception", "min": 10 } }
+    { "expect": { "attribute": "perception", "min": 9 } }
   ]
 }

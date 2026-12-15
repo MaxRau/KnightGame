@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, fireEvent, within } from "@testing-library/react";
 import pkg from "../../package.json";
 import { Shell } from "../../src/ui/Shell.tsx";
-import { mount } from "./helpers.tsx";
+import { mount, stateWith } from "./helpers.tsx";
 
 afterEach(cleanup);
 
@@ -41,11 +41,27 @@ describe("shell", () => {
     const { container } = mount(<Shell broken={null} />);
     const left = region(container, "left");
     const tabs = within(left).getAllByRole("tab").map((t) => t.textContent);
-    expect(tabs).toEqual(["Inventory", "Equipment", "Stats", "Skills"]);
+    expect(tabs).toEqual(["Inventory", "Equipment", "Stats", "Skills", "Improvements"]);
     const mainBefore = region(container, "main").innerHTML;
     fireEvent.click(within(left).getByRole("tab", { name: "Skills" }));
     expect(left.querySelector(".skill-view")).not.toBeNull();
     expect(region(container, "main").innerHTML).toBe(mainBefore);
+  });
+
+  test("the Improvements tab lists built upgrades with readable effects, or says none are built", () => {
+    const empty = mount(<Shell broken={null} />);
+    let left = region(empty.container, "left");
+    fireEvent.click(within(left).getByRole("tab", { name: "Improvements" }));
+    expect(within(left).getByText("You have built no improvements yet.")).toBeTruthy();
+    cleanup();
+
+    const { container } = mount(<Shell broken={null} />, stateWith((s) => { s.upgrades = { "fx.clear": true, "fx.scarecrow": true }; }));
+    left = region(container, "left");
+    fireEvent.click(within(left).getByRole("tab", { name: "Improvements" }));
+    const items = [...left.querySelectorAll(".improvement")].map((e) => e.getAttribute("data-upgrade"));
+    expect(items).toEqual(["fx.clear", "fx.scarecrow"]);
+    expect(within(left).getByText("Keeps birds off.")).toBeTruthy();
+    expect(within(left).getByText("+20% Field Yield")).toBeTruthy();
   });
 
   test("right tabs: Log enabled, Quests and Factions disabled", () => {

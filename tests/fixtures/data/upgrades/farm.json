@@ -1,0 +1,10 @@
+[
+  { "id": "fx.clear", "name": "Clear Ground", "description": "A second strip.", "location": "field", "action": "fx.build_clear",
+    "cost": [{ "item": "stick", "count": 2 }] },
+  { "id": "fx.scarecrow", "name": "Scarecrow", "description": "Keeps birds off.", "location": "field", "action": "fx.build_scarecrow",
+    "requires": { "upgrade": "fx.clear" }, "cost": [{ "item": "stick", "count": 20 }], "effects": { "field_yield": 0.2 } },
+  { "id": "fx.ditch", "name": "Ditch", "description": "Water for the strips.", "location": "field", "action": "fx.build_ditch",
+    "requires": { "subskill": "herbalism.gathering", "minLevel": 2 }, "effects": { "field_growth": 1 } },
+  { "id": "fx.hand", "name": "Hired Hand", "description": "A hand for a strip.", "location": "field", "action": "fx.build_hand",
+    "effects": { "hired_hands": 1 } }
+]

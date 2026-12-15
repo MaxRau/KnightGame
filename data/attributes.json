@@ -8,5 +8,13 @@
   { "id": "luck", "kind": "core", "name": "Luck", "description": "Fortune's favour. A little help with everything.", "base": 5 },
   { "id": "consumable_slots", "kind": "special", "name": "Consumable Slots", "description": "How many consumables you can keep ready in quick slots.", "base": 1 },
   { "id": "loadout_slots", "kind": "special", "name": "Loadouts", "description": "How many equipment loadouts you can keep.", "base": 1 },
-  { "id": "hunting_power", "kind": "special", "name": "Hunting Power", "description": "Skill and help in the hunt. Raises the chance that a hunt succeeds.", "base": 0, "visible": true }
+  { "id": "hunting_power", "kind": "special", "name": "Hunting Power", "description": "Skill and help in the hunt. Raises the chance that a hunt succeeds.", "base": 0, "visible": true },
+  { "id": "till_speed", "kind": "special", "name": "Till Speed", "description": "A practised hand at the plough. Each point divides the time needed to prepare a field.", "base": 0, "visible": true },
+  { "id": "field_growth", "kind": "special", "name": "Field Growth", "description": "How much faster crops grow in your fields.", "base": 0, "visible": true },
+  { "id": "field_yield", "kind": "special", "name": "Field Yield", "description": "How much more your fields produce at harvest.", "base": 0, "visible": true },
+  { "id": "garden_growth", "kind": "special", "name": "Garden Growth", "description": "How much faster plants grow in your garden plots.", "base": 0, "visible": true },
+  { "id": "garden_yield", "kind": "special", "name": "Garden Yield", "description": "How much more your garden plots produce at harvest.", "base": 0, "visible": true },
+  { "id": "orchard_growth", "kind": "special", "name": "Orchard Growth", "description": "How much faster fruit ripens in your orchards.", "base": 0, "visible": true },
+  { "id": "orchard_yield", "kind": "special", "name": "Orchard Yield", "description": "How much more your orchards produce at harvest.", "base": 0, "visible": true },
+  { "id": "hired_hands", "kind": "special", "name": "Hired Hands", "description": "Workers you can set to run a field for you.", "base": 0, "visible": true }
 ]

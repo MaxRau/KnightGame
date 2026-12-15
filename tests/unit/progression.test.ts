@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { loadContent } from "../../src/content/loader.ts";
+import { actionDuration } from "../../src/sim/actions.ts";
 import { attributeBreakdown, computeAttributes, derivedAttribute, effectiveAttributes } from "../../src/sim/attributes.ts";
 import { advance, dispatch, newGame } from "../../src/sim/engine.ts";
 import { addItem, freeCount, queryInventory, inventoryEntries } from "../../src/sim/inventory.ts";
@@ -200,5 +201,18 @@ describe("inventory", () => {
     expect(queryInventory(s, content, { sort: { by: "value", dir: "desc" } })[0]?.item).toBe("gem");
     expect(queryInventory(s, content, { equipped: true }).map((e) => e.item)).toEqual(["charm"]);
     expect(queryInventory(s, content, { rarities: ["common"] }).map((e) => e.item)).toEqual(["stick"]);
+  });
+});
+
+describe("actions: duration multiplier", () => {
+  test("multiplyFrom divides the additive duration (3000 -> 2500 -> 1250)", () => {
+    const files = editFile(fixtureFiles(), "actions/fixture.json", (d) => void (d[1].duration.multiplyFrom = { till_speed: 1 }));
+    const c = loadContent(files);
+    const s = newGame(c, 1);
+    s.subskills["herbalism.gathering"] = { xp: 300, level: 2, unlocked: true };
+    s.buffs.push({ source: "herb.berry", modifiers: { strength: 5 }, expiresAt: 1e9 });
+    expect(actionDuration(s, c, "field.dig")).toBe(2500); // till_speed 0: no multiplier
+    s.buffs.push({ source: "gem", modifiers: { till_speed: 1 }, expiresAt: 1e9 });
+    expect(actionDuration(s, c, "field.dig")).toBe(1250);
   });
 });

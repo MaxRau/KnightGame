@@ -37,6 +37,9 @@ export function StatsView() {
                   {r.equipment.map((x) => (
                     <span key={x.item}>{text.t("stats.equipment", { item: text.name("item", x.item), amount: signed(x.amount) })}</span>
                   ))}
+                  {r.upgrades.map((x) => (
+                    <span key={x.upgrade}>{text.t("stats.upgrade", { upgrade: text.name("upgrade", x.upgrade), amount: signed(x.amount) })}</span>
+                  ))}
                   {r.buffs.map((x) => (
                     <span key={x.source}>
                       {text.t("stats.buff", { buff: text.buffLabel(x.source), amount: signed(x.amount), time: formatDuration(text, x.secondsLeft * 1000) })}

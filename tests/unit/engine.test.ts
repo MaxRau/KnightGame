@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { effectiveAttributes } from "../../src/sim/attributes.ts";
+import { loadContent } from "../../src/content/loader.ts";
+import { activeProgress } from "../../src/sim/actions.ts";
 import { advance, dispatch, newGame } from "../../src/sim/engine.ts";
 import type { GameState } from "../../src/sim/types.ts";
-import { fixtureContent } from "../helpers/content.ts";
+import { editFile, fixtureContent, fixtureFiles } from "../helpers/content.ts";
 
 const content = fixtureContent();
 
@@ -142,5 +144,56 @@ describe("tick-engine: determinism", () => {
 
   test("different seeds diverge", () => {
     expect(JSON.stringify(script(1).state.inventory)).not.toBe(JSON.stringify(script(2).state.inventory));
+  });
+});
+
+describe("tick-engine: farming state", () => {
+  test("a new game has every plot unprepared and no upgrades", () => {
+    const s = newGame(content, 1);
+    expect(Object.keys(s.plots)).toEqual(["fx.bed_1", "fx.far_strip", "fx.strip_1", "fx.strip_2", "fx.tree_1"]);
+    for (const p of Object.values(s.plots)) expect(p).toEqual({ stage: "unprepared", crop: null, sownAt: null, readyAt: null, hand: null });
+    expect(s.upgrades).toEqual({});
+  });
+
+  test("a new game starts with the content's starting items", () => {
+    const files = editFile(fixtureFiles(), "game.json", (d) => void (d.startingItems = [{ item: "fx.seed", count: 8 }]));
+    const c = loadContent(files);
+    expect(newGame(c, 1).inventory).toEqual({ "fx.seed": 8 });
+  });
+});
+
+describe("actions: one-shot and targeted actions", () => {
+  test("a one-shot step stops with done after success", () => {
+    let s = run(newGame(content, 1), { type: "startAction", action: "fx.prepare", plot: "fx.strip_1" });
+    const r = advance(s, content, 1000);
+    expect(r.state.activeAction).toBeNull();
+    expect(r.events.filter((e) => e.type === "actionStopped")).toEqual([{ tick: 1000, type: "actionStopped", action: "fx.prepare", plot: "fx.strip_1", reason: "done" }]);
+  });
+
+  test("a one-shot step retries after a failed roll", () => {
+    const files = editFile(fixtureFiles(), "actions/plots.json", (d) => void (d[0].success = { base: 0, min: 0, max: 0 }));
+    const c = loadContent(files);
+    let s = dispatch(newGame(c, 1), c, { type: "startAction", action: "fx.prepare", plot: "fx.strip_1" }).state;
+    s = advance(s, c, 1000).state;
+    expect(s.plots["fx.strip_1"]!.stage).toBe("unprepared");
+    expect(s.activeAction).toMatchObject({ id: "fx.prepare", startedAt: 1000, target: { plot: "fx.strip_1" } });
+  });
+
+  test("a plot step without a target is rejected", () => {
+    const r = dispatch(newGame(content, 1), content, { type: "startAction", action: "fx.prepare" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.rejection.code).toBe("needsTarget");
+  });
+
+  test("progress reports the target plot", () => {
+    const s = advance(run(newGame(content, 1), { type: "startAction", action: "fx.prepare", plot: "fx.bed_1" }), content, 400).state;
+    expect(activeProgress(s)).toEqual({ kind: "action", id: "fx.prepare", target: { plot: "fx.bed_1" }, elapsed: 400, duration: 1000 });
+  });
+
+  test("starting the same step on another plot replaces the active one", () => {
+    let s = run(newGame(content, 1), { type: "startAction", action: "fx.prepare", plot: "fx.strip_1" });
+    s = advance(s, content, 500).state;
+    s = run(s, { type: "startAction", action: "fx.prepare", plot: "fx.bed_1" });
+    expect(s.activeAction).toMatchObject({ startedAt: 500, target: { plot: "fx.bed_1" } });
   });
 });

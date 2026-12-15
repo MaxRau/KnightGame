@@ -11,7 +11,7 @@ describe("stats view", () => {
   test("lists the seven core attributes, then visible special attributes", () => {
     const m = mount(<StatsView />);
     const names = [...m.container.querySelectorAll(".attribute-name")].map((e) => e.textContent);
-    expect(names).toEqual(["Strength", "Dexterity", "Endurance", "Perception", "Intellect", "Charisma", "Luck", "Consumable Slots", "Hunting Power", "Loadouts"]);
+    expect(names).toEqual(["Strength", "Dexterity", "Endurance", "Perception", "Intellect", "Charisma", "Luck", "Consumable Slots", "Field Growth", "Field Yield", "Garden Growth", "Garden Yield", "Hired Hands", "Hunting Power", "Loadouts", "Orchard Growth", "Orchard Yield", "Till Speed"]);
     expect(m.getByTestId("attr-perception").textContent).toBe("5");
   });
 

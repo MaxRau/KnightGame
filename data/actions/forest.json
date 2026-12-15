@@ -24,5 +24,84 @@
       { "item": "forest.bird_egg", "chance": 0.02, "min": 1, "max": 1 },
       { "item": "forest.mushroom", "chance": 0.03, "min": 1, "max": 1 }
     ]
+  },
+  {
+    "id": "forest.forage_edge", "name": "Forage", "description": "Search the forest edge for wild grain, flax gone to seed and common herbs.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 4000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.8, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 10 }],
+    "drops": [
+      { "item": "seed.wheat", "chance": 0.3, "min": 1, "max": 2 },
+      { "item": "seed.flax", "chance": 0.25, "min": 1, "max": 2 },
+      { "item": "herb.sorrel", "chance": 0.08, "min": 1, "max": 1 },
+      { "item": "herb.yarrow", "chance": 0.1, "min": 1, "max": 1 },
+      { "item": "herb.chamomile", "chance": 0.1, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.forage_depths", "name": "Forage", "description": "Root through the leaf litter under the pines.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 5000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.75, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 14 }],
+    "drops": [
+      { "item": "forest.leaf_mould", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "forest.mushroom", "chance": 0.2, "min": 1, "max": 1 },
+      { "item": "herb.valerian", "chance": 0.08, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.forage_glade", "name": "Forage", "description": "Sift the kiln ash and search the sunny clearing's edges.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 5000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.75, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 16 }],
+    "drops": [
+      { "item": "forest.wood_ash", "chance": 0.5, "min": 1, "max": 3 },
+      { "item": "herb.mugwort", "chance": 0.1, "min": 1, "max": 1 },
+      { "item": "herb.st_johns_wort", "chance": 0.08, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.forage_steps", "name": "Forage", "description": "Search among the foxgloves crowding the old royal track.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 6000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.7, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 18 }],
+    "drops": [
+      { "item": "herb.foxglove", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "herb.betony", "chance": 0.1, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.forage_ruins", "name": "Forage", "description": "Search the overgrown beds of the old estate's kitchen garden and orchard.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 6000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.7, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 20 }],
+    "drops": [
+      { "item": "herb.sage", "chance": 0.1, "min": 1, "max": 1 },
+      { "item": "herb.rue", "chance": 0.08, "min": 1, "max": 1 },
+      { "item": "herb.hyssop", "chance": 0.08, "min": 1, "max": 1 },
+      { "item": "veg.onion", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "veg.leek", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "veg.colewort", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "veg.parsnip", "chance": 0.05, "min": 1, "max": 1 },
+      { "item": "veg.turnip", "chance": 0.06, "min": 1, "max": 1 },
+      { "item": "sapling.apple", "chance": 0.02, "min": 1, "max": 1 },
+      { "item": "sapling.pear", "chance": 0.02, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.forage_pond", "name": "Forage", "description": "Pick carefully along the rancid shore of the black water.",
+    "subskill": "herbalism.foraging",
+    "duration": { "baseTicks": 7000, "speedFrom": { "perception": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.65, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.foraging", "amount": 22 }],
+    "drops": [
+      { "item": "herb.henbane", "chance": 0.05, "min": 1, "max": 1 },
+      { "item": "herb.comfrey", "chance": 0.1, "min": 1, "max": 1 }
+    ]
   }
 ]

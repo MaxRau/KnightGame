@@ -1,0 +1,58 @@
+[
+  {
+    "id": "fx.prepare", "name": "Prepare", "description": "Ready the plot.", "subskill": "herbalism.gathering", "plotStep": "prepare",
+    "duration": { "baseTicks": 1000, "multiplyFrom": { "till_speed": 1 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 10 }]
+  },
+  {
+    "id": "fx.sow", "name": "Sow", "description": "Plant the crop.", "subskill": "herbalism.gathering", "plotStep": "sow",
+    "duration": { "baseTicks": 500 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 5 }]
+  },
+  {
+    "id": "fx.tend", "name": "Tend", "description": "Look after the crop.", "subskill": "herbalism.gathering", "plotStep": "tend",
+    "duration": { "baseTicks": 1000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 5 }],
+    "drops": [{ "item": "herb.berry", "chance": 0.1, "min": 1, "max": 1 }]
+  },
+  {
+    "id": "fx.harvest", "name": "Harvest", "description": "Bring the crop in.", "subskill": "herbalism.gathering", "plotStep": "harvest",
+    "duration": { "baseTicks": 1000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 20 }]
+  },
+  {
+    "id": "fx.fell", "name": "Fell", "description": "Cut the trees down.", "subskill": "herbalism.gathering", "plotStep": "clear",
+    "duration": { "baseTicks": 2000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 10 }],
+    "drops": [{ "item": "stick", "chance": 1, "min": 3, "max": 3 }]
+  },
+  {
+    "id": "fx.build_clear", "name": "Clear Ground", "description": "Clear a second strip.", "subskill": "herbalism.gathering",
+    "duration": { "baseTicks": 5000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 30 }]
+  },
+  {
+    "id": "fx.build_scarecrow", "name": "Build Scarecrow", "description": "Put up a scarecrow.", "subskill": "herbalism.gathering",
+    "duration": { "baseTicks": 2000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 10 }]
+  },
+  {
+    "id": "fx.build_ditch", "name": "Dig Ditch", "description": "Water the strips.", "subskill": "herbalism.gathering",
+    "duration": { "baseTicks": 2000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 10 }]
+  },
+  {
+    "id": "fx.build_hand", "name": "Hire Hand", "description": "Hire a hand.", "subskill": "herbalism.gathering",
+    "duration": { "baseTicks": 1000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gathering", "amount": 1 }]
+  }
+]

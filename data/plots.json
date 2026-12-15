@@ -1,0 +1,38 @@
+{
+  "kinds": [
+    {
+      "id": "field", "name": "Fields", "subskill": "herbalism.farming",
+      "steps": { "prepare": "farm.prepare", "sow": "farm.sow", "tend": "farm.tend", "harvest": "farm.harvest" },
+      "growthAttribute": "field_growth", "yieldAttribute": "field_yield", "growthPerLevel": 0.05,
+      "tendTicks": 6000, "tithed": true, "hiredHands": true
+    },
+    {
+      "id": "garden", "name": "Garden", "subskill": "herbalism.gardening",
+      "steps": { "prepare": "garden.prepare", "sow": "garden.sow", "tend": "garden.tend", "harvest": "garden.harvest" },
+      "growthAttribute": "garden_growth", "yieldAttribute": "garden_yield", "growthPerLevel": 0.05,
+      "tendTicks": 4000, "tithed": false, "hiredHands": true
+    },
+    {
+      "id": "orchard", "name": "Orchard", "subskill": "herbalism.orcharding",
+      "steps": { "prepare": "orchard.prepare", "sow": "orchard.plant", "tend": "orchard.tend", "harvest": "orchard.harvest", "clear": "orchard.fell" },
+      "growthAttribute": "orchard_growth", "yieldAttribute": "orchard_yield", "growthPerLevel": 0.05,
+      "tendTicks": 6000, "tithed": false, "perennial": true, "hiredHands": true
+    }
+  ],
+  "plots": [
+    { "id": "farm.field_1", "name": "Field 1", "kind": "field", "location": "farm.field" },
+    { "id": "farm.field_2", "name": "Field 2", "kind": "field", "location": "farm.field", "unlock": { "upgrade": "farm.clear_field_1" } },
+    { "id": "farm.field_3", "name": "Field 3", "kind": "field", "location": "farm.field", "unlock": { "upgrade": "farm.clear_field_2" } },
+    { "id": "farm.field_4", "name": "Field 4", "kind": "field", "location": "farm.field", "unlock": { "upgrade": "farm.clear_field_3" } },
+    { "id": "farm.field_5", "name": "Field 5", "kind": "field", "location": "farm.field", "unlock": { "flag": "quest.field_5" } },
+    { "id": "farm.field_6", "name": "Field 6", "kind": "field", "location": "farm.field", "unlock": { "flag": "quest.field_6" } },
+    { "id": "farm.field_7", "name": "Field 7", "kind": "field", "location": "farm.field", "unlock": { "flag": "quest.field_7" } },
+    { "id": "farm.field_8", "name": "Field 8", "kind": "field", "location": "farm.field", "unlock": { "flag": "quest.field_8" } },
+    { "id": "farm.garden_1", "name": "Garden Plot 1", "kind": "garden", "location": "farm.field", "unlock": { "upgrade": "farm.garden_plot_1" } },
+    { "id": "farm.garden_2", "name": "Garden Plot 2", "kind": "garden", "location": "farm.field", "unlock": { "upgrade": "farm.garden_plot_2" } },
+    { "id": "farm.garden_3", "name": "Garden Plot 3", "kind": "garden", "location": "farm.field", "unlock": { "upgrade": "farm.garden_plot_3" } },
+    { "id": "farm.garden_4", "name": "Garden Plot 4", "kind": "garden", "location": "farm.field", "unlock": { "upgrade": "farm.garden_plot_4" } },
+    { "id": "farm.orchard_1", "name": "Orchard 1", "kind": "orchard", "location": "farm.field", "unlock": { "upgrade": "farm.orchard_1" } },
+    { "id": "farm.orchard_2", "name": "Orchard 2", "kind": "orchard", "location": "farm.field", "unlock": { "upgrade": "farm.orchard_2" } }
+  ]
+}

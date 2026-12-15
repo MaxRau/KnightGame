@@ -31,6 +31,7 @@ export function evaluateCondition(cond: Condition | undefined, state: GameState,
     }
     if ("item" in leaf) return (state.inventory[leaf.item] ?? 0) >= leaf.count;
     if ("visited" in leaf) return state.visited.includes(leaf.visited);
+    if ("upgrade" in leaf) return state.upgrades[leaf.upgrade] === true;
     return state.flags[leaf.flag] === true;
   };
 

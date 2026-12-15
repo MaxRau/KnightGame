@@ -17,7 +17,9 @@ import { DATA_DIR, FIXTURE_DIR } from "../helpers/content.ts";
 const slotRef = z.union([z.strictObject({ gear: z.enum(GEAR_SLOTS) }), z.strictObject({ quick: z.number().int().min(0) })]);
 
 export const commandSchema: z.ZodType<Command> = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("startAction"), action: z.string() }),
+  z.strictObject({ type: z.literal("startAction"), action: z.string(), plot: z.string().optional(), crop: z.string().optional() }),
+  z.strictObject({ type: z.literal("assignHand"), plot: z.string(), crop: z.string() }),
+  z.strictObject({ type: z.literal("releaseHand"), plot: z.string() }),
   z.strictObject({ type: z.literal("stopAction") }),
   z.strictObject({ type: z.literal("move"), to: z.string() }),
   z.strictObject({ type: z.literal("fastTravel"), to: z.string() }),

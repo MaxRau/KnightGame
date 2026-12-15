@@ -1,1 +1,6 @@
-[]
+[
+  { "id": "quest.field_5", "label": "Quest reward (coming later)" },
+  { "id": "quest.field_6", "label": "Quest reward (coming later)" },
+  { "id": "quest.field_7", "label": "Quest reward (coming later)" },
+  { "id": "quest.field_8", "label": "Quest reward (coming later)" }
+]

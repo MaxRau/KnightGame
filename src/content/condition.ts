@@ -7,11 +7,12 @@ export type ConditionLeaf =
   | { attribute: string; min: number }
   | { item: string; count: number }
   | { visited: string }
-  | { flag: string };
+  | { flag: string }
+  | { upgrade: string };
 
 export type Condition = { all: Condition[] } | { any: Condition[] } | ConditionLeaf;
 
-export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag";
+export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade";
 
 /** Leaf type -> its required fields (beyond the discriminating key itself). */
 const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
@@ -20,6 +21,7 @@ const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
   item: { item: "string", count: "number" },
   visited: { visited: "string" },
   flag: { flag: "string" },
+  upgrade: { upgrade: "string" },
 };
 
 export const LEAF_KINDS = Object.keys(LEAF_SHAPES) as LeafKind[];

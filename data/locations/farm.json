@@ -14,13 +14,24 @@
     "name": "Kleinacker Field",
     "description": "The field spreads in uneven rows beyond the croft, a small patch of stubborn earth hemmed in by hawthorn and pine trees. The soil is thin and pale, furrowed by seasons of poor harvests.",
     "theme": "farm",
-    "actions": [
-      { "action": "farm.till" },
-      { "action": "farm.weed" }
-    ],
+    "actions": [],
     "exits": [
       { "to": "farm.croft", "travelTicks": 100 },
+      { "to": "farm.riverbank", "travelTicks": 3000, "unlock": { "subskill": "herbalism.farming", "minLevel": 2 } },
       { "to": "forest.outskirts", "travelTicks": 5000, "unlock": { "subskill": "herbalism.farming", "minLevel": 2 } }
+    ]
+  },
+  {
+    "id": "farm.riverbank",
+    "name": "Riverbank",
+    "description": "Below the field, the ground falls away to a slow brown river. Willows trail their branches in the current, and the bank is cut with grey clay where the water has eaten into it. Minnows flicker in the shallows, and further out something larger turns beneath the surface.",
+    "theme": "river",
+    "actions": [
+      { "action": "river.fish" },
+      { "action": "river.dig_clay" }
+    ],
+    "exits": [
+      { "to": "farm.field", "travelTicks": 3000 }
     ]
   }
 ]
