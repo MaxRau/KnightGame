@@ -20,12 +20,38 @@ The bottom panel SHALL be an empty placeholder in stage 1.
 - **WHEN** the game loads in a 1280-pixel-wide window
 - **THEN** all six regions are visible, and the tab bar's horizontal extent matches the main panel's
 
-### Requirement: Top bar contents
-The top bar SHALL show the character name, Save and Load buttons, and the game version. In stage 1 the Save and Load buttons SHALL be disabled and indicate that they are coming later.
+### Requirement: Top bar with save controls
+The top bar SHALL show the character name, Save and Load buttons, and the game version. The Save button SHALL open the export dialog and the Load button SHALL open the import dialog.
 
-#### Scenario: Disabled save buttons
-- **WHEN** the player hovers over the disabled Save button
-- **THEN** a tooltip explains that saving to file is not available yet
+#### Scenario: Save opens export
+- **WHEN** the player clicks Save
+- **THEN** a dialog shows the exported save string with Copy and Download buttons
+
+#### Scenario: Load opens import
+- **WHEN** the player clicks Load
+- **THEN** a dialog offers a text box for a save string and a file picker
+
+### Requirement: Export dialog
+The export dialog SHALL show the save string in a read-only text box, a Copy button that copies it to the clipboard, and a Download button that saves it as a text file named with the character name and date. The string SHALL be taken when the dialog opens.
+
+#### Scenario: Copy
+- **WHEN** the player clicks Copy in the export dialog
+- **THEN** the save string is on the clipboard and the button confirms it was copied
+
+#### Scenario: Download
+- **WHEN** the player clicks Download
+- **THEN** a `.txt` file containing the save string is downloaded
+
+### Requirement: Import dialog
+The import dialog SHALL accept a pasted string or a chosen file, report a rejected import inline without closing, and for a valid save show its save time and character name with Confirm and Cancel buttons. Confirming SHALL close the dialog and show the imported game.
+
+#### Scenario: Rejected paste
+- **WHEN** the player pastes an invalid string and clicks Load
+- **THEN** the dialog stays open and shows why the save was rejected
+
+#### Scenario: Confirmed import
+- **WHEN** the player loads a valid save and clicks Confirm
+- **THEN** the dialog closes and the views show the imported game's location, inventory and skills
 
 ### Requirement: Dev speed control
 In development builds only, the top bar SHALL offer a speed multiplier control (at least 1x, 10x, 100x and pause). It SHALL NOT appear in production builds.
