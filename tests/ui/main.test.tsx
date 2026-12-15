@@ -36,11 +36,11 @@ describe("location view", () => {
 });
 
 describe("location sections", () => {
-  test("header, plot cards, action grid and improvements appear in that order", () => {
+  test("Field layout: header, People, plot cards, action grid and improvements appear in that order", () => {
     const m = mount(<LocationView />);
     const view = m.container.querySelector(".location-view")!;
     const order = [...view.children].map((c) => c.className.split(" ")[0]);
-    expect(order).toEqual(["location-header", "plot-section", "action-grid", "improvements-section"]);
+    expect(order).toEqual(["location-header", "people-section", "plot-section", "action-grid", "improvements-section"]);
   });
 
   test("plot steps and builds are not in the action grid", () => {
@@ -52,10 +52,37 @@ describe("location sections", () => {
     expect(m.container.querySelector(".plot-card .step-button .action-label")!.textContent).toBe("Prepare");
   });
 
-  test("a location without plots or upgrades shows only the header and grid", () => {
+  test("No people: a location without NPCs, plots or upgrades shows only the header and grid", () => {
     const m = mount(<LocationView />, stateWith((s) => { s.location = "glade"; s.visited = ["field", "glade"]; }));
     const order = [...m.container.querySelector(".location-view")!.children].map((c) => c.className.split(" ")[0]);
     expect(order).toEqual(["location-header", "action-grid"]);
+  });
+});
+
+describe("people section", () => {
+  test("People here: lists each present NPC with name and affinity tier", () => {
+    const m = mount(<LocationView />);
+    const people = m.getByRole("region", { name: "People" });
+    const person = within(people).getByRole("button", { name: "Talk to The Elder" });
+    expect(person.textContent).toBe("The ElderNeutral");
+  });
+
+  test("a locked NPC is greyed out, lists its requirements and does not open a conversation", () => {
+    const m = mount(<LocationView />, stateWith((s) => { s.location = "grove"; s.visited = ["field", "grove"]; }));
+    const hermit = m.getByRole("button", { name: "Talk to The Hermit" });
+    expect(hermit.getAttribute("aria-disabled")).toBe("true");
+    expect(hermit.classList.contains("locked")).toBe(true);
+    expect(within(m.getByRole("tooltip")).getByText(/Gathering level 2/)).toBeTruthy();
+    fireEvent.click(hermit);
+    expect(m.container.querySelector(".dialogue-panel")).toBeNull();
+    expect(m.driver.getState().npcs["fx.hermit"]!.met).toBe(false);
+  });
+
+  test("an NPC whose presence condition fails is not listed", () => {
+    const m = mount(<LocationView />, stateWith((s) => { s.location = "glade"; s.visited = ["field", "glade"]; }));
+    expect(m.queryByRole("region", { name: "People" })).toBeNull();
+    const shown = mount(<LocationView />, stateWith((s) => { s.location = "glade"; s.visited = ["field", "glade"]; s.flags.met_hermit = true; }));
+    expect(shown.getAllByRole("button", { name: "Talk to The Hermit" })).toHaveLength(1);
   });
 });
 

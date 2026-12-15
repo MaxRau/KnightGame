@@ -54,6 +54,7 @@
     "description": "A small hut sits in a clearing, made from split logs and fitted with a bark roof. Smoke curls from its chimney, and strings of drying hides hang beneath the eaves. The door is barred from the inside, but a neat row of snares stands beside it.",
     "theme": "forest",
     "actions": [],
+    "npcs": [{ "npc": "npc.wendel" }],
     "exits": [
       { "to": "forest.depths", "travelTicks": 5000 }
     ]
@@ -64,6 +65,7 @@
     "description": "The clearing is ringed by charred stumps and low shelters blackened by smoke. A great earthen mound holds the slow-burning heart of a charcoal kiln, and the air tastes of ash and pine. In the spaces between the huts, cords of split wood are stacked.",
     "theme": "forest",
     "actions": [{ "action": "forest.forage_glade", "unlock": { "subskill": "herbalism.foraging", "minLevel": 2 } }],
+    "npcs": [{ "npc": "npc.marthe" }],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 }
     ]

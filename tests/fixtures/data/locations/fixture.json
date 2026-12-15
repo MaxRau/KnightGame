@@ -2,16 +2,19 @@
   {
     "id": "field", "name": "Field", "description": "An open field.", "theme": "field",
     "actions": [{ "action": "field.gather" }, { "action": "field.dig" }],
-    "exits": [{ "to": "grove", "travelTicks": 3000, "unlock": { "subskill": "herbalism.gathering", "minLevel": 1 } }]
+    "exits": [{ "to": "grove", "travelTicks": 3000, "unlock": { "subskill": "herbalism.gathering", "minLevel": 1 } }],
+    "npcs": [{ "npc": "fx.elder" }]
   },
   {
     "id": "grove", "name": "Grove", "description": "A quiet grove.", "theme": "grove",
     "actions": [{ "action": "grove.track" }],
-    "exits": [{ "to": "field", "travelTicks": 3000 }, { "to": "glade", "travelTicks": 2000 }]
+    "exits": [{ "to": "field", "travelTicks": 3000 }, { "to": "glade", "travelTicks": 2000 }],
+    "npcs": [{ "npc": "fx.hermit" }]
   },
   {
     "id": "glade", "name": "Glade", "description": "A sunlit glade.",
     "actions": [],
-    "exits": [{ "to": "grove", "travelTicks": 2000 }, { "to": "field", "travelTicks": 9000 }]
+    "exits": [{ "to": "grove", "travelTicks": 2000 }, { "to": "field", "travelTicks": 9000 }],
+    "npcs": [{ "npc": "fx.hermit", "presence": { "flag": "met_hermit" } }]
   }
 ]

@@ -9,10 +9,12 @@ import type { Content } from "../content/loader.ts";
 import { beginActionLoop, beginMove, completeActive, stop, workRejection } from "./actions.ts";
 import { evaluateCondition } from "./conditions.ts";
 import { expireBuffs, useItem, useQuickSlot } from "./consumables.ts";
+import { chooseOption, openConversation } from "./dialogue.ts";
 import { equip, switchLoadout, unequip, unlockedQuickSlots } from "./equipment.ts";
 import { assignHand, completeHandSteps, driveHands, nextHandTick, releaseHand } from "./hands.ts";
 import { freeCount, owned, removeItem } from "./inventory.ts";
 import { exitAvailability, exitFrom, findRoute } from "./locations.ts";
+import { emptyNpc } from "./npcs.ts";
 import { emptyPlot, nextRipeTick, ripenDue } from "./plots.ts";
 import { seedRng } from "./rng.ts";
 import { emit, refreshUnlocks, type Ctx } from "./skills.ts";
@@ -49,6 +51,7 @@ export function newGame(content: Content, seed: number): GameState {
     flags: {},
     plots: Object.fromEntries([...content.plotOrder].sort().map((id) => [id, emptyPlot()])),
     upgrades: {},
+    npcs: Object.fromEntries(Object.keys(content.npcs).sort().map((id) => [id, emptyNpc()])),
   };
   for (const { item, count } of content.game.startingItems) state.inventory[item] = (state.inventory[item] ?? 0) + count;
   refreshUnlocks({ content, state, events: [] }, true);
@@ -119,6 +122,10 @@ function handle(ctx: Ctx, cmd: Command): Rejection | null {
       emit(ctx, { type: "itemDeleted", item: cmd.item, count: cmd.count });
       return null;
     }
+    case "openConversation":
+      return openConversation(ctx, cmd.npc);
+    case "chooseOption":
+      return chooseOption(ctx, cmd.npc, cmd.node, cmd.option);
   }
 }
 
@@ -129,7 +136,7 @@ export function dispatch(input: GameState, content: Content, cmd: Command): Disp
   if (rejection) return { ok: false, state: input, events: [], rejection };
   driveHands(ctx);
   refreshUnlocks(ctx);
-  return { ok: true, state: ctx.state, events: ctx.events };
+  return ctx.reply ? { ok: true, state: ctx.state, events: ctx.events, reply: ctx.reply } : { ok: true, state: ctx.state, events: ctx.events };
 }
 
 /**

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "npc.ulrich", "name": "Ulrich the Reeve", "baseAffinity": 45,
+    "description": "The reeve of Dornbach, a broad man with a mud-stained tunic and a tally stick tucked in his belt. He answers to Lord Albrecht for every serf field in the village.",
+    "greetings": [{ "node": "again", "condition": { "met": "npc.ulrich" } }, { "node": "first" }],
+    "nodes": [
+      {
+        "id": "first",
+        "text": "A man leans on a staff at the edge of the furrows, counting under his breath. \"So you're the one on the Kleinacker strip. I'm Ulrich, reeve to Lord Albrecht. I keep the tally of what this land owes, and it owes more than it gives.\"",
+        "options": [{ "id": "first_reply", "text": "Well met, Ulrich.", "next": "topics" }]
+      },
+      {
+        "id": "again",
+        "text": "Ulrich glances up from his tally stick. \"Back again? The field won't plough itself.\"",
+        "options": [{ "id": "again_reply", "text": "A word, if you have one.", "next": "topics" }]
+      },
+      {
+        "id": "topics",
+        "text": "\"Well? Say what you came to say.\"",
+        "options": [
+          { "id": "ask_lord", "text": "Who is Lord Albrecht?", "next": "lord" },
+          { "id": "ask_field", "text": "Why is this field so poor?", "next": "field" },
+          { "id": "ask_village", "text": "Tell me about Dornbach.", "next": "village" },
+          { "id": "mend_hedge", "text": "Help him drag a fallen hawthorn out of the hedge.", "once": true, "next": "hedge",
+            "effects": [{ "type": "rapport", "amount": 10 }] },
+          { "id": "promise_yield", "text": "\"Give me a season. This field will yield more than your tally expects.\"", "once": true, "next": "promise",
+            "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 5 }] },
+          { "id": "ask_dues", "text": "\"Could the lord be asked to go easy on my dues?\"", "once": true, "next": "dues",
+            "condition": { "affinity": "npc.ulrich", "min": 55 },
+            "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }] },
+          { "id": "bye", "text": "Farewell." }
+        ]
+      },
+      {
+        "id": "lord",
+        "text": "\"Albrecht von Falkenried. A falcon on green and blue: the forest and the river, both his. His forebears were masters of the hunt to the old kings, when the Dornwald was a royal hunting ground. Now he holds Dornbach for the Count of Weltheim, and I hold the tally for him.\"",
+        "options": [{ "id": "lord_back", "text": "I see.", "next": "topics" }]
+      },
+      {
+        "id": "field",
+        "text": "\"Kleinacker, the small field. They cleared it from the wood in my grandfather's day, and the soil never forgave them. Thin and pale, full of stones and roots. Dung and patience, that's what it wants. The last man who worked it had neither.\"",
+        "options": [{ "id": "field_back", "text": "I'll remember that.", "next": "topics" }]
+      },
+      {
+        "id": "village",
+        "text": "\"Dornbach is a dozen households, a mill and a chapel, and more mud than any of them. Grain goes to the mill, timber and charcoal go down the road to Steinburg, and the lord's share comes to me first.\"",
+        "options": [{ "id": "village_back", "text": "Thank you.", "next": "topics" }]
+      },
+      {
+        "id": "hedge",
+        "text": "Between you the thorn comes free. Ulrich wipes his hands on his tunic and grunts. \"You've a strong back, at least. That counts for something.\"",
+        "options": [{ "id": "hedge_back", "text": "Glad to help.", "next": "topics" }]
+      },
+      {
+        "id": "promise",
+        "text": "Ulrich studies you a long moment, then marks a notch on his tally stick. \"Bold words. I'll hold you to them, come harvest.\"",
+        "options": [{ "id": "promise_back", "text": "You'll see.", "next": "topics" }]
+      },
+      {
+        "id": "dues",
+        "text": "He lowers his voice. \"The lord's a hunter before he's a landlord. Bring something worth his notice to the hall one day, and a reeve might forget a sack or two.\"",
+        "options": [{ "id": "dues_back", "text": "I'll keep that in mind.", "next": "topics" }]
+      }
+    ]
+  }
+]

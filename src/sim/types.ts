@@ -3,7 +3,7 @@ import type { GearSlot } from "../content/schema.ts";
 import type { LeafResult } from "./conditions.ts";
 import type { RngState } from "./rng.ts";
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const QUICK_SLOT_COUNT = 3;
 export const LOADOUT_COUNT = 3;
 
@@ -51,6 +51,15 @@ export interface PlotState {
   hand: HandState | null;
 }
 
+/** What the player has done with one NPC (see specs/npcs). */
+export interface NpcState {
+  met: boolean;
+  /** -50..50, changed only by effects. */
+  rapport: number;
+  /** Once-only dialogue options already chosen. */
+  usedOptions: string[];
+}
+
 export interface Buff {
   /** The consumable item that applied the buff (buffs refresh per source). */
   source: string;
@@ -79,6 +88,8 @@ export interface GameState {
   plots: Record<string, PlotState>;
   /** Built upgrades. */
   upgrades: Record<string, true>;
+  /** Every NPC in content, keyed by id. */
+  npcs: Record<string, NpcState>;
 }
 
 /** Slot references accepted by equip/unequip: a gear slot or a quick slot (0-based). */
@@ -96,7 +107,9 @@ export type Command =
   | { type: "switchLoadout"; index: number }
   | { type: "useItem"; item: string }
   | { type: "useQuickSlot"; index: number }
-  | { type: "deleteItem"; item: string; count: number };
+  | { type: "deleteItem"; item: string; count: number }
+  | { type: "openConversation"; npc: string }
+  | { type: "chooseOption"; npc: string; node: string; option: string };
 
 export type RejectCode =
   | "unknown"
@@ -123,7 +136,11 @@ export type RejectCode =
   | "noHandsHere"
   | "handBusy"
   | "noFreeHands"
-  | "noHand";
+  | "noHand"
+  | "npcNotHere"
+  | "npcLocked"
+  | "noOption"
+  | "optionLocked";
 
 export interface Rejection {
   code: RejectCode;
@@ -156,12 +173,22 @@ export type GameEventBody =
   | { type: "itemUsed"; item: string }
   | { type: "itemDeleted"; item: string; count: number }
   | { type: "flagSet"; flag: string }
+  | { type: "npcMet"; npc: string }
+  | { type: "rapportChanged"; npc: string; amount: number }
+  | { type: "itemTaken"; npc: string; item: string; count: number }
+  | { type: "coinsPaid"; npc: string; amount: number }
   | { type: "loadoutSwitched"; index: number; missing: SlotRef[] };
 
 export type GameEvent = { tick: number } & GameEventBody;
 
+/** Where a conversation continues after a dialogue command: a node id, or null when it ends. */
+export interface DialogueReply {
+  npc: string;
+  node: string | null;
+}
+
 export type DispatchResult =
-  | { ok: true; state: GameState; events: GameEvent[] }
+  | { ok: true; state: GameState; events: GameEvent[]; reply?: DialogueReply }
   | { ok: false; state: GameState; events: []; rejection: Rejection };
 
 export interface AdvanceResult {

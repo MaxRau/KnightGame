@@ -1,9 +1,12 @@
 /** Human-readable condition labels, built from catalog templates and display names only. */
-import type { ConditionLeaf } from "../content/condition.ts";
+import type { RequirementLeaf } from "../content/condition.ts";
 import type { LeafResult } from "../sim/conditions.ts";
 import type { Text } from "./text.ts";
 
-export function leafLabel(leaf: ConditionLeaf, text: Text): string {
+export function leafLabel(leaf: RequirementLeaf, text: Text): string {
+  if ("coins" in leaf) return text.t("condition.coins", { amount: leaf.coins });
+  if ("met" in leaf) return text.t("condition.met", { npc: text.name("npc", leaf.met) });
+  if ("affinity" in leaf) return text.t("condition.affinity", { npc: text.name("npc", leaf.affinity), min: leaf.min });
   if ("subskill" in leaf) {
     const subskill = text.name("subskill", leaf.subskill);
     return leaf.minLevel === 0
