@@ -1,0 +1,114 @@
+[
+  {
+    "id": "npc.wendel", "name": "Old Wendel", "baseAffinity": 30,
+    "description": "The trapper of the Dornwald, grey-bearded and wiry, with hands scarred by snare wire. He talks to strangers as little as he can.",
+    "greetings": [{ "node": "again", "condition": { "met": "npc.wendel" } }, { "node": "first" }],
+    "nodes": [
+      {
+        "id": "first",
+        "text": "The bar scrapes back and an old man squints out at you, a skinning knife still in his hand. \"Hm. Not one of the lord's men. Not lost, either, by the look of you. What do you want?\"",
+        "options": [{ "id": "first_reply", "text": "Only to talk.", "next": "topics" }]
+      },
+      {
+        "id": "again",
+        "text": "Wendel nods once, which is more than most get. \"You again.\"",
+        "options": [{ "id": "again_reply", "text": "Me again.", "next": "topics" }]
+      },
+      {
+        "id": "topics",
+        "text": "He goes back to scraping a hide, listening.",
+        "options": [
+          { "id": "ask_steps", "text": "What are the King's Steps?", "next": "steps" },
+          { "id": "ask_pond", "text": "Is the Blackwater safe to drink?", "next": "pond" },
+          { "id": "gift_pelts", "text": "Offer him two rabbit pelts for his drying lines.", "once": true, "next": "pelts",
+            "effects": [{ "type": "takeItem", "item": "game.rabbit_pelt", "count": 2 }, { "type": "rapport", "amount": 15 }] },
+          { "id": "share_wood", "text": "\"The Dornwald is wide enough for two hunters, surely.\"", "once": true, "next": "share",
+            "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
+          { "id": "ask_snares", "text": "Ask how he sets his snares.", "condition": { "affinity": "npc.wendel", "min": 45 }, "next": "snares" },
+          { "id": "bye", "text": "Leave him to his work." }
+        ]
+      },
+      {
+        "id": "steps",
+        "text": "\"Old hunting track, cut for the kings when this whole wood was theirs. Stone steps under the moss, if you look. Follow it far enough and you'll find the white stones where they feasted. Nobody feasts there now.\"",
+        "options": [{ "id": "steps_back", "text": "Go on.", "next": "topics" }]
+      },
+      {
+        "id": "pond",
+        "text": "He snorts. \"Drink from the Blackwater and you'll not drink again. Heavy water, dark as tar. Even the deer go round it. Fools swim it now and then, looking for what glitters underneath.\"",
+        "options": [{ "id": "pond_back", "text": "I'll be careful.", "next": "topics" }]
+      },
+      {
+        "id": "pelts",
+        "text": "He turns the pelts over, testing the fur with his thumb. \"Clean cuts. Somebody taught you something.\" He hangs them with his own.",
+        "options": [{ "id": "pelts_back", "text": "They're yours.", "next": "topics" }]
+      },
+      {
+        "id": "share",
+        "text": "\"Wide enough,\" he allows after a while. \"So long as the second hunter keeps clear of my lines.\"",
+        "options": [{ "id": "share_back", "text": "Agreed.", "next": "topics" }]
+      },
+      {
+        "id": "snares",
+        "text": "He shows you a loop of wire, twisted just so. \"Low on the run, where the grass is bent. Rabbit goes through head first and the loop does the rest. Don't set them where the deer walk. Those belong to the lord.\"",
+        "options": [{ "id": "snares_back", "text": "Thank you, Wendel.", "next": "topics" }]
+      }
+    ]
+  },
+  {
+    "id": "npc.marthe", "name": "Marthe", "baseAffinity": 35,
+    "description": "The charcoal-burner of the glade, soot-streaked to the elbows. She tends the kiln mound day and night and has a laugh like a crow.",
+    "greetings": [{ "node": "again", "condition": { "met": "npc.marthe" } }, { "node": "first" }],
+    "nodes": [
+      {
+        "id": "first",
+        "text": "A woman straightens from the kiln mound and wipes her face, leaving it no cleaner. \"Mind the smoke, it gets in everything. I'm Marthe. If you're here for charcoal, the next burn isn't done for three days.\"",
+        "options": [{ "id": "first_reply", "text": "Just passing through.", "next": "topics" }]
+      },
+      {
+        "id": "again",
+        "text": "Marthe waves a blackened hand. \"Back for more smoke?\"",
+        "options": [{ "id": "again_reply", "text": "Back for the company.", "next": "topics" }]
+      },
+      {
+        "id": "topics",
+        "text": "She leans on her rake and waits.",
+        "options": [
+          { "id": "ask_kiln", "text": "How does the kiln work?", "next": "kiln" },
+          { "id": "ask_charcoal", "text": "Who buys your charcoal?", "next": "buyers" },
+          { "id": "gift_logs", "text": "Offer her ten pine logs for the next burn.", "once": true, "next": "logs",
+            "effects": [{ "type": "takeItem", "item": "wood.pine_log", "count": 10 }, { "type": "rapport", "amount": 15 }] },
+          { "id": "praise_burn", "text": "\"I've never seen a mound burn so even. You've a gift for it.\"", "once": true, "next": "praise",
+            "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
+          { "id": "ask_ruins", "text": "Ask about the white stones in the wood.", "condition": { "affinity": "npc.marthe", "min": 50 }, "next": "ruins" },
+          { "id": "bye", "text": "Farewell, Marthe." }
+        ]
+      },
+      {
+        "id": "kiln",
+        "text": "\"Stack the wood tight, cover it with turf and earth, light it from the top and let it smother. Too much air and you get ash, too little and it goes out. Then you sit with it for days and listen.\"",
+        "options": [{ "id": "kiln_back", "text": "Sounds like hard work.", "next": "topics" }]
+      },
+      {
+        "id": "buyers",
+        "text": "\"The smiths in Steinburg, mostly. A cart goes down the road every month. Iron wants a hotter fire than wood can give, and that means charcoal. Half the swords in Weltheim were forged over my burns.\"",
+        "options": [{ "id": "buyers_back", "text": "Something to be proud of.", "next": "topics" }]
+      },
+      {
+        "id": "logs",
+        "text": "\"Now that's a welcome sight.\" She stacks them on the pile with the rest. \"Good straight pine. You'll make a woodsman yet.\"",
+        "options": [{ "id": "logs_back", "text": "Happy to help.", "next": "topics" }]
+      },
+      {
+        "id": "praise",
+        "text": "She laughs her crow's laugh, but she looks pleased. \"Flatterer. It's not a gift, it's thirty years of burnt fingers.\"",
+        "options": [{ "id": "praise_back", "text": "Still.", "next": "topics" }]
+      },
+      {
+        "id": "ruins",
+        "text": "Marthe lowers her voice. \"Past the King's Steps there's a hall of white marble, all fallen in. The royals hunted from it, long ago. My father cut wood near there once and came home without his axe. Said something in the stones didn't want him there.\"",
+        "options": [{ "id": "ruins_back", "text": "I'll keep my distance.", "next": "topics" }]
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "description": "Meet Ulrich at Kleinacker Field, ask about the lord, persuade him, and check that Persuasion unlocked and gained XP; his affinity-gated topic stays locked until the hedge favour.",
+  "seed": 1,
+  "content": "data",
+  "steps": [
+    { "do": { "type": "openConversation", "npc": "npc.ulrich" }, "expectRejected": true },
+    { "do": { "type": "move", "to": "farm.field" } },
+    { "advanceUntil": { "visited": "farm.field" }, "maxTicks": 1000 },
+
+    { "do": { "type": "openConversation", "npc": "npc.ulrich" } },
+    { "expect": { "all": [{ "met": "npc.ulrich" }, { "subskill": "rhetoric.persuasion", "minLevel": 0 }] } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "first", "option": "first_reply" } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "ask_lord" } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "lord", "option": "lord_back" } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "promise_yield" } },
+    { "expect": { "all": [{ "subskill": "rhetoric.persuasion", "minLevel": 1 }, { "attribute": "npc_affinity", "min": 3 }] } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "promise_yield" }, "expectRejected": true },
+
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "ask_dues" }, "expectRejected": true },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "mend_hedge" } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "hedge", "option": "hedge_back" } },
+    { "expect": { "affinity": "npc.ulrich", "min": 55 } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "ask_dues" } },
+    { "expect": { "subskill": "rhetoric.persuasion", "minLevel": 2 } },
+    { "do": { "type": "chooseOption", "npc": "npc.ulrich", "node": "topics", "option": "bye" } }
+  ]
+}

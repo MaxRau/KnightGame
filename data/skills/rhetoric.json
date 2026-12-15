@@ -1,3 +1,20 @@
 [
-  { "id": "rhetoric", "category": "scholarly", "name": "Rhetoric", "latinName": "Rhetorica", "description": "The art of persuasive speech.", "subskills": [] }
+  {
+    "id": "rhetoric", "category": "scholarly", "name": "Rhetoric", "latinName": "Rhetorica", "description": "The art of persuasive speech.",
+    "subskills": [
+      {
+        "id": "rhetoric.persuasion", "name": "Persuasion",
+        "description": "Winning people over with a well-chosen word.",
+        "unlock": { "any": [{ "met": "npc.ulrich" }, { "met": "npc.wendel" }, { "met": "npc.marthe" }] },
+        "xpThresholds": [50, 150, 300, 600, 1200, 2400, 4800],
+        "rewards": [
+          { "level": 1, "label": "+3 Likeability", "effects": [{ "type": "attribute", "attribute": "npc_affinity", "add": 3 }] },
+          { "level": 2, "label": "+3 Likeability", "effects": [{ "type": "attribute", "attribute": "npc_affinity", "add": 3 }] },
+          { "level": 3, "label": "+1 Charisma", "effects": [{ "type": "attribute", "attribute": "charisma", "add": 1 }] },
+          { "level": 5, "label": "+3 Likeability", "effects": [{ "type": "attribute", "attribute": "npc_affinity", "add": 3 }] },
+          { "level": 7, "label": "+1 Charisma", "effects": [{ "type": "attribute", "attribute": "charisma", "add": 1 }] }
+        ]
+      }
+    ]
+  }
 ]

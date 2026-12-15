@@ -15,6 +15,7 @@
     "description": "The field spreads in uneven rows beyond the croft, a small patch of stubborn earth hemmed in by hawthorn and pine trees. The soil is thin and pale, furrowed by seasons of poor harvests.",
     "theme": "farm",
     "actions": [],
+    "npcs": [{ "npc": "npc.ulrich" }],
     "exits": [
       { "to": "farm.croft", "travelTicks": 100 },
       { "to": "farm.riverbank", "travelTicks": 3000, "unlock": { "subskill": "herbalism.farming", "minLevel": 2 } },
