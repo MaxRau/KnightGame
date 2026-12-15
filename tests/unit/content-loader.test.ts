@@ -121,3 +121,76 @@ describe("game-data: ids and references", () => {
     expect(loadErrors(files).some((e) => e.includes('must start with "herbalism."'))).toBe(true);
   });
 });
+
+describe("game-data: farming content", () => {
+  test("fixture plots, crops and upgrades load in content order", () => {
+    const content = loadContent(fixtureFiles());
+    expect(content.plotOrder).toEqual(["fx.strip_1", "fx.strip_2", "fx.bed_1", "fx.tree_1", "fx.far_strip"]);
+    expect(content.cropOrder).toEqual(["fx.grain", "fx.berry", "fx.apple"]);
+    expect(content.upgradeByAction["fx.build_clear"]).toBe("fx.clear");
+    expect(content.game.harvestTithe).toBe(0.9);
+    expect(content.actions["fx.prepare"]!.duration.multiplyFrom).toEqual({ till_speed: 1 });
+  });
+
+  test("game config defaults: no starting items and no tithe", () => {
+    const files = editFile(fixtureFiles(), "game.json", () => ({ startLocation: "field", characterName: "T", failureXpFraction: 0.25 }));
+    const content = loadContent(files);
+    expect(content.game.startingItems).toEqual([]);
+    expect(content.game.harvestTithe).toBe(0);
+  });
+
+  test("harvest tithe must be a fraction", () => {
+    const files = editFile(fixtureFiles(), "game.json", (d) => void (d.harvestTithe = 1.5));
+    expect(loadErrors(files).some((e) => e.includes("game.json") && e.includes("harvestTithe"))).toBe(true);
+  });
+
+  test("unknown plotStep is rejected", () => {
+    const files = editFile(fixtureFiles(), "actions/plots.json", (d) => void (d[0].plotStep = "plough"));
+    expect(loadErrors(files).some((e) => e.includes('"fx.prepare"') && e.includes("plotStep"))).toBe(true);
+  });
+
+  test("an unknown upgrade in a condition is rejected", () => {
+    const files = editFile(fixtureFiles(), "plots.json", (d) => void (d.plots[0].unlock = { upgrade: "fx.nope" }));
+    expect(loadErrors(files)).toContain('plot "fx.strip_1": unknown upgrade "fx.nope"');
+  });
+
+  test("crop yields a missing item", () => {
+    const files = editFile(fixtureFiles(), "crops/farm.json", (d) => void (d[0].yields[0].item = "crop.rye"));
+    expect(loadErrors(files)).toContain('crop "fx.grain": unknown item "crop.rye"');
+  });
+
+  test("shared build action names both upgrades", () => {
+    const files = editFile(fixtureFiles(), "upgrades/farm.json", (d) => void (d[1].action = "fx.build_clear"));
+    expect(loadErrors(files)).toContain('upgrade "fx.scarecrow": build action "fx.build_clear" is already used by upgrade "fx.clear"');
+  });
+
+  test.each([
+    ["crop kind", "crops/farm.json", (d: any) => void (d[0].kind = "nope"), 'crop "fx.grain": unknown plot kind "nope"'],
+    ["crop planting item", "crops/farm.json", (d: any) => void (d[0].plant.item = "nope"), 'crop "fx.grain": unknown item "nope"'],
+    ["plot kind", "plots.json", (d: any) => void (d.plots[0].kind = "nope"), 'plot "fx.strip_1": unknown plot kind "nope"'],
+    ["plot location", "plots.json", (d: any) => void (d.plots[0].location = "nope"), 'plot "fx.strip_1": unknown location "nope"'],
+    ["kind subskill", "plots.json", (d: any) => void (d.kinds[0].subskill = "x.y"), 'plot kind "fx.field": unknown subskill "x.y"'],
+    ["kind attribute", "plots.json", (d: any) => void (d.kinds[0].growthAttribute = "rain"), 'plot kind "fx.field": unknown attribute "rain"'],
+    ["kind step action", "plots.json", (d: any) => void (d.kinds[0].steps.sow = "nope"), 'plot kind "fx.field" step "sow": unknown action "nope"'],
+    ["kind step mismatch", "plots.json", (d: any) => void (d.kinds[0].steps.sow = "fx.tend"), 'plot kind "fx.field" step "sow": action "fx.tend" must have plotStep "sow"'],
+    ["upgrade location", "upgrades/farm.json", (d: any) => void (d[0].location = "nope"), 'upgrade "fx.clear": unknown location "nope"'],
+    ["upgrade action", "upgrades/farm.json", (d: any) => void (d[0].action = "nope"), 'upgrade "fx.clear": unknown action "nope"'],
+    ["upgrade cost item", "upgrades/farm.json", (d: any) => void (d[0].cost[0].item = "nope"), 'upgrade "fx.clear": unknown item "nope"'],
+    ["upgrade effect attribute", "upgrades/farm.json", (d: any) => void (d[0].effects = { rain: 1 }), 'upgrade "fx.clear": unknown attribute "rain"'],
+    ["starting item", "game.json", (d: any) => void (d.startingItems = [{ item: "nope", count: 1 }]), 'game.json startingItems: unknown item "nope"'],
+  ])("dangling %s reference fails", (_name, file, edit, message) => {
+    expect(loadErrors(editFile(fixtureFiles(), file, edit))).toContain(message);
+  });
+
+  test("a location cannot list a plot step or build action", () => {
+    const files = editFile(fixtureFiles(), "locations/fixture.json", (d) => void d[0].actions.push({ action: "fx.tend" }, { action: "fx.build_clear" }));
+    const errors = loadErrors(files);
+    expect(errors.some((e) => e.includes('action "fx.tend" is a plot step or build action'))).toBe(true);
+    expect(errors.some((e) => e.includes('action "fx.build_clear" is a plot step or build action'))).toBe(true);
+  });
+
+  test("a plot step action used by no plot kind is rejected", () => {
+    const files = editFile(fixtureFiles(), "actions/plots.json", (d) => void d.push({ ...d[0], id: "fx.orphan" }));
+    expect(loadErrors(files)).toContain('action "fx.orphan": plot step action is used by no plot kind');
+  });
+});

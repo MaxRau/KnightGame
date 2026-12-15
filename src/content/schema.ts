@@ -50,10 +50,16 @@ export const xpTableSchema = z.strictObject({
   thresholds: z.array(z.number().int().positive()).length(7),
 }).refine((t) => t.thresholds.every((v, i, a) => i === 0 || v > a[i - 1]!), "XP thresholds must be strictly increasing");
 
+const itemCount = z.strictObject({ item: id, count: z.number().int().positive() });
+
 export const gameConfigSchema = z.strictObject({
   startLocation: id,
   characterName: text,
   failureXpFraction: prob,
+  /** Items a new game starts with. */
+  startingItems: z.array(itemCount).default([]),
+  /** Fraction of each tithed harvest yield taken by the Count. */
+  harvestTithe: prob.default(0),
 });
 
 // ---------- skills ----------
@@ -136,16 +142,23 @@ export const dropSchema = z.union([
   z.strictObject({ coins: z.literal(true), ...dropRange }),
 ]).refine((d) => d.max >= d.min, { message: "drop max must be >= min", path: ["max"] });
 
+export const PLOT_STEPS = ["prepare", "sow", "tend", "harvest", "clear"] as const;
+export type PlotStep = (typeof PLOT_STEPS)[number];
+
 export const actionSchema = z.strictObject({
   id,
   name: text,
   description: text,
   subskill: id,
   unlock: conditionSchema.optional(),
+  /** Marks a plot step action: started against a plot (see specs/plots). */
+  plotStep: z.enum(PLOT_STEPS).optional(),
   duration: z.strictObject({
     baseTicks: z.number().int().positive(),
     speedFrom: attrMods.default({}),
     perSubskillLevel: z.number().finite().default(0),
+    /** Multiplicative speed terms: the duration is further divided by 1 + Σ weight × attribute. */
+    multiplyFrom: attrMods.default({}),
   }),
   success: z.strictObject({
     base: prob,
@@ -169,6 +182,61 @@ export const locationSchema = z.strictObject({
   exits: z.array(z.strictObject({ to: id, travelTicks: z.number().int().positive(), unlock: conditionSchema.optional() })).default([]),
 });
 
+// ---------- plots, crops, upgrades ----------
+
+export const plotKindSchema = z.strictObject({
+  id,
+  name: text,
+  subskill: id,
+  /** `clear` is optional: it removes a planted crop (growing or ready) and returns the plot to unprepared. */
+  steps: z.strictObject({ prepare: id, sow: id, tend: id, harvest: id, clear: id.optional() }),
+  growthAttribute: id,
+  yieldAttribute: id,
+  growthPerLevel: nonNeg.default(0),
+  /** Ticks of growth removed by each successful tend. */
+  tendTicks: z.number().int().nonnegative(),
+  tithed: z.boolean(),
+  perennial: z.boolean().default(false),
+  /** Whether hired hands can work plots of this kind. */
+  hiredHands: z.boolean().default(false),
+});
+
+export const plotSchema = z.strictObject({
+  id,
+  name: text,
+  kind: id,
+  location: id,
+  unlock: conditionSchema.optional(),
+});
+
+export const plotsFileSchema = z.strictObject({
+  kinds: z.array(z.unknown()).default([]),
+  plots: z.array(z.unknown()).default([]),
+});
+
+export const cropSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  kind: id,
+  plant: itemCount,
+  growTicks: z.number().int().positive(),
+  yields: z.array(z.strictObject({ item: id, ...dropRange, tithed: z.boolean().default(true) })
+    .refine((d) => d.max >= d.min, { message: "yield max must be >= min", path: ["max"] })).min(1),
+});
+
+export const upgradeSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  location: id,
+  /** The action that builds this upgrade; used by no other upgrade. */
+  action: id,
+  requires: conditionSchema.optional(),
+  cost: z.array(itemCount).default([]),
+  effects: attrMods.default({}),
+});
+
 // ---------- text ----------
 
 export const textCatalogSchema = z.record(z.string().min(1), z.string());
@@ -189,3 +257,7 @@ export type ActionDef = z.infer<typeof actionSchema>;
 export type DropDef = z.infer<typeof dropSchema>;
 export type LocationDef = z.infer<typeof locationSchema>;
 export type ExitDef = LocationDef["exits"][number];
+export type PlotKindDef = z.infer<typeof plotKindSchema>;
+export type PlotDef = z.infer<typeof plotSchema>;
+export type CropDef = z.infer<typeof cropSchema>;
+export type UpgradeDef = z.infer<typeof upgradeSchema>;

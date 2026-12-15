@@ -4,7 +4,7 @@
     "name": "Forest Outskirts",
     "description": "At the edge of Dornwald, the fields give way to pine and birch. The trees stand close enough to keep off the wind, but not so close as to block out the sky. Old hoofprints crease the soft ground, and somewhere deeper among the trunks a thrush sings its song. The air smells of resin and wet earth, and the forest seems to be waiting for you to step inside.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.forage_edge" }],
     "exits": [
       { "to": "farm.field", "travelTicks": 5000 },
       { "to": "forest.depths", "travelTicks": 5000 },
@@ -18,7 +18,8 @@
     "description": "Beneath the close canopy, the forest becomes a place of green twilight. Pines rise like pillars around you, their bark dark with rain and their roots twisted across the earth. The air smells of resin and leaf mould, and you can hear the rustle of creatures in the undergrowth.",
     "theme": "forest",
     "actions": [
-      { "action": "forest.chop" }
+      { "action": "forest.chop" },
+      { "action": "forest.forage_depths", "unlock": { "subskill": "herbalism.foraging", "minLevel": 1 } }
     ],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 },
@@ -31,7 +32,7 @@
     "name": "Blackwater Pond",
     "description": "A large brackish pool lies beneath a curtain of alder branches. Its water is so dark that you cannot see to the bottom. A sharp rancid smell rises from the shore, where reeds lean away from the water as though they have learned to fear it.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.forage_pond", "unlock": { "subskill": "herbalism.foraging", "minLevel": 5 } }],
     "exits": [
       { "to": "forest.depths", "travelTicks": 5000 },
       { "to": "forest.underwater_grotto", "travelTicks": 5000 }
@@ -62,7 +63,7 @@
     "name": "Charcoaler's Glade",
     "description": "The clearing is ringed by charred stumps and low shelters blackened by smoke. A great earthen mound holds the slow-burning heart of a charcoal kiln, and the air tastes of ash and pine. In the spaces between the huts, cords of split wood are stacked.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.forage_glade", "unlock": { "subskill": "herbalism.foraging", "minLevel": 2 } }],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 }
     ]
@@ -72,7 +73,7 @@
     "name": "King's Steps",
     "description": "An old hunting track climbs through the trees, overgrown but still discernible beneath the moss. Stone steps emerge here and there from the earth, worn down hollow by centuries of traveller's boots and general neglect. Foxgloves crowd the forgotten path, and high above, the branches have begun to reclaim the road.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.forage_steps", "unlock": { "subskill": "herbalism.foraging", "minLevel": 3 } }],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 },
       { "to": "forest.white_ruins", "travelTicks": 5000 },
@@ -84,7 +85,7 @@
     "name": "White Ruins",
     "description": "Broken marble rises from the undergrowth, the pale stones stained by lichen and ivy. Once a royal hunting estate, the place has been reduced to columns and the faint outline of walls the forest has not yet reclaimed. In the center, a fountain holds rainwater as clear as glass.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.forage_ruins", "unlock": { "subskill": "herbalism.foraging", "minLevel": 4 } }],
     "exits": [
       { "to": "forest.kings_steps", "travelTicks": 5000 }
     ]

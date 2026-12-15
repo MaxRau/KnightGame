@@ -1,1 +1,7 @@
-{ "startLocation": "farm.croft", "characterName": "Serf", "failureXpFraction": 0.25 }
+{
+  "startLocation": "farm.croft",
+  "characterName": "Serf",
+  "failureXpFraction": 0.25,
+  "startingItems": [{ "item": "seed.wheat", "count": 8 }],
+  "harvestTithe": 0.9
+}

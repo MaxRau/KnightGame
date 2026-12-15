@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { cx, TabBar } from "./common.tsx";
 import { EquipmentView } from "./left/EquipmentView.tsx";
+import { ImprovementsView } from "./left/ImprovementsView.tsx";
 import { InventoryView } from "./left/InventoryView.tsx";
 import { SkillView } from "./left/SkillView.tsx";
 import { StatsView } from "./left/StatsView.tsx";
@@ -12,7 +13,7 @@ import { useGame, useText } from "./store.ts";
 import { TopBar } from "./TopBar.tsx";
 
 export type MainTab = "location" | "map";
-export type LeftTab = "inventory" | "equipment" | "stats" | "skills";
+export type LeftTab = "inventory" | "equipment" | "stats" | "skills" | "improvements";
 export type RightTab = "log" | "quests" | "factions";
 
 export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
@@ -56,6 +57,7 @@ export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
             { key: "equipment", label: text.t("tab.equipment") },
             { key: "stats", label: text.t("tab.stats") },
             { key: "skills", label: text.t("tab.skills") },
+            { key: "improvements", label: text.t("tab.improvements") },
           ]}
         />
         <div className="panel-body">
@@ -63,6 +65,7 @@ export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
           {leftTab === "equipment" && <EquipmentView />}
           {leftTab === "stats" && <StatsView />}
           {leftTab === "skills" && <SkillView />}
+          {leftTab === "improvements" && <ImprovementsView />}
         </div>
       </aside>
 

@@ -39,4 +39,29 @@ describe("browser smoke (real data)", () => {
     expect(errors).toEqual([]);
     await page.context().close();
   }, 60_000);
+
+  test("farm loop: prepare Field 1, then sow wheat, then the growth bar shows", async () => {
+    const { page, errors } = await app.open();
+    await page.evaluate(() => window.__game!.setSpeed(0));
+    await page.getByRole("button", { name: "Travel to Kleinacker Field" }).click();
+    await page.evaluate(() => window.__game!.advance(1000));
+
+    const field1 = page.locator('[data-plot="farm.field_1"]');
+    await field1.locator(".step-button", { hasText: /^Prepare$/ }).waitFor({ timeout: 5000 });
+    // 8 fields, 4 garden plots and 2 orchards.
+    expect(await page.locator(".plot-card").count()).toBe(14);
+    await field1.locator(".step-button").click();
+    await page.evaluate(() => window.__game!.advance(60_000));
+
+    await field1.locator(".step-button", { hasText: /^Sow$/ }).waitFor({ timeout: 5000 });
+    await expect(field1.locator(".crop-select").inputValue()).resolves.toBe("crop.wheat");
+    await field1.locator(".step-button").click();
+    await page.evaluate(() => window.__game!.advance(30_000));
+
+    await field1.getByRole("progressbar", { name: "Growth" }).waitFor({ timeout: 5000 });
+    await field1.locator(".step-button", { hasText: /^Tend$/ }).waitFor({ timeout: 5000 });
+    expect(await field1.locator(".growth-label").textContent()).toMatch(/^\d+:\d\d remaining$/);
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 60_000);
 });

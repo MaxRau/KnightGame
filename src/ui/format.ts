@@ -33,6 +33,12 @@ export function joinList(text: Text, parts: string[]): string {
   return parts.join(text.t("list.separator"));
 }
 
+/** "a", "a and b", "a, b and c". */
+export function joinAnd(text: Text, parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? "";
+  return text.t("list.and", { rest: joinList(text, parts.slice(0, -1)), last: parts[parts.length - 1]! });
+}
+
 /** One log line per displayable event; XP, completion and flag events are not shown. */
 export function formatEvent(event: GameEvent, text: Text): string | null {
   switch (event.type) {
@@ -50,8 +56,28 @@ export function formatEvent(event: GameEvent, text: Text): string | null {
       const action = event.action !== undefined
         ? text.name("action", event.action)
         : text.t("action.travelTo", { location: text.name("location", event.to ?? "") });
-      return text.t("event.actionStopped", { action, reason: text.t(`stopReason.${event.reason}`) });
+      const plot = event.plot !== undefined ? text.name("plot", event.plot) : undefined;
+      if (event.reason === "done") {
+        return plot !== undefined ? text.t("event.actionDonePlot", { action, plot }) : text.t("event.actionDone", { action });
+      }
+      const reason = text.t(`stopReason.${event.reason}`);
+      return plot !== undefined ? text.t("event.actionStoppedPlot", { action, plot, reason }) : text.t("event.actionStopped", { action, reason });
     }
+    case "cropSown":
+      return text.t("event.cropSown", { crop: text.name("crop", event.crop), plot: text.name("plot", event.plot) });
+    case "cropReady":
+      return text.t("event.cropReady", { crop: text.name("crop", event.crop), plot: text.name("plot", event.plot) });
+    case "tithePaid": {
+      const amounts = (counts: Record<string, number>) =>
+        joinAnd(text, Object.keys(counts).map((item) => text.t("event.titheAmount", { count: counts[item]!, item: text.name("item", item) })));
+      return text.t("event.tithePaid", { taken: amounts(event.taken), kept: amounts(event.kept) });
+    }
+    case "plotCleared":
+      return text.t("event.plotCleared", { crop: text.name("crop", event.crop), plot: text.name("plot", event.plot) });
+    case "upgradeBuilt":
+      return text.t("event.upgradeBuilt", { upgrade: text.name("upgrade", event.upgrade) });
+    case "handIdle":
+      return text.t("event.handIdle", { plot: text.name("plot", event.plot), crop: text.name("crop", event.crop) });
     case "locationEntered":
       return text.t("event.locationEntered", { location: text.name("location", event.location) });
     case "buffApplied":
@@ -84,4 +110,25 @@ export function summaryParts(summary: CatchUpSummary, text: Text): string[] {
     parts.push(text.t("event.levelUp", { subskill: text.name("subskill", subskill), level }));
   }
   return parts;
+}
+
+/** Ticks at 1x speed as a clock: "5:00", "0:07" or "1:00:00". */
+export function formatClock(text: Text, ticks: number): string {
+  const total = Math.ceil(ticks / TICKS_PER_MS / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h > 0 ? text.t("time.clockHours", { h, m: String(m).padStart(2, "0"), s }) : text.t("time.clock", { m, s });
+}
+
+/** Attributes whose upgrade effects are whole counts rather than fractions. */
+const COUNT_ATTRIBUTES = new Set(["hired_hands"]);
+
+/** An upgrade effect in readable form: "+20% Field Yield", "+1 Hired Hands". */
+export function formatEffect(text: Text, attribute: string, amount: number): string {
+  const name = text.name("attribute", attribute);
+  const sign = amount > 0 ? "+" : "";
+  return COUNT_ATTRIBUTES.has(attribute)
+    ? text.t("improvement.effectCount", { amount: `${sign}${amount}`, attribute: name })
+    : text.t("improvement.effectPercent", { amount: `${sign}${round(amount * 100)}`, attribute: name });
 }

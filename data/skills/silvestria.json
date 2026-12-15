@@ -13,6 +13,17 @@
           { "level": 5, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
           { "level": 7, "label": "+1 Consumable Slot", "effects": [{ "type": "attribute", "attribute": "consumable_slots", "add": 1 }] }
         ]
+      },
+      {
+        "id": "silvestria.mining", "name": "Mining",
+        "description": "Digging clay and prising stone from the earth.",
+        "unlock": { "visited": "farm.riverbank" },
+        "rewards": [
+          { "level": 1, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
+          { "level": 3, "label": "+1 Endurance", "effects": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
+          { "level": 5, "label": "+1 Strength", "effects": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
+          { "level": 7, "label": "+1 Endurance", "effects": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] }
+        ]
       }
     ]
   }

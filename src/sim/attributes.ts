@@ -23,7 +23,13 @@ export interface AttributeBreakdown {
   rewards: { subskill: string; level: number; amount: number }[];
   equipment: { item: string; amount: number }[];
   buffs: { source: string; amount: number; expiresAt: number }[];
+  upgrades: { upgrade: string; amount: number }[];
   total: number;
+}
+
+/** Built upgrades in content order (the order their modifiers are applied and listed). */
+function builtUpgradeIds(state: GameState, content: Content): string[] {
+  return content.upgradeOrder.filter((id) => state.upgrades[id]);
 }
 
 export function attributeBreakdown(state: GameState, content: Content, attribute: string): AttributeBreakdown {
@@ -46,8 +52,11 @@ export function attributeBreakdown(state: GameState, content: Content, attribute
   const buffs = state.buffs
     .map((b) => ({ source: b.source, amount: b.modifiers[attribute] ?? 0, expiresAt: b.expiresAt }))
     .filter((b) => b.amount !== 0);
-  const total = base + [...rewards, ...equipment, ...buffs].reduce((sum, x) => sum + x.amount, 0);
-  return { base, rewards, equipment, buffs, total };
+  const upgrades = builtUpgradeIds(state, content)
+    .map((upgrade) => ({ upgrade, amount: content.upgrades[upgrade]!.effects[attribute] ?? 0 }))
+    .filter((u) => u.amount !== 0);
+  const total = base + [...rewards, ...equipment, ...buffs, ...upgrades].reduce((sum, x) => sum + x.amount, 0);
+  return { base, rewards, equipment, buffs, upgrades, total };
 }
 
 /** All effective core and special attribute values. Not memoised; see effectiveAttributes. */
@@ -71,6 +80,9 @@ export function computeAttributes(state: GameState, content: Content): Record<st
   }
   for (const buff of state.buffs) {
     for (const [a, v] of Object.entries(buff.modifiers)) add(a, v);
+  }
+  for (const upgrade of builtUpgradeIds(state, content)) {
+    for (const [a, v] of Object.entries(content.upgrades[upgrade]!.effects)) add(a, v);
   }
   return out;
 }

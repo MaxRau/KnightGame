@@ -6,18 +6,21 @@
  */
 import type { Condition } from "../content/condition.ts";
 import type { Content } from "../content/loader.ts";
-import { beginActionLoop, beginMove, completeActive } from "./actions.ts";
+import { beginActionLoop, beginMove, completeActive, stop, workRejection } from "./actions.ts";
 import { evaluateCondition } from "./conditions.ts";
 import { expireBuffs, useItem, useQuickSlot } from "./consumables.ts";
 import { equip, switchLoadout, unequip, unlockedQuickSlots } from "./equipment.ts";
+import { assignHand, completeHandSteps, driveHands, nextHandTick, releaseHand } from "./hands.ts";
 import { freeCount, owned, removeItem } from "./inventory.ts";
-import { actionAvailability, exitAvailability, exitFrom, findRoute } from "./locations.ts";
+import { exitAvailability, exitFrom, findRoute } from "./locations.ts";
+import { emptyPlot, nextRipeTick, ripenDue } from "./plots.ts";
 import { seedRng } from "./rng.ts";
 import { emit, refreshUnlocks, type Ctx } from "./skills.ts";
 import {
   LOADOUT_COUNT,
   QUICK_SLOT_COUNT,
   SAVE_VERSION,
+  type ActionTarget,
   type AdvanceResult,
   type Command,
   type DispatchResult,
@@ -44,7 +47,10 @@ export function newGame(content: Content, seed: number): GameState {
     activeLoadout: 0,
     buffs: [],
     flags: {},
+    plots: Object.fromEntries([...content.plotOrder].sort().map((id) => [id, emptyPlot()])),
+    upgrades: {},
   };
+  for (const { item, count } of content.game.startingItems) state.inventory[item] = (state.inventory[item] ?? 0) + count;
   refreshUnlocks({ content, state, events: [] }, true);
   return state;
 }
@@ -53,14 +59,20 @@ function handle(ctx: Ctx, cmd: Command): Rejection | null {
   const { state, content } = ctx;
   switch (cmd.type) {
     case "startAction": {
-      const availability = actionAvailability(state, content, cmd.action);
-      if (!availability) return { code: "unknown" };
-      if (!availability.offered) return { code: "notHere" };
-      if (availability.locked) return { code: "locked", requirements: availability.requirements };
+      const action = content.actions[cmd.action];
+      const target: ActionTarget | undefined = action?.plotStep && cmd.plot
+        ? (action.plotStep === "sow" && cmd.crop !== undefined ? { plot: cmd.plot, crop: cmd.crop } : { plot: cmd.plot })
+        : undefined;
+      const rejection = workRejection(state, content, cmd.action, { plot: cmd.plot, crop: cmd.crop });
+      if (rejection) return rejection;
       state.travelQueue = [];
-      beginActionLoop(ctx, cmd.action);
+      beginActionLoop(ctx, cmd.action, target);
       return null;
     }
+    case "assignHand":
+      return assignHand(ctx, cmd.plot, cmd.crop);
+    case "releaseHand":
+      return releaseHand(ctx, cmd.plot);
     case "stopAction":
       if (!state.activeAction) return { code: "notActive" };
       state.activeAction = null;
@@ -115,31 +127,52 @@ export function dispatch(input: GameState, content: Content, cmd: Command): Disp
   const ctx: Ctx = { content, state: structuredClone(input), events: [] };
   const rejection = handle(ctx, cmd);
   if (rejection) return { ok: false, state: input, events: [], rejection };
+  driveHands(ctx);
   refreshUnlocks(ctx);
   return { ok: true, state: ctx.state, events: ctx.events };
 }
 
-/** Tick of the next timed occurrence (buff expiry or action/move completion), if any. */
+/**
+ * Tick of the next timed occurrence, if any: buff expiry, a crop becoming ready, a hired-hand
+ * step completing, or the player's action/move completing.
+ */
 export function nextEventTick(state: GameState): number | undefined {
   let next: number | undefined;
-  for (const b of state.buffs) if (next === undefined || b.expiresAt < next) next = b.expiresAt;
+  const consider = (t: number | undefined) => {
+    if (t !== undefined && (next === undefined || t < next)) next = t;
+  };
+  for (const b of state.buffs) consider(b.expiresAt);
+  consider(nextRipeTick(state));
+  consider(nextHandTick(state));
   const a = state.activeAction;
-  if (a) {
-    const done = a.startedAt + a.duration;
-    if (next === undefined || done < next) next = done;
-  }
+  if (a) consider(a.startedAt + a.duration);
   return next;
 }
 
-/** Processes everything due at exactly the current tick: buff expiries first, then completion. */
+/**
+ * Processes everything due at exactly the current tick, in this fixed order:
+ * 1. buff expiries
+ * 2. crops becoming ready (plot id order); a tend loop on a ripened plot stops with "done"
+ * 3. hired-hand step completions (plot id order)
+ * 4. the player's action or move completion
+ * 5. waiting hands start their next step (or notify that they have no seeds)
+ * 6. subskill unlocks
+ */
 function resolveDue(ctx: Ctx): void {
   expireBuffs(ctx);
+  for (const plot of ripenDue(ctx)) {
+    const a = ctx.state.activeAction;
+    if (a?.kind === "action" && a.target?.plot === plot) stop(ctx, { action: a.id, plot }, "done");
+  }
+  completeHandSteps(ctx);
   const a = ctx.state.activeAction;
   if (a && a.startedAt + a.duration <= ctx.state.tick) completeActive(ctx);
+  driveHands(ctx);
   refreshUnlocks(ctx);
 }
 
 function advanceCtx(ctx: Ctx, ticks: number): void {
+  driveHands(ctx);
   const target = ctx.state.tick + Math.max(0, Math.floor(ticks));
   while (true) {
     const due = nextEventTick(ctx.state);
@@ -167,6 +200,7 @@ export interface AdvanceUntilResult extends AdvanceResult {
  */
 export function advanceUntil(input: GameState, content: Content, cond: Condition, maxTicks: number): AdvanceUntilResult {
   const ctx: Ctx = { content, state: structuredClone(input), events: [] };
+  driveHands(ctx);
   const holds = () => evaluateCondition(cond, ctx.state, content).met;
   const limit = ctx.state.tick + Math.max(0, Math.floor(maxTicks));
   while (!holds()) {

@@ -1,7 +1,7 @@
 [
   {
     "id": "hunting", "category": "knightly", "name": "Hunting",
-    "description": "Tracking and taking game, falconry and the noble hunt.",
+    "description": "Tracking and taking game, fishing, falconry and the noble hunt.",
     "subskills": [
       {
         "id": "hunting.tracking", "name": "Tracking",
@@ -11,6 +11,16 @@
           { "level": 1, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
           { "level": 4, "label": "+1 Dexterity", "effects": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },
           { "level": 7, "label": "+1 Loadout", "effects": [{ "type": "attribute", "attribute": "loadout_slots", "add": 1 }] }
+        ]
+      },
+      {
+        "id": "hunting.angling", "name": "Angling",
+        "description": "Catching fish with line, hook and patience.",
+        "unlock": { "visited": "farm.riverbank" },
+        "rewards": [
+          { "level": 1, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+          { "level": 4, "label": "+1 Dexterity", "effects": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },
+          { "level": 7, "label": "+1 Luck", "effects": [{ "type": "attribute", "attribute": "luck", "add": 1 }] }
         ]
       }
     ]

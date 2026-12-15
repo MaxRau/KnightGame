@@ -11,7 +11,7 @@ export type TextKey = keyof typeof enCatalog;
 export type TextParams = Record<string, string | number>;
 
 /** Content tables that carry display text, and their name field. */
-export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location";
+export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade";
 
 export interface Text {
   t(key: TextKey, params?: TextParams): string;
@@ -39,6 +39,10 @@ function table(content: Content, kind: ContentKind): Record<string, Record<strin
     case "item": return content.items;
     case "action": return content.actions;
     case "location": return content.locations;
+    case "plotKind": return content.plotKinds;
+    case "plot": return content.plots;
+    case "crop": return content.crops;
+    case "upgrade": return content.upgrades;
   }
 }
 

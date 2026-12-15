@@ -13,6 +13,7 @@ export function leafLabel(leaf: ConditionLeaf, text: Text): string {
   if ("attribute" in leaf) return text.t("condition.attribute", { attribute: text.name("attribute", leaf.attribute), min: leaf.min });
   if ("item" in leaf) return text.t("condition.item", { item: text.name("item", leaf.item), count: leaf.count });
   if ("visited" in leaf) return text.t("condition.visited", { location: text.name("location", leaf.visited) });
+  if ("upgrade" in leaf) return text.t("condition.upgrade", { upgrade: text.name("upgrade", leaf.upgrade) });
   return text.t("condition.flag", { flag: text.name("flag", leaf.flag) });
 }
 

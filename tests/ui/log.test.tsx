@@ -38,6 +38,15 @@ describe("formatEvent", () => {
     [{ type: "xpGained", subskill: "herbalism.gathering", amount: 20 }, null],
     [{ type: "actionCompleted", action: "field.gather", success: true }, null],
     [{ type: "flagSet", flag: "met_hermit" }, null],
+    [{ type: "actionStopped", action: "fx.prepare", plot: "fx.strip_1", reason: "done" }, "Prepare on Strip 1 finished"],
+    [{ type: "actionStopped", action: "fx.build_clear", reason: "done" }, "Clear Ground finished"],
+    [{ type: "actionStopped", action: "fx.tend", plot: "fx.strip_1", reason: "locked" }, "Tend on Strip 1 stopped: requirements no longer met"],
+    [{ type: "cropSown", plot: "fx.strip_1", crop: "fx.grain" }, "Sowed Grain in Strip 1"],
+    [{ type: "cropReady", plot: "fx.strip_1", crop: "fx.grain" }, "Grain in Strip 1 is ready to harvest"],
+    [{ type: "tithePaid", plot: "fx.strip_1", taken: { "fx.grain": 27 }, kept: { "fx.grain": 3 } }, "The Count's reeve takes 27 Grain. You keep 3 Grain."],
+    [{ type: "plotCleared", plot: "fx.tree_1", crop: "fx.apple" }, "Cleared the Apple from Tree 1"],
+    [{ type: "upgradeBuilt", upgrade: "fx.clear" }, "Built Clear Ground"],
+    [{ type: "handIdle", plot: "fx.strip_1", crop: "fx.grain" }, "The hired hand on Strip 1 has no planting stock for Grain"],
   ];
   for (const [body, expected] of cases) {
     test(`${body.type} → ${expected ?? "(not shown)"}`, () => {
@@ -147,5 +156,20 @@ describe("offline summary dialog", () => {
     expect(session.status === "loaded" && session.catchUp).toBeNull();
     const r = render(<App driver={driver} session={session} schedule={syncSchedule} />);
     expect(r.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("farming log messages with the shipped content", () => {
+  test("the tithe message matches the spec example", async () => {
+    const { scenarioContent } = await import("../harness/scenario.ts");
+    const shipped = scenarioContent("data");
+    const t = createText(shipped, { onMissing: (m) => { throw new Error(`missing ${m}`); } });
+    const message = formatEvent(ev({
+      type: "tithePaid",
+      plot: "farm.field_1",
+      taken: { "crop.wheat_grain": 27, "crop.straw": 18 },
+      kept: { "crop.wheat_grain": 3, "crop.straw": 2 },
+    }), t);
+    expect(message).toBe("The Count's reeve takes 27 Wheat Grain and 18 Straw. You keep 3 Wheat Grain and 2 Straw.");
   });
 });

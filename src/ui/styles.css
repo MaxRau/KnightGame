@@ -8,6 +8,8 @@
   --accent: #6b4f2a;
   --ok: #2e7d32;
   --bad: #c62828;
+  --ready: #4f8a2b;
+  --ready-bg: #e6f2d9;
   --rarity-common: #5f5f5f;
   --rarity-uncommon: #2e7d32;
   --rarity-rare: #1565c0;
@@ -55,6 +57,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 /* Location themes: subtle background and border only. */
 .theme-farm, .theme-field { --theme-bg: #fbf8e9; --theme-border: #c8b76a; }
 .theme-forest, .theme-grove { --theme-bg: #eef5ec; --theme-border: #7fa877; }
+.theme-river { --theme-bg: #edf3f6; --theme-border: #7c9fb4; }
 
 .top-bar { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
 .character-name { font-weight: bold; }
@@ -136,3 +139,32 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .event-log li { padding: 2px 0; border-bottom: 1px dotted var(--border); }
 .dialog-backdrop { position: fixed; inset: 0; background: #0005; display: flex; align-items: center; justify-content: center; }
 .dialog { background: var(--panel); padding: 16px; border: 1px solid var(--border); min-width: 300px; max-height: 80vh; overflow: auto; }
+
+/* Plot cards (specs/ui-plots-view) */
+.plot-cards { list-style: none; padding: 0; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.plot-card { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--theme-border, var(--border)); background: var(--panel); }
+.plot-card.locked { background: transparent; }
+.plot-header { display: flex; justify-content: space-between; gap: 6px; }
+.plot-name { font-weight: bold; }
+.plot-stage { color: var(--muted); font-size: 0.85em; text-align: right; }
+.plot-growth { display: flex; flex-direction: column; gap: 2px; }
+.growth-bar { display: block; height: 8px; background: #0001; border: 1px solid var(--border); }
+.growth-fill { display: block; height: 100%; background: var(--ready); }
+.growth-label { font-size: 0.8em; color: var(--muted); }
+.step-button.step-ready { border: 2px solid var(--ready); background: var(--ready-bg); color: var(--ready); font-weight: bold; }
+.crop-select { width: 100%; }
+.hand-assign { display: flex; flex-direction: column; gap: 2px; font-size: 0.85em; }
+.hand-status p { margin: 0; font-size: 0.85em; }
+.hand-worked { font-weight: bold; }
+.step-details .action-details { position: static; }
+
+/* Improvements (specs/ui-improvements-view) */
+.improvements-section h3 { margin: 12px 0 6px; font-size: 1em; }
+.improvements-list { list-style: none; padding: 0; margin: 0; }
+.improvement { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.improvement-name { font-weight: bold; }
+.improvement-description { margin: 2px 0; font-size: 0.9em; color: var(--muted); }
+.effect-list { margin: 2px 0; padding-left: 18px; }
+.plot-group-heading { margin: 8px 0 4px; font-size: 1em; }
+.clear-button { font-size: 0.85em; padding: 6px; }
+.hands-available { margin: 0 0 6px; font-weight: bold; }

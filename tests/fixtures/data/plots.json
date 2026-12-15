@@ -1,0 +1,29 @@
+{
+  "kinds": [
+    {
+      "id": "fx.field", "name": "Strips", "subskill": "herbalism.gathering",
+      "steps": { "prepare": "fx.prepare", "sow": "fx.sow", "tend": "fx.tend", "harvest": "fx.harvest" },
+      "growthAttribute": "field_growth", "yieldAttribute": "field_yield", "growthPerLevel": 0.05,
+      "tendTicks": 1000, "tithed": true, "hiredHands": true
+    },
+    {
+      "id": "fx.bed", "name": "Beds", "subskill": "herbalism.gathering",
+      "steps": { "prepare": "fx.prepare", "sow": "fx.sow", "tend": "fx.tend", "harvest": "fx.harvest" },
+      "growthAttribute": "garden_growth", "yieldAttribute": "garden_yield",
+      "tendTicks": 1000, "tithed": false
+    },
+    {
+      "id": "fx.grove", "name": "Grove", "subskill": "herbalism.gathering",
+      "steps": { "prepare": "fx.prepare", "sow": "fx.sow", "tend": "fx.tend", "harvest": "fx.harvest", "clear": "fx.fell" },
+      "growthAttribute": "orchard_growth", "yieldAttribute": "orchard_yield",
+      "tendTicks": 1000, "tithed": false, "perennial": true
+    }
+  ],
+  "plots": [
+    { "id": "fx.strip_1", "name": "Strip 1", "kind": "fx.field", "location": "field" },
+    { "id": "fx.strip_2", "name": "Strip 2", "kind": "fx.field", "location": "field", "unlock": { "upgrade": "fx.clear" } },
+    { "id": "fx.bed_1", "name": "Bed 1", "kind": "fx.bed", "location": "field" },
+    { "id": "fx.tree_1", "name": "Tree 1", "kind": "fx.grove", "location": "field" },
+    { "id": "fx.far_strip", "name": "Far Strip", "kind": "fx.field", "location": "grove" }
+  ]
+}

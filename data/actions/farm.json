@@ -1,25 +1,311 @@
 [
   {
-    "id": "farm.till", "name": "Till", "description": "Break up the soil and turn it over for planting.",
-    "subskill": "herbalism.farming",
-    "duration": { "baseTicks": 2000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "id": "farm.prepare", "name": "Prepare", "description": "Clear the stones and weeds, then till the soil until it is ready for seed.",
+    "subskill": "herbalism.farming", "plotStep": "prepare",
+    "duration": { "baseTicks": 20000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05, "multiplyFrom": { "till_speed": 1 } },
     "success": { "base": 0.85, "from": { "endurance": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
-    "xp": [{ "subskill": "herbalism.farming", "amount": 10 }],
+    "xp": [{ "subskill": "herbalism.farming", "amount": 150 }],
     "drops": [
-      { "coins": true, "chance": 0.3, "min": 1, "max": 3 },
-      { "item": "farm.earthworm", "chance": 0.15, "min": 1, "max": 1 }
+      { "item": "material.stone", "chance": 0.04, "min": 1, "max": 1 },
+      { "item": "farm.earthworm", "chance": 0.15, "min": 1, "max": 1 },
+      { "item": "farm.weeds", "chance": 0.5, "min": 1, "max": 3 }
     ]
   },
   {
-    "id": "farm.weed", "name": "Weed", "description": "Pull the weeds from between the rows, and keep an eye out for useful herbs.",
-    "subskill": "herbalism.farming",
-    "duration": { "baseTicks": 2500, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
-    "success": { "base": 0.8, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
-    "xp": [{ "subskill": "herbalism.farming", "amount": 8 }],
+    "id": "farm.sow", "name": "Sow", "description": "Walk the furrows and scatter the seed.",
+    "subskill": "herbalism.farming", "plotStep": "sow",
+    "duration": { "baseTicks": 8000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "dexterity": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 100 }]
+  },
+  {
+    "id": "farm.tend", "name": "Tend", "description": "Weed, water and keep the birds off the growing crop.",
+    "subskill": "herbalism.farming", "plotStep": "tend",
+    "duration": { "baseTicks": 5000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 80 }],
     "drops": [
-      { "item": "farm.weeds", "chance": 1, "min": 1, "max": 2 },
-      { "item": "herb.sorrel", "chance": 0.06, "min": 1, "max": 1 },
-      { "item": "herb.feverfew", "chance": 0.02, "min": 1, "max": 1 }
+      { "item": "herb.sorrel", "chance": 0.03, "min": 1, "max": 1 },
+      { "item": "herb.feverfew", "chance": 0.01, "min": 1, "max": 1 },
+      { "item": "farm.crow_feather", "chance": 0.02, "min": 1, "max": 1 }
     ]
+  },
+  {
+    "id": "farm.harvest", "name": "Harvest", "description": "Reap the ripe crop and bring it in, before the Count's reeve takes his share.",
+    "subskill": "herbalism.farming", "plotStep": "harvest",
+    "duration": { "baseTicks": 15000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "endurance": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 200 }]
+  },
+
+  {
+    "id": "garden.prepare", "name": "Dig Bed", "description": "Turn over the garden bed and work in the compost.",
+    "subskill": "herbalism.gardening", "plotStep": "prepare",
+    "duration": { "baseTicks": 10000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "endurance": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 100 }],
+    "drops": [
+      { "item": "farm.weeds", "chance": 0.5, "min": 1, "max": 2 },
+      { "item": "farm.earthworm", "chance": 0.1, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "garden.sow", "name": "Plant", "description": "Set the cutting, root or seed in the bed.",
+    "subskill": "herbalism.gardening", "plotStep": "sow",
+    "duration": { "baseTicks": 5000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "dexterity": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 80 }]
+  },
+  {
+    "id": "garden.tend", "name": "Tend Garden", "description": "Water, weed and pick the slugs off the leaves.",
+    "subskill": "herbalism.gardening", "plotStep": "tend",
+    "duration": { "baseTicks": 4000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 60 }],
+    "drops": [{ "item": "farm.weeds", "chance": 0.1, "min": 1, "max": 1 }]
+  },
+  {
+    "id": "garden.harvest", "name": "Gather", "description": "Cut, pull or dig what the bed has grown.",
+    "subskill": "herbalism.gardening", "plotStep": "harvest",
+    "duration": { "baseTicks": 8000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "dexterity": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 150 }]
+  },
+
+  {
+    "id": "orchard.prepare", "name": "Dig Planting Pit", "description": "Dig a deep pit and fill it with good earth for a young tree.",
+    "subskill": "herbalism.orcharding", "plotStep": "prepare",
+    "duration": { "baseTicks": 30000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "endurance": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 200 }],
+    "drops": [{ "item": "material.stone", "chance": 0.1, "min": 1, "max": 2 }]
+  },
+  {
+    "id": "orchard.plant", "name": "Plant Sapling", "description": "Set the sapling, stake it and water it in.",
+    "subskill": "herbalism.orcharding", "plotStep": "sow",
+    "duration": { "baseTicks": 15000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "dexterity": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 150 }]
+  },
+  {
+    "id": "orchard.tend", "name": "Prune", "description": "Prune the trees, clear the grass from their roots and watch for blight.",
+    "subskill": "herbalism.orcharding", "plotStep": "tend",
+    "duration": { "baseTicks": 6000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 100 }],
+    "drops": [{ "item": "wood.branch", "chance": 0.1, "min": 1, "max": 1 }]
+  },
+  {
+    "id": "orchard.harvest", "name": "Pick Fruit", "description": "Climb the ladder and fill the baskets.",
+    "subskill": "herbalism.orcharding", "plotStep": "harvest",
+    "duration": { "baseTicks": 30000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.9, "from": { "dexterity": 0.005 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 300 }]
+  },
+  {
+    "id": "orchard.fell", "name": "Fell Trees", "description": "Cut down the trees and grub out their roots, so the ground can take new saplings. The wood is good fruitwood.",
+    "subskill": "herbalism.orcharding", "plotStep": "clear",
+    "duration": { "baseTicks": 60000, "speedFrom": { "strength": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 200 }],
+    "drops": [
+      { "item": "wood.fruitwood", "chance": 1, "min": 6, "max": 10 },
+      { "item": "wood.branch", "chance": 1, "min": 4, "max": 8 }
+    ]
+  },
+
+  {
+    "id": "river.fish", "name": "Fish", "description": "Bait a hook and drop it into the slow water under the bank.",
+    "subskill": "hunting.angling",
+    "duration": { "baseTicks": 6000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.5, "from": { "perception": 0.02, "luck": 0.01 }, "perSubskillLevel": 0.04, "min": 0.05, "max": 0.95 },
+    "xp": [{ "subskill": "hunting.angling", "amount": 12 }],
+    "drops": [
+      { "item": "fish.roach", "chance": 0.7, "min": 1, "max": 1 },
+      { "item": "fish.trout", "chance": 0.2, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "river.dig_clay", "name": "Dig Clay", "description": "Cut heavy clay from the bank, and the stones that come up with it.",
+    "subskill": "silvestria.mining",
+    "duration": { "baseTicks": 5000, "speedFrom": { "strength": 0.015 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.85, "from": { "strength": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "silvestria.mining", "amount": 12 }],
+    "drops": [
+      { "item": "material.clay", "chance": 1, "min": 1, "max": 2 },
+      { "item": "material.stone", "chance": 0.3, "min": 1, "max": 2 }
+    ]
+  },
+
+  {
+    "id": "build.farm.clear_field_1", "name": "Clear Field I", "description": "Fell the pines at the field's edge, grub out the stumps and break new ground.",
+    "subskill": "silvestria.woodcutting",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "silvestria.woodcutting", "amount": 300 }],
+    "drops": [{ "item": "wood.pine_log", "chance": 1, "min": 10, "max": 20 }, { "item": "material.stone", "chance": 1, "min": 2, "max": 5 }]
+  },
+  {
+    "id": "build.farm.clear_field_2", "name": "Clear Field II", "description": "Push the forest back further, into the older, thicker pines.",
+    "subskill": "silvestria.woodcutting",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "silvestria.woodcutting", "amount": 450 }],
+    "drops": [{ "item": "wood.pine_log", "chance": 1, "min": 15, "max": 25 }, { "item": "material.stone", "chance": 1, "min": 3, "max": 6 }]
+  },
+  {
+    "id": "build.farm.clear_field_3", "name": "Clear Field III", "description": "Clear the stony hawthorn scrub beyond the last strip.",
+    "subskill": "silvestria.woodcutting",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "silvestria.woodcutting", "amount": 600 }],
+    "drops": [{ "item": "wood.pine_log", "chance": 1, "min": 20, "max": 30 }, { "item": "material.stone", "chance": 1, "min": 4, "max": 8 }]
+  },
+  {
+    "id": "build.farm.scarecrows", "name": "Build Scarecrows", "description": "Stuff straw men into old shirts and set them on poles among the rows.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 120000, "speedFrom": { "dexterity": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 50 }]
+  },
+  {
+    "id": "build.farm.fertilize", "name": "Fertilize Soil", "description": "Dig fish, leaf mould, ash and compost into the tired soil.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 80 }]
+  },
+  {
+    "id": "build.farm.irrigation", "name": "Dig Irrigation", "description": "Cut a channel from the river, line it with clay and stone, and let the water into the fields.",
+    "subskill": "silvestria.mining",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "silvestria.mining", "amount": 400 }]
+  },
+  {
+    "id": "build.farm.hire_hand_1", "name": "Hire a Hand", "description": "Offer grain and a corner of the croft to a landless labourer.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_2", "name": "Hire a Second Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_3", "name": "Hire a Third Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_4", "name": "Hire a Fourth Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_5", "name": "Hire a Fifth Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_6", "name": "Hire a Sixth Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_7", "name": "Hire a Seventh Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.hire_hand_8", "name": "Hire a Eighth Hand", "description": "Take on another labourer for another plot.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 10000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 1 }]
+  },
+  {
+    "id": "build.farm.garden_plot_1", "name": "Build Garden Plot", "description": "Fence a small plot at the edge of the field with stakes and woven branches.",
+    "subskill": "herbalism.farming",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.farming", "amount": 40 }]
+  },
+  {
+    "id": "build.farm.garden_plot_2", "name": "Build Second Garden Plot", "description": "Fence another bed beside the first.",
+    "subskill": "herbalism.gardening",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 40 }]
+  },
+  {
+    "id": "build.farm.garden_plot_3", "name": "Build Third Garden Plot", "description": "Fence another bed along the hawthorn hedge.",
+    "subskill": "herbalism.gardening",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 60 }]
+  },
+  {
+    "id": "build.farm.garden_plot_4", "name": "Build Fourth Garden Plot", "description": "Fence the last bed in the corner of the field.",
+    "subskill": "herbalism.gardening",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 80 }]
+  },
+  {
+    "id": "build.farm.orchard_1", "name": "Plant Orchard", "description": "Clear and level the sunny slope above the field for fruit trees.",
+    "subskill": "silvestria.woodcutting",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "silvestria.woodcutting", "amount": 150 }]
+  },
+  {
+    "id": "build.farm.orchard_2", "name": "Plant Second Orchard", "description": "Terrace the rest of the slope for a second row of trees.",
+    "subskill": "herbalism.orcharding",
+    "duration": { "baseTicks": 120000, "speedFrom": { "strength": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 150 }]
+  },
+  {
+    "id": "build.farm.compost_heap", "name": "Build Compost Heap", "description": "Pile weeds and scraps in a wattle bin until they rot into black earth.",
+    "subskill": "herbalism.gardening",
+    "duration": { "baseTicks": 120000 },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 50 }]
+  },
+  {
+    "id": "build.farm.wattle_fence", "name": "Build Wattle Fence", "description": "Weave a tight fence around the garden to keep out rabbits and goats.",
+    "subskill": "herbalism.gardening",
+    "duration": { "baseTicks": 120000, "speedFrom": { "dexterity": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.gardening", "amount": 80 }]
+  },
+  {
+    "id": "build.farm.grafting", "name": "Graft the Trees", "description": "Graft cuttings from the best wild trees onto your own stock.",
+    "subskill": "herbalism.orcharding",
+    "duration": { "baseTicks": 120000, "speedFrom": { "dexterity": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 120 }]
+  },
+  {
+    "id": "build.farm.beehives", "name": "Weave Beehive Skeps", "description": "Coil straw into skeps, daub them with clay and set them among the trees.",
+    "subskill": "herbalism.orcharding",
+    "duration": { "baseTicks": 120000, "speedFrom": { "dexterity": 0.01 } },
+    "success": { "base": 1, "min": 0, "max": 1 },
+    "xp": [{ "subskill": "herbalism.orcharding", "amount": 80 }]
   }
 ]

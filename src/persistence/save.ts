@@ -5,6 +5,7 @@
 import type { Content } from "../content/loader.ts";
 import { GEAR_SLOTS, type GearSlot } from "../content/schema.ts";
 import { advance, newGame } from "../sim/engine.ts";
+import { handCapacity } from "../sim/hands.ts";
 import { LOADOUT_COUNT, QUICK_SLOT_COUNT, SAVE_VERSION, type GameEvent, type GameState, type Loadout } from "../sim/types.ts";
 
 export const SAVE_KEY = "knightgame.save";
@@ -26,7 +27,15 @@ export interface SaveFile {
  * Migrations from version N to N+1, keyed by N. Add one whenever the GameState shape
  * changes or content ids are renamed, and bump SAVE_VERSION.
  */
-export const MIGRATIONS: Record<number, (state: any) => any> = {};
+export const MIGRATIONS: Record<number, (state: any, content: Content) => any> = {
+  // v1 -> v2 (add-farming): plots and upgrades are new; Till/Weed were replaced by the field
+  // loop, so existing players get a new game's starting items (the wheat seeds) to start it.
+  1: (state, content) => {
+    const inventory = isObj(state.inventory) ? { ...state.inventory } : {};
+    for (const { item, count } of content.game.startingItems) inventory[item] = (isNum(inventory[item]) ? inventory[item] : 0) + count;
+    return { ...state, inventory, plots: {}, upgrades: {} };
+  },
+};
 
 export function serializeSave(state: GameState, savedAt: number): string {
   const file: SaveFile = { saveVersion: SAVE_VERSION, savedAt, state };
@@ -56,7 +65,7 @@ export function parseSave(raw: string, content: Content, migrations = MIGRATIONS
   for (let v = file.saveVersion; v < currentVersion; v++) {
     const migrate = migrations[v];
     if (!migrate) return { status: "corrupt", error: `no migration from save version ${v}` };
-    state = migrate(state);
+    state = migrate(state, content);
   }
   try {
     const { state: clean, warnings } = sanitizeState(state, content);
@@ -106,8 +115,15 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
   let activeAction: GameState["activeAction"] = null;
   const a = raw.activeAction;
   if (isObj(a) && isNum(a.startedAt) && isNum(a.duration)) {
-    if (a.kind === "action" && known(content.actions, a.id)) activeAction = { kind: "action", id: a.id, startedAt: a.startedAt, duration: a.duration };
-    else if (a.kind === "move" && known(content.locations, a.to)) activeAction = { kind: "move", to: a.to, startedAt: a.startedAt, duration: a.duration };
+    if (a.kind === "action" && known(content.actions, a.id)) {
+      const step = content.actions[a.id]!.plotStep;
+      const t = a.target;
+      if (!step) activeAction = { kind: "action", id: a.id, startedAt: a.startedAt, duration: a.duration };
+      else if (isObj(t) && known(content.plots, t.plot) && (step !== "sow" || (known(content.crops, t.crop) && content.crops[t.crop]!.kind === content.plots[t.plot]!.kind))) {
+        const target = step === "sow" ? { plot: t.plot, crop: t.crop as string } : { plot: t.plot };
+        activeAction = { kind: "action", id: a.id, startedAt: a.startedAt, duration: a.duration, target };
+      } else drop("active action target");
+    } else if (a.kind === "move" && known(content.locations, a.to)) activeAction = { kind: "move", to: a.to, startedAt: a.startedAt, duration: a.duration };
     else drop("active action");
   }
   const travelQueue = (Array.isArray(raw.travelQueue) ? raw.travelQueue : []).filter((l: unknown) => known(content.locations, l));
@@ -147,6 +163,48 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     else drop(`flag "${f}"`);
   }
 
+  const upgrades: Record<string, true> = {};
+  for (const u of Object.keys(isObj(raw.upgrades) ? raw.upgrades : {})) {
+    if (known(content.upgrades, u)) upgrades[u] = true;
+    else drop(`upgrade "${u}"`);
+  }
+
+  const STAGES = ["unprepared", "prepared", "growing", "ready"];
+  const plots = fresh.plots;
+  for (const [id, p] of Object.entries(isObj(raw.plots) ? raw.plots : {})) {
+    if (!known(content.plots, id)) {
+      drop(`plot "${id}"`);
+      continue;
+    }
+    if (!isObj(p) || !STAGES.includes(p.stage)) continue;
+    const kind = content.plots[id]!.kind;
+    const cropOk = known(content.crops, p.crop) && content.crops[p.crop]!.kind === kind;
+    const out = plots[id]!;
+    if (p.stage === "growing" || p.stage === "ready") {
+      if (!cropOk || !isNum(p.sownAt) || !isNum(p.readyAt)) {
+        drop(`crop in plot "${id}"`);
+      } else {
+        Object.assign(out, { stage: p.stage, crop: p.crop, sownAt: p.sownAt, readyAt: p.readyAt });
+      }
+    } else {
+      out.stage = p.stage;
+    }
+    const h = p.hand;
+    if (isObj(h)) {
+      if (content.plotKinds[kind]!.hiredHands && known(content.crops, h.crop) && content.crops[h.crop]!.kind === kind) {
+        const step = h.step === "prepare" || h.step === "sow" || h.step === "harvest" ? h.step : null;
+        const until = step && isNum(h.until) ? h.until : null;
+        out.hand = { crop: h.crop, step: until === null ? null : step, startedAt: isNum(h.startedAt) ? h.startedAt : raw.tick, until, idle: h.idle === true };
+        if (out.hand.step === "sow") {
+          if (cropOk && p.stage === "prepared") out.crop = p.crop;
+          else out.hand = { ...out.hand, step: null, until: null };
+        }
+      } else {
+        drop(`hired hand on plot "${id}"`);
+      }
+    }
+  }
+
   const state: GameState = {
     version: SAVE_VERSION,
     tick: raw.tick,
@@ -163,7 +221,19 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     activeLoadout: isNum(raw.activeLoadout) && raw.activeLoadout >= 0 && raw.activeLoadout < LOADOUT_COUNT ? raw.activeLoadout : 0,
     buffs,
     flags,
+    plots,
+    upgrades,
   };
+  // Hands beyond the capacity the built upgrades give are released, in plot id order.
+  let capacity = handCapacity(state, content);
+  for (const id of Object.keys(plots).sort()) {
+    if (!plots[id]!.hand) continue;
+    if (capacity > 0) capacity--;
+    else {
+      plots[id]!.hand = null;
+      drop(`hired hand on plot "${id}" (over capacity)`);
+    }
+  }
   return { state, warnings };
 }
 

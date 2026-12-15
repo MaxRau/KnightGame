@@ -3,7 +3,7 @@ import type { GearSlot } from "../content/schema.ts";
 import type { LeafResult } from "./conditions.ts";
 import type { RngState } from "./rng.ts";
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const QUICK_SLOT_COUNT = 3;
 export const LOADOUT_COUNT = 3;
 
@@ -19,9 +19,37 @@ export interface Loadout {
   quick: (string | null)[];
 }
 
+/** What a targeted action works on: a plot, and for sowing the crop (see specs/actions). */
+export interface ActionTarget {
+  plot: string;
+  crop?: string;
+}
+
 export type ActiveAction =
-  | { kind: "action"; id: string; startedAt: number; duration: number }
+  | { kind: "action"; id: string; startedAt: number; duration: number; target?: ActionTarget }
   | { kind: "move"; to: string; startedAt: number; duration: number };
+
+export type PlotStage = "unprepared" | "prepared" | "growing" | "ready";
+
+/** A hired hand working one field (see specs/hired-hands). */
+export interface HandState {
+  crop: string;
+  /** The step in progress, or null while waiting (growing crop, or no seeds). */
+  step: "prepare" | "sow" | "harvest" | null;
+  startedAt: number;
+  /** Tick the current step completes; null while waiting. */
+  until: number | null;
+  /** True once a hand-idle event was emitted for the current wait for seeds. */
+  idle: boolean;
+}
+
+export interface PlotState {
+  stage: PlotStage;
+  crop: string | null;
+  sownAt: number | null;
+  readyAt: number | null;
+  hand: HandState | null;
+}
 
 export interface Buff {
   /** The consumable item that applied the buff (buffs refresh per source). */
@@ -47,13 +75,19 @@ export interface GameState {
   activeLoadout: number;
   buffs: Buff[];
   flags: Record<string, true>;
+  /** Every plot in content, keyed by id. */
+  plots: Record<string, PlotState>;
+  /** Built upgrades. */
+  upgrades: Record<string, true>;
 }
 
 /** Slot references accepted by equip/unequip: a gear slot or a quick slot (0-based). */
 export type SlotRef = { gear: GearSlot } | { quick: number };
 
 export type Command =
-  | { type: "startAction"; action: string }
+  | { type: "startAction"; action: string; plot?: string; crop?: string }
+  | { type: "assignHand"; plot: string; crop: string }
+  | { type: "releaseHand"; plot: string }
   | { type: "stopAction" }
   | { type: "move"; to: string }
   | { type: "fastTravel"; to: string }
@@ -80,7 +114,16 @@ export type RejectCode =
   | "quickSlotEmpty"
   | "invalidCount"
   | "exceedsFree"
-  | "notActive";
+  | "notActive"
+  | "needsTarget"
+  | "noPlot"
+  | "wrongStage"
+  | "noSeeds"
+  | "wrongCrop"
+  | "noHandsHere"
+  | "handBusy"
+  | "noFreeHands"
+  | "noHand";
 
 export interface Rejection {
   code: RejectCode;
@@ -90,7 +133,7 @@ export interface Rejection {
   free?: number;
 }
 
-export type StopReason = "locked" | "routeBlocked";
+export type StopReason = "locked" | "routeBlocked" | "done";
 
 export type GameEventBody =
   | { type: "itemGained"; item: string; count: number }
@@ -100,7 +143,13 @@ export type GameEventBody =
   | { type: "subskillUnlocked"; subskill: string }
   | { type: "actionCompleted"; action: string; success: boolean }
   | { type: "actionFailed"; action: string }
-  | { type: "actionStopped"; action?: string; to?: string; reason: StopReason }
+  | { type: "actionStopped"; action?: string; to?: string; plot?: string; reason: StopReason }
+  | { type: "cropSown"; plot: string; crop: string }
+  | { type: "cropReady"; plot: string; crop: string }
+  | { type: "plotCleared"; plot: string; crop: string }
+  | { type: "tithePaid"; plot: string; taken: Record<string, number>; kept: Record<string, number> }
+  | { type: "upgradeBuilt"; upgrade: string }
+  | { type: "handIdle"; plot: string; crop: string }
   | { type: "locationEntered"; location: string }
   | { type: "buffApplied"; source: string; expiresAt: number }
   | { type: "buffExpired"; source: string }

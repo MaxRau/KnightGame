@@ -85,3 +85,16 @@ describe("conditions: labels", () => {
     expect(labels).toEqual([{ label: "Tracking unlocked", met: false }]);
   });
 });
+
+describe("conditions: upgrade leaf", () => {
+  const text = createText(content, { onMissing: (w) => { throw new Error(`missing ${w}`); } });
+
+  test("holds only once the upgrade is built, labelled with the upgrade's name", () => {
+    const leaf = { upgrade: "fx.clear" };
+    const before = evaluateCondition(leaf, newGame(content, 1), content);
+    expect(before.met).toBe(false);
+    const after = evaluateCondition(leaf, stateWith((s) => { s.upgrades["fx.clear"] = true; }), content);
+    expect(after.met).toBe(true);
+    expect(requirementLabels(after.leaves, text)).toEqual([{ label: "Built Clear Ground", met: true }]);
+  });
+});

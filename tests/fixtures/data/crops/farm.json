@@ -1,0 +1,21 @@
+[
+  {
+    "id": "fx.grain", "name": "Grain", "description": "A grain crop.", "kind": "fx.field",
+    "plant": { "item": "fx.seed", "count": 1 }, "growTicks": 10000,
+    "yields": [
+      { "item": "fx.grain", "chance": 1, "min": 30, "max": 30 },
+      { "item": "stick", "chance": 1, "min": 20, "max": 20 },
+      { "item": "fx.seed", "chance": 1, "min": 1, "max": 1, "tithed": false }
+    ]
+  },
+  {
+    "id": "fx.berry", "name": "Berry", "description": "A berry bush.", "kind": "fx.bed",
+    "plant": { "item": "herb.berry", "count": 1 }, "growTicks": 5000,
+    "yields": [{ "item": "herb.berry", "chance": 1, "min": 4, "max": 4 }]
+  },
+  {
+    "id": "fx.apple", "name": "Apple", "description": "An apple tree.", "kind": "fx.grove",
+    "plant": { "item": "stick", "count": 1 }, "growTicks": 20000,
+    "yields": [{ "item": "gem", "chance": 1, "min": 2, "max": 2 }]
+  }
+]

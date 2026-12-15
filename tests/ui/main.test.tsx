@@ -35,6 +35,30 @@ describe("location view", () => {
   });
 });
 
+describe("location sections", () => {
+  test("header, plot cards, action grid and improvements appear in that order", () => {
+    const m = mount(<LocationView />);
+    const view = m.container.querySelector(".location-view")!;
+    const order = [...view.children].map((c) => c.className.split(" ")[0]);
+    expect(order).toEqual(["location-header", "plot-section", "action-grid", "improvements-section"]);
+  });
+
+  test("plot steps and builds are not in the action grid", () => {
+    const m = mount(<LocationView />);
+    const grid = m.container.querySelector(".action-grid")!;
+    const labels = [...grid.querySelectorAll(".action-label")].map((e) => e.textContent);
+    expect(labels).not.toContain("Prepare");
+    expect(labels).not.toContain("Clear Ground");
+    expect(m.container.querySelector(".plot-card .step-button .action-label")!.textContent).toBe("Prepare");
+  });
+
+  test("a location without plots or upgrades shows only the header and grid", () => {
+    const m = mount(<LocationView />, stateWith((s) => { s.location = "glade"; s.visited = ["field", "glade"]; }));
+    const order = [...m.container.querySelector(".location-view")!.children].map((c) => c.className.split(" ")[0]);
+    expect(order).toEqual(["location-header", "action-grid"]);
+  });
+});
+
 describe("action grid", () => {
   test("lists actions, then one Travel button per exit", () => {
     const m = mount(<ActionGrid />);

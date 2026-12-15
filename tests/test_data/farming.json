@@ -1,0 +1,34 @@
+{
+  "description": "Farming playthrough: work Field 1 through a whole wheat cycle and pay the Count's tithe, forage flax seeds at the forest edge, then sow and harvest flax.",
+  "seed": 1,
+  "content": "data",
+  "steps": [
+    { "do": { "type": "move", "to": "farm.field" } },
+    { "advanceUntil": { "visited": "farm.field" }, "maxTicks": 1000 },
+
+    { "do": { "type": "startAction", "action": "farm.prepare", "plot": "farm.field_1" } },
+    { "advanceTicks": 200000 },
+    { "do": { "type": "startAction", "action": "farm.sow", "plot": "farm.field_1", "crop": "crop.wheat" } },
+    { "advanceTicks": 100000 },
+    { "do": { "type": "startAction", "action": "farm.tend", "plot": "farm.field_1" } },
+    { "advanceTicks": 700000 },
+    { "do": { "type": "startAction", "action": "farm.harvest", "plot": "farm.field_1" } },
+    { "advanceUntil": { "item": "crop.wheat_grain", "count": 1 }, "maxTicks": 200000 },
+    { "expect": { "all": [{ "item": "crop.wheat_grain", "count": 3 }, { "item": "crop.straw", "count": 2 }, { "subskill": "herbalism.farming", "minLevel": 2 }] } },
+
+    { "do": { "type": "move", "to": "forest.outskirts" } },
+    { "advanceUntil": { "visited": "forest.outskirts" }, "maxTicks": 10000 },
+    { "do": { "type": "startAction", "action": "forest.forage_edge" } },
+    { "advanceUntil": { "item": "seed.flax", "count": 1 }, "maxTicks": 500000 },
+
+    { "do": { "type": "fastTravel", "to": "farm.field" } },
+    { "advanceTicks": 10000 },
+    { "do": { "type": "startAction", "action": "farm.prepare", "plot": "farm.field_1" } },
+    { "advanceTicks": 200000 },
+    { "do": { "type": "startAction", "action": "farm.sow", "plot": "farm.field_1", "crop": "crop.flax" } },
+    { "advanceTicks": 700000 },
+    { "do": { "type": "startAction", "action": "farm.harvest", "plot": "farm.field_1" } },
+    { "advanceUntil": { "item": "crop.flax_fiber", "count": 1 }, "maxTicks": 200000 },
+    { "expect": { "item": "crop.flax_fiber", "count": 2 } }
+  ]
+}

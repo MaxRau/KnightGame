@@ -12,7 +12,8 @@ export const FRAME_MS = 1000 / 60;
 const entryKey = (e: OfferedEntry) => (e.kind === "action" ? `action:${e.action}` : `move:${e.to}`);
 
 export function ActionGrid() {
-  const entries = useGame((s, c) => offeredHere(s, c));
+  // Plot steps and upgrade builds have their own cards and sections.
+  const entries = useGame((s, c) => offeredHere(s, c).filter((e) => e.kind === "move" || (!c.actions[e.action]?.plotStep && !c.upgradeByAction[e.action])));
   const active = useGame((s) => (s.activeAction ? (s.activeAction.kind === "action" ? `action:${s.activeAction.id}` : `move:${s.activeAction.to}`) : null));
   return (
     <ul className="action-grid">

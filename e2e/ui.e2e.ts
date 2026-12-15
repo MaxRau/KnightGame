@@ -33,7 +33,8 @@ describe("UI (fixture content)", () => {
 
   test("clicking an action at 100x advances its progress bar and logs an event", async () => {
     const { page, errors } = await app.open();
-    const action = page.locator(".action-button:not(.locked)").first();
+    // A repeating action from the grid (plot steps are one-shot and live on the plot cards).
+    const action = page.locator(".location-view > .action-grid .action-button:not(.locked)").first();
     await action.click();
     await page.waitForSelector("[data-testid=progress-fill]");
     await page.evaluate(() => window.__game!.setSpeed(100));

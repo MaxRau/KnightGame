@@ -1,0 +1,4 @@
+[
+  { "id": "fx.seed", "name": "Seed", "description": "A handful of seed.", "type": "material", "subtype": "seed", "rarity": "common", "baseValue": 1 },
+  { "id": "fx.grain", "name": "Grain", "description": "Threshed grain.", "type": "material", "subtype": "crop", "rarity": "common", "baseValue": 1 }
+]
