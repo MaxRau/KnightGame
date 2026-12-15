@@ -1,0 +1,34 @@
+[
+  {
+    "id": "fx.elder", "name": "The Elder", "description": "An old woman who knows the field.", "baseAffinity": 40,
+    "greetings": [{ "node": "again", "condition": { "met": "fx.elder" } }, { "node": "hello" }],
+    "nodes": [
+      {
+        "id": "hello", "text": "Well met, stranger.",
+        "options": [
+          { "id": "ask_field", "text": "Tell me about the field.", "next": "lore" },
+          { "id": "gift_sticks", "text": "Take these sticks for your fire.", "once": true, "next": "hello",
+            "effects": [{ "type": "takeItem", "item": "stick", "count": 3 }, { "type": "rapport", "amount": 10 }] },
+          { "id": "flatter", "text": "Your field is the finest I've seen.", "once": true, "next": "hello",
+            "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 60 }, { "type": "rapport", "amount": 5 }] },
+          { "id": "ask_berry", "text": "Could you spare a berry?", "once": true, "next": "hello",
+            "effects": [{ "type": "giveItem", "item": "herb.berry", "count": 1 }, { "type": "setFlag", "flag": "met_hermit" }, { "type": "gainCoins", "amount": 3 }] },
+          { "id": "buy_tea", "text": "I'll pay for a cup of tea.", "next": "hello",
+            "effects": [{ "type": "payCoins", "amount": 20 }, { "type": "rapport", "amount": 1 }] },
+          { "id": "secret", "text": "What do you really grow here?", "condition": { "affinity": "fx.elder", "min": 60 }, "next": "lore" },
+          { "id": "grove_news", "text": "I've been to the grove.", "hidden": true, "condition": { "visited": "grove" }, "next": "lore" },
+          { "id": "insult", "text": "Your tea is weak.", "next": "hello", "effects": [{ "type": "rapport", "amount": -60 }] },
+          { "id": "bye", "text": "Farewell." }
+        ]
+      },
+      { "id": "again", "text": "Back again?", "options": [{ "id": "again_ask", "text": "Tell me about the field.", "next": "lore" }, { "id": "again_bye", "text": "Farewell." }] },
+      { "id": "lore", "text": "The field was a forest once.", "options": [{ "id": "lore_back", "text": "Back.", "next": "hello" }] }
+    ]
+  },
+  {
+    "id": "fx.hermit", "name": "The Hermit", "description": "Lives among the trees.", "baseAffinity": 20,
+    "talk": { "subskill": "herbalism.gathering", "minLevel": 2 },
+    "greetings": [{ "node": "hello" }],
+    "nodes": [{ "id": "hello", "text": "Hm.", "options": [{ "id": "bye", "text": "Farewell." }] }]
+  }
+]

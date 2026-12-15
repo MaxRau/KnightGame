@@ -1,0 +1,15 @@
+[
+  {
+    "id": "rhetoric", "category": "scholarly", "name": "Rhetoric", "latinName": "Rhetorica", "description": "The art of persuasive speech.",
+    "subskills": [
+      {
+        "id": "rhetoric.persuasion", "name": "Persuasion", "description": "Winning people over.",
+        "unlock": { "met": "fx.elder" },
+        "xpThresholds": [50, 150, 300, 600, 1200, 2400, 4800],
+        "rewards": [
+          { "level": 1, "label": "Affinity +3", "effects": [{ "type": "attribute", "attribute": "npc_affinity", "add": 3 }] }
+        ]
+      }
+    ]
+  }
+]

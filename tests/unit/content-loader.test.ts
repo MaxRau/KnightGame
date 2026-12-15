@@ -194,3 +194,63 @@ describe("game-data: farming content", () => {
     expect(loadErrors(files)).toContain('action "fx.orphan": plot step action is used by no plot kind');
   });
 });
+
+describe("game-data: NPCs and dialogue", () => {
+  const npcs = "npcs/fixture.json";
+
+  test("fixture NPCs load, with nodes indexed by id", async () => {
+    const { fixtureContent } = await import("../helpers/content.ts");
+    const c = fixtureContent();
+    expect(Object.keys(c.npcs).sort()).toEqual(["fx.elder", "fx.hermit"]);
+    expect(c.npcNodes["fx.elder"]!.lore!.text).toBe("The field was a forest once.");
+    expect(c.locations.glade!.npcs).toEqual([{ npc: "fx.hermit", presence: { flag: "met_hermit" } }]);
+  });
+
+  test("schema: base affinity out of range and a zero rapport change are rejected", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), npcs, (d) => {
+      d[0].baseAffinity = 120;
+      d[0].nodes[0].options[1].effects[1].amount = 0;
+    }));
+    expect(errors.some((e) => e.includes('entry "fx.elder" field "baseAffinity"'))).toBe(true);
+    expect(errors.some((e) => e.includes("rapport change must not be 0"))).toBe(true);
+  });
+
+  test("schema: an unknown effect type is rejected", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), npcs, (d) => void d[0].nodes[0].options[1].effects.push({ type: "teleport" })));
+    expect(errors.some((e) => e.includes('entry "fx.elder"') && e.includes("effects"))).toBe(true);
+  });
+
+  test("dangling next node names the NPC, the option and the node", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), npcs, (d) => void (d[0].nodes[0].options[0].next = "ask_bears")));
+    expect(errors).toContain('NPC "fx.elder" option "ask_field": unknown next node "ask_bears"');
+  });
+
+  test("unknown NPC at a location names the location and the id", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), "locations/fixture.json", (d) => void d[0].npcs.push({ npc: "forest.hermit" })));
+    expect(errors).toContain('location "field": unknown NPC "forest.hermit"');
+  });
+
+  test("repeatable free XP is rejected, naming the NPC and option", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), npcs, (d) => void (d[0].nodes[0].options[2].once = false)));
+    expect(errors).toContain('NPC "fx.elder" option "flatter": grants items, coins, XP or rapport for free, so it must be marked "once"');
+  });
+
+  test("a repeatable option with a cost may grant rapport", () => {
+    expect(loadErrors(fixtureFiles())).toEqual([]); // buy_tea: pays coins, gains rapport, not once
+  });
+
+  test.each([
+    ["greeting node", (d: any) => void (d[0].greetings[1].node = "nope"), 'NPC "fx.elder" greeting 1: unknown node "nope"'],
+    ["conditional last greeting", (d: any) => void (d[0].greetings[1].condition = { visited: "grove" }), 'NPC "fx.elder": the last greeting must have no condition, so a conversation can always open'],
+    ["duplicate option id", (d: any) => void (d[0].nodes[1].options[0].id = "ask_field"), 'NPC "fx.elder": duplicate option id "ask_field"'],
+    ["duplicate node id", (d: any) => void (d[0].nodes[2].id = "hello"), 'NPC "fx.elder": duplicate node id "hello"'],
+    ["effect item", (d: any) => void (d[0].nodes[0].options[1].effects[0].item = "nope"), 'NPC "fx.elder" option "gift_sticks": unknown item "nope"'],
+    ["effect flag", (d: any) => void (d[0].nodes[0].options[3].effects[1].flag = "nope"), 'NPC "fx.elder" option "ask_berry": unknown flag "nope"'],
+    ["effect subskill", (d: any) => void (d[0].nodes[0].options[2].effects[0].subskill = "x.y"), 'NPC "fx.elder" option "flatter": unknown subskill "x.y"'],
+    ["effect NPC", (d: any) => void (d[0].nodes[0].options[1].effects[1].npc = "nope"), 'NPC "fx.elder" option "gift_sticks": unknown NPC "nope"'],
+    ["leaf NPC", (d: any) => void (d[0].nodes[0].options[5].condition = { affinity: "nope", min: 1 }), 'NPC "fx.elder" option "secret": unknown NPC "nope"'],
+    ["talk condition", (d: any) => void (d[1].talk = { met: "nope" }), 'NPC "fx.hermit" talk: unknown NPC "nope"'],
+  ])("dangling %s fails", (_name, edit, message) => {
+    expect(loadErrors(editFile(fixtureFiles(), npcs, edit))).toContain(message);
+  });
+});

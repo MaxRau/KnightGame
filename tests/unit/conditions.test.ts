@@ -98,3 +98,25 @@ describe("conditions: upgrade leaf", () => {
     expect(requirementLabels(after.leaves, text)).toEqual([{ label: "Built Clear Ground", met: true }]);
   });
 });
+
+describe("conditions: NPC leaves", () => {
+  const text = createText(content, { onMissing: (m) => { throw new Error(`missing ${m}`); } });
+  const label = (cond: Condition, s: GameState) => requirementLabels(evaluateCondition(cond, s, content).leaves, text)[0];
+
+  test("met leaf holds once the NPC has been met", () => {
+    const leaf = { met: "fx.elder" };
+    expect(label(leaf, newGame(content, 1))).toEqual({ label: "Met The Elder", met: false });
+    expect(label(leaf, stateWith((s) => { s.npcs["fx.elder"]!.met = true; }))).toEqual({ label: "Met The Elder", met: true });
+  });
+
+  test("affinity leaf compares the NPC's current affinity", () => {
+    // base 40 + rapport; Charisma 5 and no npc_affinity add nothing.
+    const leaf = { affinity: "fx.elder", min: 60 };
+    expect(label(leaf, stateWith((s) => { s.npcs["fx.elder"]!.rapport = 12; }))).toEqual({ label: "Affinity 60 with The Elder", met: false });
+    expect(label(leaf, stateWith((s) => { s.npcs["fx.elder"]!.rapport = 20; }))?.met).toBe(true);
+  });
+
+  test("the internal coins leaf has a label", () => {
+    expect(requirementLabels([{ leaf: { coins: 20 }, met: false }], text)).toEqual([{ label: "20 coins", met: false }]);
+  });
+});

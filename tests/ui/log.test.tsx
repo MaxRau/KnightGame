@@ -47,6 +47,11 @@ describe("formatEvent", () => {
     [{ type: "plotCleared", plot: "fx.tree_1", crop: "fx.apple" }, "Cleared the Apple from Tree 1"],
     [{ type: "upgradeBuilt", upgrade: "fx.clear" }, "Built Clear Ground"],
     [{ type: "handIdle", plot: "fx.strip_1", crop: "fx.grain" }, "The hired hand on Strip 1 has no planting stock for Grain"],
+    [{ type: "npcMet", npc: "fx.elder" }, "You meet The Elder."],
+    [{ type: "rapportChanged", npc: "fx.hermit", amount: 10 }, "The Hermit thinks better of you."],
+    [{ type: "rapportChanged", npc: "fx.hermit", amount: -5 }, "The Hermit thinks less of you."],
+    [{ type: "itemTaken", npc: "fx.elder", item: "stick", count: 3 }, "You give 3 Stick to The Elder."],
+    [{ type: "coinsPaid", npc: "fx.elder", amount: 20 }, "You pay The Elder 20 coins."],
   ];
   for (const [body, expected] of cases) {
     test(`${body.type} → ${expected ?? "(not shown)"}`, () => {

@@ -5,6 +5,7 @@
 import type { Content } from "../content/loader.ts";
 import { GEAR_SLOTS, type GearSlot } from "../content/schema.ts";
 import { advance, newGame } from "../sim/engine.ts";
+import { RAPPORT_MAX, RAPPORT_MIN } from "../sim/affinity.ts";
 import { handCapacity } from "../sim/hands.ts";
 import { LOADOUT_COUNT, QUICK_SLOT_COUNT, SAVE_VERSION, type GameEvent, type GameState, type Loadout } from "../sim/types.ts";
 
@@ -35,6 +36,8 @@ export const MIGRATIONS: Record<number, (state: any, content: Content) => any> =
     for (const { item, count } of content.game.startingItems) inventory[item] = (isNum(inventory[item]) ? inventory[item] : 0) + count;
     return { ...state, inventory, plots: {}, upgrades: {} };
   },
+  // v2 -> v3 (add-npcs): NPC state is new; sanitising fills in every NPC as not met.
+  2: (state) => ({ ...state, npcs: {} }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -244,6 +247,26 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     }
   }
 
+  const npcs = fresh.npcs;
+  for (const [id, n] of Object.entries(isObj(raw.npcs) ? raw.npcs : {})) {
+    if (!known(content.npcs, id)) {
+      drop(`NPC "${id}"`);
+      continue;
+    }
+    if (!isObj(n)) continue;
+    const options = new Set(content.npcs[id]!.nodes.flatMap((node) => node.options.map((o) => o.id)));
+    const used = (Array.isArray(n.usedOptions) ? n.usedOptions : []).filter((o: unknown) => {
+      if (typeof o === "string" && options.has(o)) return true;
+      drop(`used dialogue option "${String(o)}" of NPC "${id}"`);
+      return false;
+    });
+    npcs[id] = {
+      met: n.met === true,
+      rapport: isNum(n.rapport) ? Math.max(RAPPORT_MIN, Math.min(RAPPORT_MAX, Math.round(n.rapport))) : 0,
+      usedOptions: [...new Set<string>(used)],
+    };
+  }
+
   const state: GameState = {
     version: SAVE_VERSION,
     tick: raw.tick,
@@ -262,6 +285,7 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     flags,
     plots,
     upgrades,
+    npcs,
   };
   // Hands beyond the capacity the built upgrades give are released, in plot id order.
   let capacity = handCapacity(state, content);

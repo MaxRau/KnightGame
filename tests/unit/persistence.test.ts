@@ -226,3 +226,35 @@ describe("persistence: farming state", () => {
     expect(caught.summary.items["fx.grain"]).toBeGreaterThan(0);
   });
 });
+
+describe("persistence: NPC state", () => {
+  test("a v2 save loads with every NPC not met", () => {
+    const { npcs: _n, ...v2 } = { ...newGame(content, 1), version: 2 };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 2, savedAt: 5, state: v2 }), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.version).toBe(SAVE_VERSION);
+    expect(parsed.state.npcs).toEqual(newGame(content, 1).npcs);
+    expect(parsed.warnings).toEqual([]);
+  });
+
+  test("met status, rapport and used options survive a round trip", () => {
+    let s = newGame(content, 1);
+    s = dispatch(s, content, { type: "openConversation", npc: "fx.elder" }).state;
+    s = dispatch(s, content, { type: "chooseOption", npc: "fx.elder", node: "hello", option: "flatter" }).state;
+    expect(s.npcs["fx.elder"]).toEqual({ met: true, rapport: 5, usedOptions: ["flatter"] });
+    expect(parseSave(serializeSave(s, 1), content)).toEqual({ status: "loaded", state: s, savedAt: 1, warnings: [] });
+  });
+
+  test("a removed NPC or option is dropped with a warning; rapport is clamped", () => {
+    const s = newGame(content, 1) as GameState & { npcs: Record<string, unknown> };
+    s.npcs["old.npc"] = { met: true, rapport: 3, usedOptions: [] };
+    s.npcs["fx.elder"] = { met: true, rapport: 99, usedOptions: ["flatter", "old_option"] };
+    const parsed = parseSave(serializeSave(s, 1), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.npcs["old.npc"]).toBeUndefined();
+    expect(parsed.state.npcs["fx.elder"]).toEqual({ met: true, rapport: 50, usedOptions: ["flatter"] });
+    expect(parsed.warnings).toEqual(expect.arrayContaining([expect.stringContaining("old.npc"), expect.stringContaining("old_option")]));
+  });
+});

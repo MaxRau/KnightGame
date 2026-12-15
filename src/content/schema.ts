@@ -180,6 +180,55 @@ export const locationSchema = z.strictObject({
   theme: id.optional(),
   actions: z.array(z.strictObject({ action: id, unlock: conditionSchema.optional() })).default([]),
   exits: z.array(z.strictObject({ to: id, travelTicks: z.number().int().positive(), unlock: conditionSchema.optional() })).default([]),
+  /** NPCs found here, each present only while its presence condition holds (see specs/npcs). */
+  npcs: z.array(z.strictObject({ npc: id, presence: conditionSchema.optional() })).default([]),
+});
+
+// ---------- NPCs and dialogue ----------
+
+const positiveInt = z.number().int().positive();
+
+/** What choosing a dialogue option does (see specs/dialogue "Dialogue effects"). */
+export const dialogueEffectSchema = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("setFlag"), flag: id }),
+  z.strictObject({ type: z.literal("giveItem"), item: id, count: positiveInt }),
+  z.strictObject({ type: z.literal("takeItem"), item: id, count: positiveInt }),
+  z.strictObject({ type: z.literal("gainCoins"), amount: positiveInt }),
+  z.strictObject({ type: z.literal("payCoins"), amount: positiveInt }),
+  /** Changes rapport with `npc`, or with the speaker when omitted. */
+  z.strictObject({ type: z.literal("rapport"), npc: id.optional(), amount: z.number().int().refine((n) => n !== 0, "rapport change must not be 0") }),
+  z.strictObject({ type: z.literal("xp"), subskill: id, amount: positiveInt }),
+]);
+
+export const dialogueOptionSchema = z.strictObject({
+  id,
+  text,
+  condition: conditionSchema.optional(),
+  /** Omit the option (rather than show it locked) while its condition doesn't hold. */
+  hidden: z.boolean().default(false),
+  /** Can be chosen only once per game. */
+  once: z.boolean().default(false),
+  effects: z.array(dialogueEffectSchema).default([]),
+  /** The node to continue at; omitted, the conversation ends. */
+  next: id.optional(),
+});
+
+export const dialogueNodeSchema = z.strictObject({
+  id,
+  text,
+  options: z.array(dialogueOptionSchema).min(1),
+});
+
+export const npcSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  baseAffinity: z.number().int().min(0).max(100),
+  /** Gates opening a conversation; a present NPC whose condition fails is shown locked. */
+  talk: conditionSchema.optional(),
+  /** Tried in order when a conversation opens; the last has no condition. */
+  greetings: z.array(z.strictObject({ node: id, condition: conditionSchema.optional() })).min(1),
+  nodes: z.array(dialogueNodeSchema).min(1),
 });
 
 // ---------- plots, crops, upgrades ----------
@@ -261,3 +310,7 @@ export type PlotKindDef = z.infer<typeof plotKindSchema>;
 export type PlotDef = z.infer<typeof plotSchema>;
 export type CropDef = z.infer<typeof cropSchema>;
 export type UpgradeDef = z.infer<typeof upgradeSchema>;
+export type DialogueEffect = z.infer<typeof dialogueEffectSchema>;
+export type DialogueOptionDef = z.infer<typeof dialogueOptionSchema>;
+export type DialogueNodeDef = z.infer<typeof dialogueNodeSchema>;
+export type NpcDef = z.infer<typeof npcSchema>;

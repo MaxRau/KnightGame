@@ -8,11 +8,22 @@ export type ConditionLeaf =
   | { item: string; count: number }
   | { visited: string }
   | { flag: string }
-  | { upgrade: string };
+  | { upgrade: string }
+  | { met: string }
+  | { affinity: string; min: number };
 
 export type Condition = { all: Condition[] } | { any: Condition[] } | ConditionLeaf;
 
-export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade";
+/**
+ * A requirement the game itself attaches (never written in content), e.g. a dialogue
+ * option's coin cost. Reported alongside content leaves so locked things can show it.
+ */
+export type CostLeaf = { coins: number };
+
+/** Anything a requirement report can contain. */
+export type RequirementLeaf = ConditionLeaf | CostLeaf;
+
+export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade" | "met" | "affinity";
 
 /** Leaf type -> its required fields (beyond the discriminating key itself). */
 const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
@@ -22,6 +33,8 @@ const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
   visited: { visited: "string" },
   flag: { flag: "string" },
   upgrade: { upgrade: "string" },
+  met: { met: "string" },
+  affinity: { affinity: "string", min: "number" },
 };
 
 export const LEAF_KINDS = Object.keys(LEAF_SHAPES) as LeafKind[];

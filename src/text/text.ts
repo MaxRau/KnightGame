@@ -11,7 +11,7 @@ export type TextKey = keyof typeof enCatalog;
 export type TextParams = Record<string, string | number>;
 
 /** Content tables that carry display text, and their name field. */
-export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade";
+export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade" | "npc";
 
 export interface Text {
   t(key: TextKey, params?: TextParams): string;
@@ -20,6 +20,10 @@ export interface Text {
   latinName(kind: "skill", id: string): string | undefined;
   rewardLabel(subskill: string, level: number): string;
   buffLabel(item: string): string;
+  /** What an NPC says at a dialogue node. */
+  npcLine(npc: string, node: string): string;
+  /** The player's text for a dialogue option. */
+  optionText(npc: string, option: string): string;
 }
 
 export interface TextOptions {
@@ -43,6 +47,7 @@ function table(content: Content, kind: ContentKind): Record<string, Record<strin
     case "plot": return content.plots;
     case "crop": return content.crops;
     case "upgrade": return content.upgrades;
+    case "npc": return content.npcs;
   }
 }
 
@@ -78,6 +83,16 @@ export function createText(content: Content, options: TextOptions = {}): Text {
     buffLabel(item) {
       const buff = content.items[item]?.effects?.find((e) => e.type === "buff");
       return buff && buff.type === "buff" ? buff.label : missing(`buff label for item "${item}"`);
+    },
+    npcLine(npc, node) {
+      return content.npcNodes[npc]?.[node]?.text ?? missing(`dialogue node "${node}" of NPC "${npc}"`);
+    },
+    optionText(npc, option) {
+      for (const node of content.npcs[npc]?.nodes ?? []) {
+        const found = node.options.find((o) => o.id === option);
+        if (found) return found.text;
+      }
+      return missing(`dialogue option "${option}" of NPC "${npc}"`);
     },
   };
 }

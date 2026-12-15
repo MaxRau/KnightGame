@@ -1,7 +1,7 @@
 /** XP, levels, level rewards, unlocking and completion progress (see specs/skills). */
 import type { Content } from "../content/loader.ts";
 import { evaluateCondition } from "./conditions.ts";
-import type { GameEvent, GameEventBody, GameState } from "./types.ts";
+import type { DialogueReply, GameEvent, GameEventBody, GameState } from "./types.ts";
 
 export const MAX_LEVEL = 7;
 
@@ -10,6 +10,8 @@ export interface Ctx {
   content: Content;
   state: GameState;
   events: GameEvent[];
+  /** Set by dialogue commands: where the conversation continues. */
+  reply?: DialogueReply;
 }
 
 export function emit(ctx: Ctx, event: GameEventBody): void {

@@ -1,11 +1,12 @@
 /** Evaluation of the shared condition tree against game state (see specs/conditions). */
-import type { Condition, ConditionLeaf } from "../content/condition.ts";
+import type { Condition, ConditionLeaf, RequirementLeaf } from "../content/condition.ts";
 import type { Content } from "../content/loader.ts";
+import { npcAffinity } from "./affinity.ts";
 import { computeAttributes } from "./attributes.ts";
 import type { GameState } from "./types.ts";
 
 export interface LeafResult {
-  leaf: ConditionLeaf;
+  leaf: RequirementLeaf;
   met: boolean;
 }
 
@@ -32,6 +33,11 @@ export function evaluateCondition(cond: Condition | undefined, state: GameState,
     if ("item" in leaf) return (state.inventory[leaf.item] ?? 0) >= leaf.count;
     if ("visited" in leaf) return state.visited.includes(leaf.visited);
     if ("upgrade" in leaf) return state.upgrades[leaf.upgrade] === true;
+    if ("met" in leaf) return state.npcs[leaf.met]?.met === true;
+    if ("affinity" in leaf) {
+      attrs ??= computeAttributes(state, content);
+      return npcAffinity(state, content, leaf.affinity, attrs) >= leaf.min;
+    }
     return state.flags[leaf.flag] === true;
   };
 

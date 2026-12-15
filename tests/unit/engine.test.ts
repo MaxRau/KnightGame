@@ -31,6 +31,14 @@ describe("tick-engine: new game", () => {
     expect(s.subskills["herbalism.gathering"]).toEqual({ xp: 0, level: 0, unlocked: true });
     expect(s.subskills["hunting.tracking"]?.unlocked).toBe(false);
   });
+
+  test("every NPC starts unmet with no rapport", () => {
+    const s = newGame(content, 7);
+    expect(s.npcs).toEqual({
+      "fx.elder": { met: false, rapport: 0, usedOptions: [] },
+      "fx.hermit": { met: false, rapport: 0, usedOptions: [] },
+    });
+  });
 });
 
 describe("tick-engine: dispatch", () => {

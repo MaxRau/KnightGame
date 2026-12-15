@@ -94,6 +94,14 @@ export function formatEvent(event: GameEvent, text: Text): string | null {
       const slots = event.missing.map((s) => ("gear" in s ? text.t(`slot.${s.gear}`) : text.t("slot.quick", { index: s.quick + 1 })));
       return text.t("event.loadoutSwitchedMissing", { index, slots: joinList(text, slots) });
     }
+    case "npcMet":
+      return text.t("event.npcMet", { npc: text.name("npc", event.npc) });
+    case "rapportChanged":
+      return text.t(event.amount > 0 ? "event.rapportUp" : "event.rapportDown", { npc: text.name("npc", event.npc) });
+    case "itemTaken":
+      return text.t("event.itemTaken", { count: event.count, item: text.name("item", event.item), npc: text.name("npc", event.npc) });
+    case "coinsPaid":
+      return text.t("event.coinsPaid", { amount: event.amount, npc: text.name("npc", event.npc) });
     case "xpGained":
     case "actionCompleted":
     case "flagSet":

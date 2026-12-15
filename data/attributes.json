@@ -16,5 +16,6 @@
   { "id": "garden_yield", "kind": "special", "name": "Garden Yield", "description": "How much more your garden plots produce at harvest.", "base": 0, "visible": true },
   { "id": "orchard_growth", "kind": "special", "name": "Orchard Growth", "description": "How much faster fruit ripens in your orchards.", "base": 0, "visible": true },
   { "id": "orchard_yield", "kind": "special", "name": "Orchard Yield", "description": "How much more your orchards produce at harvest.", "base": 0, "visible": true },
-  { "id": "hired_hands", "kind": "special", "name": "Hired Hands", "description": "Workers you can set to run a field for you.", "base": 0, "visible": true }
+  { "id": "hired_hands", "kind": "special", "name": "Hired Hands", "description": "Workers you can set to run a field for you.", "base": 0, "visible": true },
+  { "id": "npc_affinity", "kind": "special", "name": "Likeability", "description": "How readily people warm to you. Added to every person's affinity toward you.", "base": 0, "visible": true }
 ]
