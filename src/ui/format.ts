@@ -1,7 +1,9 @@
 /** Presentation formatting: every string comes from the text layer (design D5, D7). */
 import type { CatchUpSummary } from "../persistence/save.ts";
 import { TICKS_PER_MS } from "../persistence/save.ts";
+import { turnInNpc } from "../sim/quests.ts";
 import type { GameEvent } from "../sim/types.ts";
+import { objectiveLabel } from "../text/quests.ts";
 import type { Text } from "../text/text.ts";
 
 /** A rounded number without trailing zeros (at most `digits` decimals). */
@@ -102,6 +104,16 @@ export function formatEvent(event: GameEvent, text: Text): string | null {
       return text.t("event.itemTaken", { count: event.count, item: text.name("item", event.item), npc: text.name("npc", event.npc) });
     case "coinsPaid":
       return text.t("event.coinsPaid", { amount: event.amount, npc: text.name("npc", event.npc) });
+    case "questStarted":
+      return text.t("event.questStarted", { quest: text.name("quest", event.quest) });
+    case "questObjectiveMet":
+      return text.t("event.questObjectiveMet", { quest: text.name("quest", event.quest), objective: objectiveLabel(text.content, text, event.quest, event.objective) });
+    case "questReady":
+      return text.t("event.questReady", { quest: text.name("quest", event.quest), npc: text.name("npc", turnInNpc(text.content, event.quest)) });
+    case "questCompleted":
+      return text.t("event.questCompleted", { quest: text.name("quest", event.quest) });
+    case "questAbandoned":
+      return text.t("event.questAbandoned", { quest: text.name("quest", event.quest) });
     case "xpGained":
     case "actionCompleted":
     case "flagSet":

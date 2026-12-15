@@ -188,16 +188,39 @@ export const locationSchema = z.strictObject({
 
 const positiveInt = z.number().int().positive();
 
+const setFlagEffect = z.strictObject({ type: z.literal("setFlag"), flag: id });
+const giveItemEffect = z.strictObject({ type: z.literal("giveItem"), item: id, count: positiveInt });
+const gainCoinsEffect = z.strictObject({ type: z.literal("gainCoins"), amount: positiveInt });
+/** Changes rapport with `npc`, or with the speaker (for quests: the turn-in NPC) when omitted. */
+const rapportEffect = z.strictObject({ type: z.literal("rapport"), npc: id.optional(), amount: z.number().int().refine((n) => n !== 0, "rapport change must not be 0") });
+const xpEffect = z.strictObject({ type: z.literal("xp"), subskill: id, amount: positiveInt });
+/** Unlocks a subskill at level 0 even if its own unlock condition doesn't hold. */
+const unlockSubskillEffect = z.strictObject({ type: z.literal("unlockSubskill"), subskill: id });
+
 /** What choosing a dialogue option does (see specs/dialogue "Dialogue effects"). */
 export const dialogueEffectSchema = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("setFlag"), flag: id }),
-  z.strictObject({ type: z.literal("giveItem"), item: id, count: positiveInt }),
+  setFlagEffect,
+  giveItemEffect,
   z.strictObject({ type: z.literal("takeItem"), item: id, count: positiveInt }),
-  z.strictObject({ type: z.literal("gainCoins"), amount: positiveInt }),
+  gainCoinsEffect,
   z.strictObject({ type: z.literal("payCoins"), amount: positiveInt }),
-  /** Changes rapport with `npc`, or with the speaker when omitted. */
-  z.strictObject({ type: z.literal("rapport"), npc: id.optional(), amount: z.number().int().refine((n) => n !== 0, "rapport change must not be 0") }),
-  z.strictObject({ type: z.literal("xp"), subskill: id, amount: positiveInt }),
+  rapportEffect,
+  xpEffect,
+  unlockSubskillEffect,
+  /** Starts an available quest; the option is locked unless the quest is available. */
+  z.strictObject({ type: z.literal("startQuest"), quest: id }),
+  /** Turns in a ready quest; the option is locked unless the quest is ready. */
+  z.strictObject({ type: z.literal("turnInQuest"), quest: id }),
+]);
+
+/** What turning in a quest gives, applied in order (see specs/quests "Rewards"). */
+export const questRewardSchema = z.discriminatedUnion("type", [
+  giveItemEffect,
+  gainCoinsEffect,
+  xpEffect,
+  rapportEffect,
+  setFlagEffect,
+  unlockSubskillEffect,
 ]);
 
 export const dialogueOptionSchema = z.strictObject({
@@ -229,6 +252,34 @@ export const npcSchema = z.strictObject({
   /** Tried in order when a conversation opens; the last has no condition. */
   greetings: z.array(z.strictObject({ node: id, condition: conditionSchema.optional() })).min(1),
   nodes: z.array(dialogueNodeSchema).min(1),
+});
+
+// ---------- quests ----------
+
+/** One thing a quest asks for (see specs/quests). `label` overrides the generated label. */
+export const questObjectiveSchema = z.discriminatedUnion("type", [
+  /** Own `count` free items; with `deliver`, they are handed over at turn-in. */
+  z.strictObject({ type: z.literal("item"), item: id, count: positiveInt, deliver: z.boolean().default(false), label: text.optional() }),
+  /** Complete an action successfully `count` times (at `location`, if given) after accepting. */
+  z.strictObject({ type: z.literal("action"), action: id, count: positiveInt, location: id.optional(), label: text.optional() }),
+  /** Enter a location after accepting. */
+  z.strictObject({ type: z.literal("visit"), location: id, label: text.optional() }),
+  /** Meet a condition at turn-in time. */
+  z.strictObject({ type: z.literal("condition"), condition: conditionSchema, label: text.optional() }),
+]);
+
+export const questSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  /** The NPC who offers it. */
+  giver: id,
+  /** Where it is turned in: the node of `npc` (default: the giver) holding its turnInQuest option. */
+  turnIn: z.strictObject({ npc: id.optional(), node: id }),
+  /** While this doesn't hold (and the quest isn't started), the quest is locked. */
+  offer: conditionSchema.optional(),
+  objectives: z.array(questObjectiveSchema).min(1),
+  rewards: z.array(questRewardSchema).default([]),
 });
 
 // ---------- plots, crops, upgrades ----------
@@ -314,3 +365,6 @@ export type DialogueEffect = z.infer<typeof dialogueEffectSchema>;
 export type DialogueOptionDef = z.infer<typeof dialogueOptionSchema>;
 export type DialogueNodeDef = z.infer<typeof dialogueNodeSchema>;
 export type NpcDef = z.infer<typeof npcSchema>;
+export type QuestDef = z.infer<typeof questSchema>;
+export type QuestObjective = z.infer<typeof questObjectiveSchema>;
+export type QuestReward = z.infer<typeof questRewardSchema>;

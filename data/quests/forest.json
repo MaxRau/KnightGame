@@ -1,0 +1,25 @@
+[
+  {
+    "id": "forest.snares", "name": "Snares and Patience",
+    "description": "Old Wendel will teach you his snares, if you show him you can find game and keep your head at Hart's Run.",
+    "giver": "npc.wendel", "turnIn": { "node": "work" },
+    "offer": { "all": [{ "met": "npc.wendel" }, { "subskill": "hunting.tracking", "minLevel": 2 }] },
+    "objectives": [
+      { "type": "item", "item": "game.rabbit_pelt", "count": 4, "deliver": true },
+      { "type": "visit", "location": "forest.harts_run" }
+    ],
+    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.trapping" }, { "type": "rapport", "amount": 5 }]
+  },
+  {
+    "id": "forest.kiln_wood", "name": "Wood for the Kiln",
+    "description": "Marthe's next burn is short of wood. Bring her pine logs and she'll pay, and talk you up in Steinburg.",
+    "giver": "npc.marthe", "turnIn": { "node": "work" },
+    "offer": { "met": "npc.marthe" },
+    "objectives": [{ "type": "item", "item": "wood.pine_log", "count": 30, "deliver": true }],
+    "rewards": [
+      { "type": "gainCoins", "amount": 40 },
+      { "type": "rapport", "amount": 10 },
+      { "type": "xp", "subskill": "rhetoric.persuasion", "amount": 60 }
+    ]
+  }
+]

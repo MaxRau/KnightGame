@@ -25,6 +25,7 @@
           { "id": "share_wood", "text": "\"The Dornwald is wide enough for two hunters, surely.\"", "once": true, "next": "share",
             "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
           { "id": "ask_snares", "text": "Ask how he sets his snares.", "condition": { "affinity": "npc.wendel", "min": 45 }, "next": "snares" },
+          { "id": "ask_work", "text": "\"Could you use a hand?\"", "next": "work" },
           { "id": "bye", "text": "Leave him to his work." }
         ]
       },
@@ -47,6 +48,27 @@
         "id": "share",
         "text": "\"Wide enough,\" he allows after a while. \"So long as the second hunter keeps clear of my lines.\"",
         "options": [{ "id": "share_back", "text": "Agreed.", "next": "topics" }]
+      },
+      {
+        "id": "work",
+        "text": "Wendel snorts. \"A hand? I've two of my own. But a hunter who can track might learn the snare, given time.\"",
+        "options": [
+          { "id": "take_snares", "text": "\"Teach me to set snares.\"", "hidden": true, "condition": { "quest": "forest.snares", "status": "available" }, "next": "snares_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.snares" }] },
+          { "id": "give_snares", "text": "Show him the pelts and tell him about Hart's Run.", "hidden": true, "condition": { "quest": "forest.snares", "status": "active" }, "next": "snares_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.snares" }] },
+          { "id": "work_back", "text": "Never mind.", "next": "topics" }
+        ]
+      },
+      {
+        "id": "snares_task",
+        "text": "\"Patience first. Bring me four clean pelts, and walk Hart's Run where the great deer go, without spooking the herd. Then we'll talk wire.\"",
+        "options": [{ "id": "snares_task_back", "text": "I'll be back.", "next": "work" }]
+      },
+      {
+        "id": "snares_done",
+        "text": "He looks you over for a long moment, then hands you a coil of snare wire. \"Low on the run, where the grass bends. Check them at dawn. Set your snares here by the hut; the lord's deer are not for you.\"",
+        "options": [{ "id": "snares_done_back", "text": "Thank you, Wendel.", "next": "work" }]
       },
       {
         "id": "snares",
@@ -81,6 +103,7 @@
           { "id": "praise_burn", "text": "\"I've never seen a mound burn so even. You've a gift for it.\"", "once": true, "next": "praise",
             "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
           { "id": "ask_ruins", "text": "Ask about the white stones in the wood.", "condition": { "affinity": "npc.marthe", "min": 50 }, "next": "ruins" },
+          { "id": "ask_work", "text": "\"Anything I can do for you?\"", "next": "work" },
           { "id": "bye", "text": "Farewell, Marthe." }
         ]
       },
@@ -103,6 +126,27 @@
         "id": "praise",
         "text": "She laughs her crow's laugh, but she looks pleased. \"Flatterer. It's not a gift, it's thirty years of burnt fingers.\"",
         "options": [{ "id": "praise_back", "text": "Still.", "next": "topics" }]
+      },
+      {
+        "id": "work",
+        "text": "Marthe looks at the half-built mound and sighs. \"There's always wood wanting. Always.\"",
+        "options": [
+          { "id": "take_kiln", "text": "\"I'll fetch wood for the next burn.\"", "hidden": true, "condition": { "quest": "forest.kiln_wood", "status": "available" }, "next": "kiln_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.kiln_wood" }] },
+          { "id": "give_kiln", "text": "Stack the pine logs by the mound.", "hidden": true, "condition": { "quest": "forest.kiln_wood", "status": "active" }, "next": "kiln_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.kiln_wood" }] },
+          { "id": "work_back", "text": "Maybe later.", "next": "topics" }
+        ]
+      },
+      {
+        "id": "kiln_task",
+        "text": "\"Thirty good pine logs. Straight, not rotten. The smiths in Steinburg pay well for a full burn, and I'll see you get your share.\"",
+        "options": [{ "id": "kiln_task_back", "text": "Thirty logs.", "next": "work" }]
+      },
+      {
+        "id": "kiln_done",
+        "text": "She counts the logs with a blackened finger and presses coins into your hand. \"When the carter goes down to Steinburg, I'll tell them who cut the wood.\"",
+        "options": [{ "id": "kiln_done_back", "text": "Glad to help.", "next": "work" }]
       },
       {
         "id": "ruins",

@@ -16,6 +16,7 @@ import {
   itemSchema,
   locationSchema,
   npcSchema,
+  questSchema,
   plotKindSchema,
   plotSchema,
   plotsFileSchema,
@@ -28,6 +29,7 @@ import {
   type CategoryDef,
   type CropDef,
   type FlagDef,
+  type QuestDef,
   type GameConfig,
   type ItemDef,
   type LocationDef,
@@ -78,6 +80,9 @@ export interface Content {
   npcs: Record<string, NpcDef>;
   /** NPC id -> its dialogue nodes by node id. */
   npcNodes: Record<string, Record<string, DialogueNodeDef>>;
+  quests: Record<string, QuestDef>;
+  /** Quest ids in content order. */
+  questOrder: string[];
   text: Record<string, string>;
 }
 
@@ -88,7 +93,7 @@ export class ContentError extends Error {
   }
 }
 
-type ListKind = "attributes" | "flags" | "categories" | "skills" | "items" | "actions" | "locations" | "plotKinds" | "plots" | "crops" | "upgrades" | "npcs";
+type ListKind = "attributes" | "flags" | "categories" | "skills" | "items" | "actions" | "locations" | "plotKinds" | "plots" | "crops" | "upgrades" | "npcs" | "quests";
 
 const LIST_SCHEMAS: Record<ListKind, z.ZodType> = {
   attributes: attributeSchema,
@@ -103,6 +108,7 @@ const LIST_SCHEMAS: Record<ListKind, z.ZodType> = {
   crops: cropSchema,
   upgrades: upgradeSchema,
   npcs: npcSchema,
+  quests: questSchema,
 };
 
 function classify(file: string): ListKind | "xp" | "game" | "text" | "plotsFile" | null {
@@ -114,7 +120,7 @@ function classify(file: string): ListKind | "xp" | "game" | "text" | "plotsFile"
   if (f === "game.json") return "game";
   if (f === "plots.json") return "plotsFile";
   if (f === "text/en.json") return "text";
-  for (const dir of ["skills", "items", "actions", "locations", "crops", "upgrades", "npcs"] as const) {
+  for (const dir of ["skills", "items", "actions", "locations", "crops", "upgrades", "npcs", "quests"] as const) {
     if (f.startsWith(`${dir}/`) && f.endsWith(".json")) return dir;
   }
   return null;
@@ -128,7 +134,7 @@ export function loadContent(files: RawFile[]): Content {
   const issues: string[] = [];
   const lists: Record<ListKind, { file: string; entry: { id: string } }[]> = {
     attributes: [], flags: [], categories: [], skills: [], items: [], actions: [], locations: [],
-    plotKinds: [], plots: [], crops: [], upgrades: [], npcs: [],
+    plotKinds: [], plots: [], crops: [], upgrades: [], npcs: [], quests: [],
   };
   let xp: XpTable | undefined;
   let game: GameConfig | undefined;
@@ -150,7 +156,7 @@ export function loadContent(files: RawFile[]): Content {
   for (const { file, data } of [...files].sort((a, b) => a.file.localeCompare(b.file))) {
     const kind = classify(file);
     if (!kind) {
-      issues.push(`${file}: unrecognised content file (expected attributes/flags/categories/xp/game/plots.json, text/en.json, or skills|items|actions|locations|crops|upgrades|npcs/*.json)`);
+      issues.push(`${file}: unrecognised content file (expected attributes/flags/categories/xp/game/plots.json, text/en.json, or skills|items|actions|locations|crops|upgrades|npcs|quests/*.json)`);
       continue;
     }
     if (kind === "plotsFile") {
@@ -212,6 +218,7 @@ export function loadContent(files: RawFile[]): Content {
   const crops = index<CropDef>("crops");
   const upgrades = index<UpgradeDef>("upgrades");
   const npcs = index<NpcDef>("npcs");
+  const quests = index<QuestDef>("quests");
 
   const subskills: Record<string, SubskillEntry> = {};
   for (const skill of Object.values(skills)) {
@@ -239,6 +246,7 @@ export function loadContent(files: RawFile[]): Content {
       else if ("upgrade" in leaf) ref(where, "upgrade", leaf.upgrade, upgrades);
       else if ("met" in leaf) ref(where, "NPC", leaf.met, npcs);
       else if ("affinity" in leaf) ref(where, "NPC", leaf.affinity, npcs);
+      else if ("quest" in leaf) ref(where, "quest", leaf.quest, quests);
       else issues.push(`${where}: unsupported condition leaf "${kind}"`);
     });
   const checkMods = (where: string, mods: Record<string, number> | undefined) => {
@@ -392,15 +400,47 @@ export function loadContent(files: RawFile[]): Content {
           if (eff.type === "setFlag") ref(at, "flag", eff.flag, flags);
           else if (eff.type === "giveItem" || eff.type === "takeItem") ref(at, "item", eff.item, items);
           else if (eff.type === "rapport" && eff.npc !== undefined) ref(at, "NPC", eff.npc, npcs);
-          else if (eff.type === "xp") ref(at, "subskill", eff.subskill, subskills);
+          else if (eff.type === "xp" || eff.type === "unlockSubskill") ref(at, "subskill", eff.subskill, subskills);
+          else if (eff.type === "startQuest" || eff.type === "turnInQuest") ref(at, "quest", eff.quest, quests);
           if (eff.type === "giveItem" || eff.type === "gainCoins" || eff.type === "xp" || (eff.type === "rapport" && eff.amount > 0)) grants = true;
-          if (eff.type === "takeItem" || eff.type === "payCoins") costs = true;
+          // Quest effects gate the option by quest state, so it can't be repeated for free either.
+          if (eff.type === "takeItem" || eff.type === "payCoins" || eff.type === "startQuest" || eff.type === "turnInQuest") costs = true;
         }
         if (grants && !costs && !opt.once) {
           issues.push(`${at}: grants items, coins, XP or rapport for free, so it must be marked "once"`);
         }
       }
     }
+  }
+
+  // ---- quests ----
+  for (const quest of Object.values(quests)) {
+    const where = `quest "${quest.id}"`;
+    ref(where, "giver NPC", quest.giver, npcs);
+    const turnInNpc = quest.turnIn.npc ?? quest.giver;
+    ref(`${where} turn-in`, "NPC", turnInNpc, npcs);
+    const node = npcNodes[turnInNpc]?.[quest.turnIn.node];
+    if (npcs[turnInNpc] && !node) issues.push(`${where}: unknown turn-in node "${quest.turnIn.node}" of NPC "${turnInNpc}"`);
+    if (node && !node.options.some((o) => o.effects.some((e) => e.type === "turnInQuest" && e.quest === quest.id))) {
+      issues.push(`${where}: turn-in node "${quest.turnIn.node}" of NPC "${turnInNpc}" has no option that turns it in`);
+    }
+    checkCondition(`${where} offer`, quest.offer);
+    quest.objectives.forEach((obj, i) => {
+      const at = `${where} objective ${i}`;
+      if (obj.type === "item") ref(at, "item", obj.item, items);
+      else if (obj.type === "action") {
+        ref(at, "action", obj.action, actions);
+        if (obj.location !== undefined) ref(at, "location", obj.location, locations);
+      } else if (obj.type === "visit") ref(at, "location", obj.location, locations);
+      else checkCondition(at, obj.condition);
+    });
+    quest.rewards.forEach((r, i) => {
+      const at = `${where} reward ${i}`;
+      if (r.type === "giveItem") ref(at, "item", r.item, items);
+      else if (r.type === "xp" || r.type === "unlockSubskill") ref(at, "subskill", r.subskill, subskills);
+      else if (r.type === "rapport" && r.npc !== undefined) ref(at, "NPC", r.npc, npcs);
+      else if (r.type === "setFlag") ref(at, "flag", r.flag, flags);
+    });
   }
 
   if (issues.length > 0) throw new ContentError(issues);
@@ -431,6 +471,8 @@ export function loadContent(files: RawFile[]): Content {
     upgradeByAction,
     npcs,
     npcNodes,
+    quests,
+    questOrder: Object.keys(quests),
     text: text!,
   });
 }

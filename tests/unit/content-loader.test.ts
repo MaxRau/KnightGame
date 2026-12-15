@@ -254,3 +254,64 @@ describe("game-data: NPCs and dialogue", () => {
     expect(loadErrors(editFile(fixtureFiles(), npcs, edit))).toContain(message);
   });
 });
+
+describe("game-data: quests", () => {
+  const quests = "quests/fixture.json";
+
+  test("fixture quests load in content order, with giver, objectives and rewards", async () => {
+    const { fixtureContent } = await import("../helpers/content.ts");
+    const c = fixtureContent();
+    expect(c.questOrder).toEqual(["fx.sticks", "fx.rounds", "fx.errand"]);
+    expect(c.quests["fx.sticks"]).toMatchObject({ giver: "fx.elder", turnIn: { node: "work" } });
+    expect(c.quests["fx.sticks"]!.objectives).toEqual([{ type: "item", item: "stick", count: 5, deliver: true }]);
+    expect(c.quests["fx.rounds"]!.rewards[0]).toEqual({ type: "unlockSubskill", subskill: "hunting.falconry" });
+  });
+
+  test("schema: an unknown objective type, a zero count and a cost as a reward are rejected", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), quests, (d) => {
+      d[0].objectives.push({ type: "kill", count: 3 });
+      d[1].objectives[0].count = 0;
+      d[2].rewards.push({ type: "takeItem", item: "stick", count: 1 });
+    }));
+    expect(errors.some((e) => e.includes('entry "fx.sticks"') && e.includes("objectives"))).toBe(true);
+    expect(errors.some((e) => e.includes('entry "fx.rounds"') && e.includes("objectives.0.count"))).toBe(true);
+    expect(errors.some((e) => e.includes('entry "fx.errand"') && e.includes("rewards"))).toBe(true);
+  });
+
+  test("schema: a quest leaf with an unknown status is rejected", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), quests, (d) => void (d[2].offer = { quest: "fx.sticks", status: "done" })));
+    expect(errors.some((e) => e.includes('"quest" leaf needs "status" to be one of available, active, ready, completed'))).toBe(true);
+  });
+
+  test("Missing turn-in option: a turn-in node without the quest's turnInQuest option fails, naming quest and node", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), quests, (d) => void (d[0].turnIn.node = "lore")));
+    expect(errors).toContain('quest "fx.sticks": turn-in node "lore" of NPC "fx.elder" has no option that turns it in');
+  });
+
+  test("a quest file needs only JSON: the fixture quests need no code of their own", () => {
+    expect(loadErrors(fixtureFiles())).toEqual([]);
+  });
+
+  test.each([
+    ["giver", (d: any) => void (d[0].giver = "nope"), 'quest "fx.sticks": unknown giver NPC "nope"'],
+    ["turn-in NPC", (d: any) => void (d[2].turnIn.npc = "nope"), 'quest "fx.errand" turn-in: unknown NPC "nope"'],
+    ["turn-in node", (d: any) => void (d[0].turnIn.node = "nope"), 'quest "fx.sticks": unknown turn-in node "nope" of NPC "fx.elder"'],
+    ["offer leaf", (d: any) => void (d[2].offer = { quest: "nope", status: "completed" }), 'quest "fx.errand" offer: unknown quest "nope"'],
+    ["objective item", (d: any) => void (d[0].objectives[0].item = "nope"), 'quest "fx.sticks" objective 0: unknown item "nope"'],
+    ["objective action", (d: any) => void (d[1].objectives[0].action = "nope"), 'quest "fx.rounds" objective 0: unknown action "nope"'],
+    ["objective action location", (d: any) => void (d[1].objectives[0].location = "nope"), 'quest "fx.rounds" objective 0: unknown location "nope"'],
+    ["objective visit", (d: any) => void (d[1].objectives[1].location = "nope"), 'quest "fx.rounds" objective 1: unknown location "nope"'],
+    ["objective condition", (d: any) => void (d[2].objectives[0].condition = { subskill: "x.y", minLevel: 1 }), 'quest "fx.errand" objective 0: unknown subskill "x.y"'],
+    ["reward item", (d: any) => void (d[0].rewards[0].item = "nope"), 'quest "fx.sticks" reward 0: unknown item "nope"'],
+    ["reward subskill", (d: any) => void (d[1].rewards[0].subskill = "x.y"), 'quest "fx.rounds" reward 0: unknown subskill "x.y"'],
+    ["reward flag", (d: any) => void (d[1].rewards[1].flag = "nope"), 'quest "fx.rounds" reward 1: unknown flag "nope"'],
+    ["reward NPC", (d: any) => void (d[2].rewards[0].npc = "nope"), 'quest "fx.errand" reward 0: unknown NPC "nope"'],
+  ])("dangling quest %s fails", (_name, edit, message) => {
+    expect(loadErrors(editFile(fixtureFiles(), quests, edit))).toContain(message);
+  });
+
+  test("a dialogue effect naming an unknown quest fails", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), "npcs/fixture.json", (d) => void (d[0].nodes[3].options[0].effects[0].quest = "nope")));
+    expect(errors).toContain('NPC "fx.elder" option "take_sticks": unknown quest "nope"');
+  });
+});

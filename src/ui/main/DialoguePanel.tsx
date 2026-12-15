@@ -6,14 +6,10 @@ import { affinityTier, npcAffinity } from "../../sim/affinity.ts";
 import { nodeView } from "../../sim/dialogue.ts";
 import { cx, Requirements } from "../common.tsx";
 import { useCommand, useGame, useText } from "../store.ts";
+import type { Conversation } from "../uiState.tsx";
 import { ProgressBar } from "./ActionGrid.tsx";
 
-export interface Conversation {
-  npc: string;
-  node: string;
-  /** Where it was opened; leaving the location closes it. */
-  location: string;
-}
+export type { Conversation };
 
 export function DialoguePanel({ talk, onNode, onClose }: { talk: Conversation; onNode: (node: string) => void; onClose: () => void }) {
   const text = useText();

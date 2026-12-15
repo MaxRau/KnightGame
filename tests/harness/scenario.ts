@@ -31,6 +31,7 @@ export const commandSchema: z.ZodType<Command> = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("deleteItem"), item: z.string(), count: z.number().int() }),
   z.strictObject({ type: z.literal("openConversation"), npc: z.string() }),
   z.strictObject({ type: z.literal("chooseOption"), npc: z.string(), node: z.string(), option: z.string() }),
+  z.strictObject({ type: z.literal("abandonQuest"), quest: z.string() }),
 ]);
 
 export const stepSchema = z.union([

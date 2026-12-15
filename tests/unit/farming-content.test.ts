@@ -46,7 +46,7 @@ function count(s: GameState, item: string): number {
 }
 
 describe("farming content: fields and crops", () => {
-  test("there are 8 fields; Field 1 is open, 2–4 need clearing and 5–8 show a quest requirement", () => {
+  test("Quest fields locked: 8 fields; Field 1 is open, 2–4 need clearing and 5–8 need Land for the Willing I–IV", () => {
     const s = newGame(content, 1);
     const fields = content.plotOrder.filter((id) => content.plots[id]!.kind === "field");
     expect(fields).toHaveLength(8);
@@ -55,10 +55,11 @@ describe("farming content: fields and crops", () => {
       expect(content.plots[`farm.field_${n}`]!.unlock).toEqual({ upgrade: `farm.clear_field_${n - 1}` });
     }
     const text = createText(content);
+    const roman = ["I", "II", "III", "IV"];
     for (const n of [5, 6, 7, 8]) {
       const lock = plotLock(s, content, `farm.field_${n}`);
       expect(lock.locked).toBe(true);
-      expect(requirementLabels(lock.requirements, text).map((r) => r.label).join(" ")).toMatch(/coming later/i);
+      expect(requirementLabels(lock.requirements, text).map((r) => r.label)).toEqual([`Completed Land for the Willing ${roman[n - 5]}`]);
     }
   });
 

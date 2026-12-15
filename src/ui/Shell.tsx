@@ -9,16 +9,18 @@ import { StatsView } from "./left/StatsView.tsx";
 import { LocationView } from "./main/LocationView.tsx";
 import { MapView } from "./main/MapView.tsx";
 import { LogView } from "./right/LogView.tsx";
+import { QuestsView } from "./right/QuestsView.tsx";
 import { useGame, useText } from "./store.ts";
 import { TopBar } from "./TopBar.tsx";
+import { useUiState, type MainTab } from "./uiState.tsx";
 
-export type MainTab = "location" | "map";
+export type { MainTab };
 export type LeftTab = "inventory" | "equipment" | "stats" | "skills" | "improvements";
 export type RightTab = "log" | "quests" | "factions";
 
 export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
   const text = useText();
-  const [mainTab, setMainTab] = useState<MainTab>("location");
+  const { mainTab, setMainTab } = useUiState();
   const [leftTab, setLeftTab] = useState<LeftTab>("inventory");
   const [rightTab, setRightTab] = useState<RightTab>("log");
   const theme = useGame((s, c) => c.locations[s.location]?.theme ?? null);
@@ -76,11 +78,14 @@ export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
           onSelect={setRightTab}
           tabs={[
             { key: "log", label: text.t("tab.log") },
-            { key: "quests", label: text.t("tab.quests"), disabled: true, hint: later },
+            { key: "quests", label: text.t("tab.quests") },
             { key: "factions", label: text.t("tab.factions"), disabled: true, hint: later },
           ]}
         />
-        <div className="panel-body">{rightTab === "log" && <LogView />}</div>
+        <div className="panel-body">
+          {rightTab === "log" && <LogView />}
+          {rightTab === "quests" && <QuestsView />}
+        </div>
       </aside>
 
       <footer className="region region-bottom" data-region="bottom" />

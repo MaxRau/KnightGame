@@ -52,6 +52,11 @@ describe("formatEvent", () => {
     [{ type: "rapportChanged", npc: "fx.hermit", amount: -5 }, "The Hermit thinks less of you."],
     [{ type: "itemTaken", npc: "fx.elder", item: "stick", count: 3 }, "You give 3 Stick to The Elder."],
     [{ type: "coinsPaid", npc: "fx.elder", amount: 20 }, "You pay The Elder 20 coins."],
+    [{ type: "questStarted", quest: "fx.sticks" }, "Quest accepted: Kindling."],
+    [{ type: "questObjectiveMet", quest: "fx.rounds", objective: 1 }, "Rounds: Visit Grove done."],
+    [{ type: "questReady", quest: "fx.errand" }, "The Hermit's Errand is ready to turn in to The Hermit."],
+    [{ type: "questCompleted", quest: "fx.sticks" }, "Quest complete: Kindling."],
+    [{ type: "questAbandoned", quest: "fx.rounds" }, "Quest abandoned: Rounds."],
   ];
   for (const [body, expected] of cases) {
     test(`${body.type} → ${expected ?? "(not shown)"}`, () => {

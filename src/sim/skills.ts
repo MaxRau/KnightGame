@@ -50,6 +50,14 @@ export function gainXp(ctx: Ctx, subskill: string, amount: number): void {
   }
 }
 
+/** Unlocks a subskill at level 0 regardless of its own condition (a quest reward). */
+export function unlockSubskill(ctx: Ctx, subskill: string): void {
+  const s = ctx.state.subskills[subskill];
+  if (!s || s.unlocked) return;
+  s.unlocked = true;
+  emit(ctx, { type: "subskillUnlocked", subskill });
+}
+
 /** Unlocks every locked subskill whose condition now holds, until nothing changes. */
 export function refreshUnlocks(ctx: Ctx, silent = false): void {
   let changed = true;

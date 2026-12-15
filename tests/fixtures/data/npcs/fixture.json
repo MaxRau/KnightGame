@@ -18,17 +18,32 @@
           { "id": "secret", "text": "What do you really grow here?", "condition": { "affinity": "fx.elder", "min": 60 }, "next": "lore" },
           { "id": "grove_news", "text": "I've been to the grove.", "hidden": true, "condition": { "visited": "grove" }, "next": "lore" },
           { "id": "insult", "text": "Your tea is weak.", "next": "hello", "effects": [{ "type": "rapport", "amount": -60 }] },
+          { "id": "ask_work", "text": "Any work for me?", "next": "work" },
           { "id": "bye", "text": "Farewell." }
         ]
       },
       { "id": "again", "text": "Back again?", "options": [{ "id": "again_ask", "text": "Tell me about the field.", "next": "lore" }, { "id": "again_bye", "text": "Farewell." }] },
-      { "id": "lore", "text": "The field was a forest once.", "options": [{ "id": "lore_back", "text": "Back.", "next": "hello" }] }
+      { "id": "lore", "text": "The field was a forest once.", "options": [{ "id": "lore_back", "text": "Back.", "next": "hello" }] },
+      {
+        "id": "work", "text": "There's always work.",
+        "options": [
+          { "id": "take_sticks", "text": "I'll bring sticks.", "next": "work", "effects": [{ "type": "startQuest", "quest": "fx.sticks" }] },
+          { "id": "give_sticks", "text": "Here are your sticks.", "next": "work", "effects": [{ "type": "turnInQuest", "quest": "fx.sticks" }] },
+          { "id": "take_rounds", "text": "I'll do the rounds.", "next": "work", "effects": [{ "type": "startQuest", "quest": "fx.rounds" }] },
+          { "id": "done_rounds", "text": "Rounds are done.", "next": "work", "effects": [{ "type": "turnInQuest", "quest": "fx.rounds" }] },
+          { "id": "take_errand", "text": "I'll see the Hermit.", "next": "work", "effects": [{ "type": "startQuest", "quest": "fx.errand" }] },
+          { "id": "work_back", "text": "Back.", "next": "hello" }
+        ]
+      }
     ]
   },
   {
     "id": "fx.hermit", "name": "The Hermit", "description": "Lives among the trees.", "baseAffinity": 20,
     "talk": { "subskill": "herbalism.gathering", "minLevel": 2 },
     "greetings": [{ "node": "hello" }],
-    "nodes": [{ "id": "hello", "text": "Hm.", "options": [{ "id": "bye", "text": "Farewell." }] }]
+    "nodes": [{ "id": "hello", "text": "Hm.", "options": [
+      { "id": "errand_done", "text": "The Elder sends word.", "effects": [{ "type": "turnInQuest", "quest": "fx.errand" }] },
+      { "id": "bye", "text": "Farewell." }
+    ] }]
   }
 ]

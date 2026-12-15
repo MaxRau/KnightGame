@@ -1,0 +1,29 @@
+[
+  {
+    "id": "fx.sticks", "name": "Kindling", "description": "The Elder needs sticks for her fire.",
+    "giver": "fx.elder", "turnIn": { "node": "work" },
+    "offer": { "met": "fx.elder" },
+    "objectives": [{ "type": "item", "item": "stick", "count": 5, "deliver": true }],
+    "rewards": [
+      { "type": "giveItem", "item": "stick", "count": 1 },
+      { "type": "gainCoins", "amount": 10 },
+      { "type": "rapport", "amount": 5 }
+    ]
+  },
+  {
+    "id": "fx.rounds", "name": "Rounds", "description": "Gather in the field, then look in on the grove.",
+    "giver": "fx.elder", "turnIn": { "node": "work" },
+    "objectives": [
+      { "type": "action", "action": "field.gather", "count": 3, "location": "field" },
+      { "type": "visit", "location": "grove" }
+    ],
+    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.falconry" }, { "type": "setFlag", "flag": "met_hermit" }]
+  },
+  {
+    "id": "fx.errand", "name": "The Hermit's Errand", "description": "Take word to the Hermit once you know the field well.",
+    "giver": "fx.elder", "turnIn": { "npc": "fx.hermit", "node": "hello" },
+    "offer": { "quest": "fx.sticks", "status": "completed" },
+    "objectives": [{ "type": "condition", "condition": { "subskill": "herbalism.gathering", "minLevel": 2 } }],
+    "rewards": [{ "type": "rapport", "npc": "fx.hermit", "amount": 10 }]
+  }
+]
