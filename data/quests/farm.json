@@ -1,0 +1,42 @@
+[
+  {
+    "id": "farm.land_1", "name": "Land for the Willing I",
+    "description": "Ulrich will put Field 5 in your name, once the back taxes owed on it are paid in grain.",
+    "giver": "npc.ulrich", "turnIn": { "node": "work" },
+    "offer": { "all": [{ "met": "npc.ulrich" }, { "subskill": "herbalism.farming", "minLevel": 3 }] },
+    "objectives": [{ "type": "item", "item": "crop.wheat_grain", "count": 40, "deliver": true }],
+    "rewards": [{ "type": "rapport", "amount": 5 }]
+  },
+  {
+    "id": "farm.land_2", "name": "Land for the Willing II",
+    "description": "Field 6 floods every spring. Ulrich wants stone and clay for a ditch, and proof you can work wet ground.",
+    "giver": "npc.ulrich", "turnIn": { "node": "work" },
+    "offer": { "quest": "farm.land_1", "status": "completed" },
+    "objectives": [
+      { "type": "item", "item": "material.stone", "count": 20, "deliver": true },
+      { "type": "item", "item": "material.clay", "count": 15, "deliver": true },
+      { "type": "action", "action": "farm.prepare", "count": 10, "label": "Prepare fields" }
+    ],
+    "rewards": [{ "type": "rapport", "amount": 5 }, { "type": "gainCoins", "amount": 20 }]
+  },
+  {
+    "id": "farm.land_3", "name": "Land for the Willing III",
+    "description": "The reeve's table is bare, and a reeve with a full belly signs papers more kindly. Field 7 is the price.",
+    "giver": "npc.ulrich", "turnIn": { "node": "work" },
+    "offer": { "quest": "farm.land_2", "status": "completed" },
+    "objectives": [
+      { "type": "item", "item": "fish.roach", "count": 6, "deliver": true },
+      { "type": "item", "item": "game.rabbit_meat", "count": 4, "deliver": true },
+      { "type": "item", "item": "game.rabbit_pelt", "count": 4, "deliver": true }
+    ],
+    "rewards": [{ "type": "rapport", "amount": 5 }]
+  },
+  {
+    "id": "farm.land_4", "name": "Land for the Willing IV",
+    "description": "The last strip, Field 8, Ulrich keeps for people he trusts. Bring flax for his wife's loom and it is yours.",
+    "giver": "npc.ulrich", "turnIn": { "node": "work" },
+    "offer": { "all": [{ "quest": "farm.land_3", "status": "completed" }, { "affinity": "npc.ulrich", "min": 60 }] },
+    "objectives": [{ "type": "item", "item": "crop.flax_fiber", "count": 20, "deliver": true }],
+    "rewards": [{ "type": "rapport", "amount": 5 }, { "type": "xp", "subskill": "rhetoric.persuasion", "amount": 100 }]
+  }
+]

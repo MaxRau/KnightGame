@@ -13,6 +13,18 @@
     ]
   },
   {
+    "id": "forest.set_snares", "name": "Set Snares", "description": "Lay wire snares along the game runs near the hut, and come back for what they hold.",
+    "subskill": "hunting.trapping",
+    "duration": { "baseTicks": 6000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.55, "from": { "perception": 0.02, "luck": 0.01 }, "perSubskillLevel": 0.04, "min": 0.05, "max": 0.95 },
+    "xp": [{ "subskill": "hunting.trapping", "amount": 18 }],
+    "drops": [
+      { "item": "game.rabbit_pelt", "chance": 0.7, "min": 1, "max": 2 },
+      { "item": "game.rabbit_meat", "chance": 0.5, "min": 1, "max": 1 },
+      { "item": "game.pheasant_feather", "chance": 0.4, "min": 1, "max": 3 }
+    ]
+  },
+  {
     "id": "forest.chop", "name": "Chop", "description": "Fell a pine and trim it into logs.",
     "subskill": "silvestria.woodcutting",
     "duration": { "baseTicks": 3000, "speedFrom": { "strength": 0.015 }, "perSubskillLevel": 0.05 },

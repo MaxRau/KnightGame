@@ -28,6 +28,7 @@
           { "id": "ask_dues", "text": "\"Could the lord be asked to go easy on my dues?\"", "once": true, "next": "dues",
             "condition": { "affinity": "npc.ulrich", "min": 55 },
             "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }] },
+          { "id": "ask_work", "text": "\"Is there any land to be had?\"", "next": "work" },
           { "id": "bye", "text": "Farewell." }
         ]
       },
@@ -55,6 +56,69 @@
         "id": "promise",
         "text": "Ulrich studies you a long moment, then marks a notch on his tally stick. \"Bold words. I'll hold you to them, come harvest.\"",
         "options": [{ "id": "promise_back", "text": "You'll see.", "next": "topics" }]
+      },
+      {
+        "id": "work",
+        "text": "Ulrich taps the tally stick against his palm. \"Land? There's four strips beyond yours that nobody works: Fields 5 to 8. The lord wants them farmed, I want them paid for. Show me you can bring in a harvest first, and we'll talk.\"",
+        "options": [
+          { "id": "take_land_1", "text": "\"I'll pay the back taxes on Field 5.\"", "hidden": true, "condition": { "quest": "farm.land_1", "status": "available" }, "next": "land_1",
+            "effects": [{ "type": "startQuest", "quest": "farm.land_1" }] },
+          { "id": "give_land_1", "text": "Hand over the grain for Field 5.", "hidden": true, "condition": { "quest": "farm.land_1", "status": "active" }, "next": "land_1_done",
+            "effects": [{ "type": "turnInQuest", "quest": "farm.land_1" }] },
+          { "id": "take_land_2", "text": "\"What about Field 6?\"", "hidden": true, "condition": { "quest": "farm.land_2", "status": "available" }, "next": "land_2",
+            "effects": [{ "type": "startQuest", "quest": "farm.land_2" }] },
+          { "id": "give_land_2", "text": "Show him the stone, the clay and the worked ground.", "hidden": true, "condition": { "quest": "farm.land_2", "status": "active" }, "next": "land_2_done",
+            "effects": [{ "type": "turnInQuest", "quest": "farm.land_2" }] },
+          { "id": "take_land_3", "text": "\"And Field 7?\"", "hidden": true, "condition": { "quest": "farm.land_3", "status": "available" }, "next": "land_3",
+            "effects": [{ "type": "startQuest", "quest": "farm.land_3" }] },
+          { "id": "give_land_3", "text": "Set the fish and game on his table.", "hidden": true, "condition": { "quest": "farm.land_3", "status": "active" }, "next": "land_3_done",
+            "effects": [{ "type": "turnInQuest", "quest": "farm.land_3" }] },
+          { "id": "take_land_4", "text": "\"There's one strip left.\"", "hidden": true, "condition": { "quest": "farm.land_4", "status": "available" }, "next": "land_4",
+            "effects": [{ "type": "startQuest", "quest": "farm.land_4" }] },
+          { "id": "give_land_4", "text": "Hand over the flax.", "hidden": true, "condition": { "quest": "farm.land_4", "status": "active" }, "next": "land_4_done",
+            "effects": [{ "type": "turnInQuest", "quest": "farm.land_4" }] },
+          { "id": "work_back", "text": "Another time.", "next": "topics" }
+        ]
+      },
+      {
+        "id": "land_1",
+        "text": "\"Forty measures of wheat grain. That's what Field 5 owes from the years it lay idle. Bring it to me, not to the tithe barn, mind.\"",
+        "options": [{ "id": "land_1_back", "text": "I'll bring it.", "next": "work" }]
+      },
+      {
+        "id": "land_1_done",
+        "text": "He counts the sacks twice and cuts a fresh notch. \"Field 5 is yours to work. Don't make me regret it.\"",
+        "options": [{ "id": "land_1_done_back", "text": "Thank you, Ulrich.", "next": "work" }]
+      },
+      {
+        "id": "land_2",
+        "text": "\"Field 6 sits low and drowns every spring. Bring me fieldstone and clay for a ditch, and let me see you prepare ground properly, ten times over.\"",
+        "options": [{ "id": "land_2_back", "text": "Consider it done.", "next": "work" }]
+      },
+      {
+        "id": "land_2_done",
+        "text": "Ulrich walks the edge of your strips, nodding at the furrows. \"Good straight work. Field 6, then, and a few coins for the ditch-digging.\"",
+        "options": [{ "id": "land_2_done_back", "text": "My thanks.", "next": "work" }]
+      },
+      {
+        "id": "land_3",
+        "text": "\"A reeve can't think on an empty stomach. Fish from the river, rabbit from the wood, and pelts against the winter. Do that and Field 7 is yours.\"",
+        "options": [{ "id": "land_3_back", "text": "You'll eat well.", "next": "work" }]
+      },
+      {
+        "id": "land_3_done",
+        "text": "He sniffs the fish appreciatively. \"Now that's a proper offering. Field 7. You're getting to be quite the landholder.\"",
+        "options": [{ "id": "land_3_done_back", "text": "Thank you.", "next": "work" }]
+      },
+      {
+        "id": "land_4",
+        "text": "\"Field 8 I've kept back for someone I trust. My wife needs flax for her loom; twenty bundles of fiber, and I'll put your name to the last strip.\"",
+        "options": [{ "id": "land_4_back", "text": "Twenty bundles it is.", "next": "work" }]
+      },
+      {
+        "id": "land_4_done",
+        "text": "Ulrich runs the fiber through his fingers and, for once, smiles. \"All eight fields under one hand. The lord will hear your name from me, and kindly.\"",
+        "options": [{ "id": "land_4_done_back", "text": "I'm grateful, Ulrich.", "next": "work" }]
       },
       {
         "id": "dues",

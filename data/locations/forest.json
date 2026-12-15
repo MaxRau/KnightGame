@@ -53,7 +53,7 @@
     "name": "Trapper's Hut",
     "description": "A small hut sits in a clearing, made from split logs and fitted with a bark roof. Smoke curls from its chimney, and strings of drying hides hang beneath the eaves. The door is barred from the inside, but a neat row of snares stands beside it.",
     "theme": "forest",
-    "actions": [],
+    "actions": [{ "action": "forest.set_snares", "unlock": { "subskill": "hunting.trapping", "minLevel": 0 } }],
     "npcs": [{ "npc": "npc.wendel" }],
     "exits": [
       { "to": "forest.depths", "travelTicks": 5000 }
