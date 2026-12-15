@@ -11,9 +11,11 @@ export type TextKey = keyof typeof enCatalog;
 export type TextParams = Record<string, string | number>;
 
 /** Content tables that carry display text, and their name field. */
-export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade" | "npc";
+export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade" | "npc" | "quest";
 
 export interface Text {
+  /** The content set display text is read from. */
+  readonly content: Content;
   t(key: TextKey, params?: TextParams): string;
   name(kind: ContentKind, id: string): string;
   describe(kind: ContentKind, id: string): string;
@@ -48,6 +50,7 @@ function table(content: Content, kind: ContentKind): Record<string, Record<strin
     case "crop": return content.crops;
     case "upgrade": return content.upgrades;
     case "npc": return content.npcs;
+    case "quest": return content.quests;
   }
 }
 
@@ -66,6 +69,7 @@ export function createText(content: Content, options: TextOptions = {}): Text {
   };
 
   return {
+    content,
     t(key, params = {}) {
       const template = catalog[key];
       if (template === undefined) return missing(`catalog key "${key}"`);

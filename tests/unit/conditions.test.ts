@@ -120,3 +120,41 @@ describe("conditions: NPC leaves", () => {
     expect(requirementLabels([{ leaf: { coins: 20 }, met: false }], text)).toEqual([{ label: "20 coins", met: false }]);
   });
 });
+
+describe("conditions: quest leaves", () => {
+  const text = createText(content, { onMissing: (m) => { throw new Error(`missing ${m}`); } });
+  const label = (cond: Condition, s: GameState) => requirementLabels(evaluateCondition(cond, s, content).leaves, text)[0];
+  const started = (s: GameState, quest: string, status: "active" | "completed" = "active") => {
+    s.quests[quest] = { status, startedAt: 0, counts: [0, 0], visited: [false, false] };
+  };
+
+  test("Completed leaf: holds once the quest has been turned in, labelled with the quest's name", () => {
+    const leaf: Condition = { quest: "fx.sticks", status: "completed" };
+    expect(label(leaf, newGame(content, 1))).toEqual({ label: "Completed Kindling", met: false });
+    expect(label(leaf, stateWith((s) => started(s, "fx.sticks", "completed")))!.met).toBe(true);
+  });
+
+  test("Active includes ready: an active leaf holds while the quest is ready", () => {
+    const ready = stateWith((s) => {
+      started(s, "fx.sticks");
+      s.inventory.stick = 5;
+    });
+    expect(evaluateCondition({ quest: "fx.sticks", status: "ready" }, ready, content).met).toBe(true);
+    expect(evaluateCondition({ quest: "fx.sticks", status: "active" }, ready, content).met).toBe(true);
+    expect(evaluateCondition({ quest: "fx.sticks", status: "completed" }, ready, content).met).toBe(false);
+  });
+
+  test("available holds only while the offer holds and the quest isn't started", () => {
+    const leaf: Condition = { quest: "fx.sticks", status: "available" };
+    expect(evaluateCondition(leaf, newGame(content, 1), content).met).toBe(false); // offer: met the Elder
+    const met = stateWith((s) => void (s.npcs["fx.elder"]!.met = true));
+    expect(evaluateCondition(leaf, met, content).met).toBe(true);
+    expect(evaluateCondition(leaf, stateWith((s) => { s.npcs["fx.elder"]!.met = true; started(s, "fx.sticks"); }), content).met).toBe(false);
+  });
+
+  test("labels for each status", () => {
+    const s = newGame(content, 1);
+    expect(["available", "active", "ready", "completed"].map((status) => label({ quest: "fx.rounds", status } as Condition, s)!.label))
+      .toEqual(["Rounds on offer", "Accepted Rounds", "Rounds ready to turn in", "Completed Rounds"]);
+  });
+});

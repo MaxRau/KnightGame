@@ -3,7 +3,7 @@ import type { GearSlot } from "../content/schema.ts";
 import type { LeafResult } from "./conditions.ts";
 import type { RngState } from "./rng.ts";
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const QUICK_SLOT_COUNT = 3;
 export const LOADOUT_COUNT = 3;
 
@@ -60,6 +60,17 @@ export interface NpcState {
   usedOptions: string[];
 }
 
+/**
+ * A started quest (see specs/quests). Not started means no entry; locked, available and ready
+ * are derived. `counts` and `visited` are indexed by objective (unused entries stay 0/false).
+ */
+export interface QuestState {
+  status: "active" | "completed";
+  startedAt: number;
+  counts: number[];
+  visited: boolean[];
+}
+
 export interface Buff {
   /** The consumable item that applied the buff (buffs refresh per source). */
   source: string;
@@ -90,6 +101,8 @@ export interface GameState {
   upgrades: Record<string, true>;
   /** Every NPC in content, keyed by id. */
   npcs: Record<string, NpcState>;
+  /** Started quests only. */
+  quests: Record<string, QuestState>;
 }
 
 /** Slot references accepted by equip/unequip: a gear slot or a quick slot (0-based). */
@@ -109,7 +122,8 @@ export type Command =
   | { type: "useQuickSlot"; index: number }
   | { type: "deleteItem"; item: string; count: number }
   | { type: "openConversation"; npc: string }
-  | { type: "chooseOption"; npc: string; node: string; option: string };
+  | { type: "chooseOption"; npc: string; node: string; option: string }
+  | { type: "abandonQuest"; quest: string };
 
 export type RejectCode =
   | "unknown"
@@ -140,7 +154,8 @@ export type RejectCode =
   | "npcNotHere"
   | "npcLocked"
   | "noOption"
-  | "optionLocked";
+  | "optionLocked"
+  | "questNotActive";
 
 export interface Rejection {
   code: RejectCode;
@@ -177,6 +192,11 @@ export type GameEventBody =
   | { type: "rapportChanged"; npc: string; amount: number }
   | { type: "itemTaken"; npc: string; item: string; count: number }
   | { type: "coinsPaid"; npc: string; amount: number }
+  | { type: "questStarted"; quest: string }
+  | { type: "questObjectiveMet"; quest: string; objective: number }
+  | { type: "questReady"; quest: string }
+  | { type: "questCompleted"; quest: string }
+  | { type: "questAbandoned"; quest: string }
   | { type: "loadoutSwitched"; index: number; missing: SlotRef[] };
 
 export type GameEvent = { tick: number } & GameEventBody;

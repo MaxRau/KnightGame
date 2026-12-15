@@ -16,6 +16,7 @@ import { freeCount, owned, removeItem } from "./inventory.ts";
 import { exitAvailability, exitFrom, findRoute } from "./locations.ts";
 import { emptyNpc } from "./npcs.ts";
 import { emptyPlot, nextRipeTick, ripenDue } from "./plots.ts";
+import { abandonQuest, emitQuestTransitions, questSnapshot, trackQuestEvents } from "./quests.ts";
 import { seedRng } from "./rng.ts";
 import { emit, refreshUnlocks, type Ctx } from "./skills.ts";
 import {
@@ -52,6 +53,7 @@ export function newGame(content: Content, seed: number): GameState {
     plots: Object.fromEntries([...content.plotOrder].sort().map((id) => [id, emptyPlot()])),
     upgrades: {},
     npcs: Object.fromEntries(Object.keys(content.npcs).sort().map((id) => [id, emptyNpc()])),
+    quests: {},
   };
   for (const { item, count } of content.game.startingItems) state.inventory[item] = (state.inventory[item] ?? 0) + count;
   refreshUnlocks({ content, state, events: [] }, true);
@@ -126,16 +128,20 @@ function handle(ctx: Ctx, cmd: Command): Rejection | null {
       return openConversation(ctx, cmd.npc);
     case "chooseOption":
       return chooseOption(ctx, cmd.npc, cmd.node, cmd.option);
+    case "abandonQuest":
+      return abandonQuest(ctx, cmd.quest);
   }
 }
 
 /** Applies a command at the current tick. Rejected commands leave the state unchanged. */
 export function dispatch(input: GameState, content: Content, cmd: Command): DispatchResult {
   const ctx: Ctx = { content, state: structuredClone(input), events: [] };
+  const before = questSnapshot(ctx.state, content);
   const rejection = handle(ctx, cmd);
   if (rejection) return { ok: false, state: input, events: [], rejection };
   driveHands(ctx);
   refreshUnlocks(ctx);
+  emitQuestTransitions(ctx, before);
   return ctx.reply ? { ok: true, state: ctx.state, events: ctx.events, reply: ctx.reply } : { ok: true, state: ctx.state, events: ctx.events };
 }
 
@@ -163,9 +169,13 @@ export function nextEventTick(state: GameState): number | undefined {
  * 3. hired-hand step completions (plot id order)
  * 4. the player's action or move completion
  * 5. waiting hands start their next step (or notify that they have no seeds)
- * 6. subskill unlocks
+ * 6. quest counters from the action/move just resolved
+ * 7. subskill unlocks
+ * 8. quest objective/ready events for what changed
  */
 function resolveDue(ctx: Ctx): void {
+  const before = questSnapshot(ctx.state, ctx.content);
+  const from = ctx.events.length;
   expireBuffs(ctx);
   for (const plot of ripenDue(ctx)) {
     const a = ctx.state.activeAction;
@@ -175,7 +185,9 @@ function resolveDue(ctx: Ctx): void {
   const a = ctx.state.activeAction;
   if (a && a.startedAt + a.duration <= ctx.state.tick) completeActive(ctx);
   driveHands(ctx);
+  trackQuestEvents(ctx, ctx.events.slice(from));
   refreshUnlocks(ctx);
+  emitQuestTransitions(ctx, before);
 }
 
 function advanceCtx(ctx: Ctx, ticks: number): void {

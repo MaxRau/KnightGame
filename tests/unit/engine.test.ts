@@ -32,6 +32,10 @@ describe("tick-engine: new game", () => {
     expect(s.subskills["hunting.tracking"]?.unlocked).toBe(false);
   });
 
+  test("no quest is started", () => {
+    expect(newGame(content, 7).quests).toEqual({});
+  });
+
   test("every NPC starts unmet with no rapport", () => {
     const s = newGame(content, 7);
     expect(s.npcs).toEqual({

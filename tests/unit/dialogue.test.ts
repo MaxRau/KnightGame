@@ -127,3 +127,26 @@ describe("dialogue: choosing", () => {
     expect(eventsOf(r.events, "rapportChanged")).toEqual([expect.objectContaining({ amount: -50 })]);
   });
 });
+
+describe("dialogue: quest effects", () => {
+  const work = (option: string): Command => ({ type: "chooseOption", npc: "fx.elder", node: "work", option });
+
+  test("Accept a quest: the startQuest option is locked until the quest is available", () => {
+    const fresh = nodeView(newGame(content, 1), content, "fx.elder", "work")!.options.find((o) => o.id === "take_sticks")!;
+    expect(fresh.locked).toBe(true);
+    expect(fresh.requirements).toEqual([{ leaf: { quest: "fx.sticks", status: "available" }, met: false }]);
+    const met = ok(newGame(content, 1), open).state;
+    const r = ok(met, work("take_sticks"));
+    expect(r.state.quests["fx.sticks"]?.status).toBe("active");
+    expect(eventsOf(r.events, "questStarted")).toEqual([expect.objectContaining({ quest: "fx.sticks" })]);
+    expect(r.reply).toEqual({ npc: "fx.elder", node: "work" });
+  });
+
+  test("Turn-in option locked: while the quest is active but not ready, it lists the quest as not ready", () => {
+    const s = ok(ok(newGame(content, 1), open).state, work("take_sticks")).state;
+    const give = nodeView(s, content, "fx.elder", "work")!.options.find((o) => o.id === "give_sticks")!;
+    expect(give.locked).toBe(true);
+    expect(give.requirements).toEqual([{ leaf: { quest: "fx.sticks", status: "ready" }, met: false }]);
+    expect(rejected(s, work("give_sticks")).code).toBe("optionLocked");
+  });
+});

@@ -38,6 +38,9 @@ export const MIGRATIONS: Record<number, (state: any, content: Content) => any> =
   },
   // v2 -> v3 (add-npcs): NPC state is new; sanitising fills in every NPC as not met.
   2: (state) => ({ ...state, npcs: {} }),
+  // v3 -> v4 (add-quests): quest state is new. Fields 5-8 now unlock by quest; their old
+  // placeholder flags are no longer content, so sanitising drops them with a warning.
+  3: (state) => ({ ...state, quests: {} }),
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -267,6 +270,32 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     };
   }
 
+  const quests: GameState["quests"] = {};
+  for (const [id, q] of Object.entries(isObj(raw.quests) ? raw.quests : {})) {
+    const def = content.quests[id];
+    if (!def) {
+      drop(`quest "${id}"`);
+      continue;
+    }
+    if (!isObj(q) || (q.status !== "active" && q.status !== "completed")) {
+      drop(`quest "${id}" (unreadable)`);
+      continue;
+    }
+    const n = def.objectives.length;
+    const counts = Array.isArray(q.counts) ? q.counts : [];
+    const seen = Array.isArray(q.visited) ? q.visited : [];
+    if (counts.length !== n || seen.length !== n) drop(`progress of quest "${id}" for changed objectives`);
+    quests[id] = {
+      status: q.status,
+      startedAt: isNum(q.startedAt) && q.startedAt >= 0 ? Math.min(Math.floor(q.startedAt), raw.tick) : 0,
+      counts: def.objectives.map((o, i) => {
+        const c = counts[i];
+        return o.type === "action" && isNum(c) && c >= 0 ? Math.min(Math.floor(c), o.count) : 0;
+      }),
+      visited: def.objectives.map((o, i) => o.type === "visit" && seen[i] === true),
+    };
+  }
+
   const state: GameState = {
     version: SAVE_VERSION,
     tick: raw.tick,
@@ -286,6 +315,7 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     plots,
     upgrades,
     npcs,
+    quests,
   };
   // Hands beyond the capacity the built upgrades give are released, in plot id order.
   let capacity = handCapacity(state, content);

@@ -258,3 +258,56 @@ describe("persistence: NPC state", () => {
     expect(parsed.warnings).toEqual(expect.arrayContaining([expect.stringContaining("old.npc"), expect.stringContaining("old_option")]));
   });
 });
+
+describe("persistence: quest state", () => {
+  test("a v3 save loads with no started quests", () => {
+    const { quests: _q, ...v3 } = { ...newGame(content, 1), version: 3 };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 3, savedAt: 5, state: v3 }), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.version).toBe(SAVE_VERSION);
+    expect(parsed.state.quests).toEqual({});
+    expect(parsed.warnings).toEqual([]);
+  });
+
+  test("a v3 save with the old quest-field flags drops them with a warning (shipped content)", async () => {
+    const { dataFiles } = await import("../helpers/content.ts");
+    const shipped = loadContent(dataFiles());
+    const { quests: _q, ...v3 } = { ...newGame(shipped, 1), version: 3, flags: { "quest.field_5": true } };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 3, savedAt: 5, state: v3 }), shipped);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.flags).toEqual({});
+    expect(parsed.warnings).toContain('dropped flag "quest.field_5"');
+  });
+
+  test("started and completed quests survive a round trip", () => {
+    let s = newGame(content, 1);
+    s = dispatch(s, content, { type: "openConversation", npc: "fx.elder" }).state;
+    s = dispatch(s, content, { type: "chooseOption", npc: "fx.elder", node: "work", option: "take_rounds" }).state;
+    s = dispatch(s, content, { type: "startAction", action: "field.gather" }).state;
+    s = advance(s, content, 4000).state;
+    s.quests["fx.sticks"] = { status: "completed", startedAt: 0, counts: [0], visited: [false] };
+    expect(s.quests["fx.rounds"]!.counts).toEqual([2, 0]);
+    expect(parseSave(serializeSave(s, 1), content)).toEqual({ status: "loaded", state: s, savedAt: 1, warnings: [] });
+  });
+
+  test("a removed quest is dropped; a quest that lost an objective keeps progress of the ones that remain", () => {
+    const s = newGame(content, 1) as GameState;
+    s.quests["old.quest"] = { status: "active", startedAt: 0, counts: [1], visited: [false] };
+    // fx.rounds has 2 objectives; this save was written when it had 3.
+    s.quests["fx.rounds"] = { status: "active", startedAt: 0, counts: [2, 0, 7], visited: [false, true, false] };
+    const parsed = parseSave(serializeSave(s, 1), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.quests).toEqual({ "fx.rounds": { status: "active", startedAt: 0, counts: [2, 0], visited: [false, true] } });
+    expect(parsed.warnings).toEqual(expect.arrayContaining(['dropped quest "old.quest"', 'dropped progress of quest "fx.rounds" for changed objectives']));
+  });
+
+  test("counts are capped at the objective's count", () => {
+    const s = newGame(content, 1);
+    s.quests["fx.rounds"] = { status: "active", startedAt: 0, counts: [99, 0], visited: [false, false] };
+    const parsed = parseSave(serializeSave(s, 1), content);
+    expect(parsed.status === "loaded" && parsed.state.quests["fx.rounds"]!.counts).toEqual([3, 0]);
+  });
+});

@@ -3,6 +3,7 @@ import type { Condition, ConditionLeaf, RequirementLeaf } from "../content/condi
 import type { Content } from "../content/loader.ts";
 import { npcAffinity } from "./affinity.ts";
 import { computeAttributes } from "./attributes.ts";
+import { questLeafHolds } from "./quests.ts";
 import type { GameState } from "./types.ts";
 
 export interface LeafResult {
@@ -38,6 +39,7 @@ export function evaluateCondition(cond: Condition | undefined, state: GameState,
       attrs ??= computeAttributes(state, content);
       return npcAffinity(state, content, leaf.affinity, attrs) >= leaf.min;
     }
+    if ("quest" in leaf) return questLeafHolds(state, content, leaf.quest, leaf.status);
     return state.flags[leaf.flag] === true;
   };
 

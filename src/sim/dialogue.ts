@@ -8,7 +8,8 @@ import type { DialogueEffect, DialogueOptionDef } from "../content/schema.ts";
 import { evaluateCondition, type LeafResult } from "./conditions.ts";
 import { addCoins, addItem, freeCount, removeItem } from "./inventory.ts";
 import { changeRapport, emptyNpc, meet, npcPresentAt, talkAvailability } from "./npcs.ts";
-import { emit, gainXp, setFlag, type Ctx } from "./skills.ts";
+import { questLeafHolds, startQuest, turnInNpc } from "./quests.ts";
+import { emit, gainXp, setFlag, unlockSubskill, type Ctx } from "./skills.ts";
 import type { GameState, Rejection } from "./types.ts";
 
 /** The node a conversation opens at: the first greeting whose condition holds now. */
@@ -18,15 +19,23 @@ export function greetingNode(state: GameState, content: Content, npc: string): s
   return def.greetings.find((g) => evaluateCondition(g.condition, state, content).met)?.node ?? null;
 }
 
-/** Requirements the game adds for an option's costs: free items to hand over and coins to pay. */
-function costLeaves(state: GameState, effects: readonly DialogueEffect[]): LeafResult[] {
+/**
+ * Requirements the game adds for an option's effects: free items to hand over, coins to pay,
+ * and the quest state that starting (available) or turning in (ready) needs.
+ */
+function costLeaves(state: GameState, content: Content, effects: readonly DialogueEffect[]): LeafResult[] {
   const items = new Map<string, number>();
   let coins = 0;
+  const quests: LeafResult[] = [];
   for (const eff of effects) {
     if (eff.type === "takeItem") items.set(eff.item, (items.get(eff.item) ?? 0) + eff.count);
     else if (eff.type === "payCoins") coins += eff.amount;
+    else if (eff.type === "startQuest" || eff.type === "turnInQuest") {
+      const status = eff.type === "startQuest" ? "available" : "ready";
+      quests.push({ leaf: { quest: eff.quest, status }, met: questLeafHolds(state, content, eff.quest, status) });
+    }
   }
-  const out: LeafResult[] = [...items].map(([item, count]) => ({ leaf: { item, count }, met: freeCount(state, item) >= count }));
+  const out: LeafResult[] = [...quests, ...[...items].map(([item, count]) => ({ leaf: { item, count }, met: freeCount(state, item) >= count }))];
   if (coins > 0) out.push({ leaf: { coins }, met: state.coins >= coins });
   return out;
 }
@@ -45,7 +54,7 @@ function optionState(state: GameState, content: Content, npc: string, opt: Dialo
   if (opt.once && state.npcs[npc]?.usedOptions.includes(opt.id)) return null;
   const cond = evaluateCondition(opt.condition, state, content);
   if (opt.hidden && !cond.met) return null;
-  const requirements = [...cond.leaves, ...costLeaves(state, opt.effects)];
+  const requirements = [...cond.leaves, ...costLeaves(state, content, opt.effects)];
   return { id: opt.id, locked: !cond.met || !requirements.every((r) => r.met), requirements, next: opt.next ?? null };
 }
 
@@ -82,7 +91,22 @@ export function openConversation(ctx: Ctx, npc: string): Rejection | null {
   return null;
 }
 
-function applyEffect(ctx: Ctx, npc: string, eff: DialogueEffect): void {
+/** Turns in a ready quest: delivered items are handed over, then rewards apply in order. */
+function turnIn(ctx: Ctx, quest: string): void {
+  const def = ctx.content.quests[quest]!;
+  const npc = turnInNpc(ctx.content, quest);
+  for (const obj of def.objectives) {
+    if (obj.type !== "item" || !obj.deliver) continue;
+    removeItem(ctx.state, obj.item, obj.count);
+    emit(ctx, { type: "itemTaken", npc, item: obj.item, count: obj.count });
+  }
+  for (const reward of def.rewards) applyEffect(ctx, npc, reward);
+  ctx.state.quests[quest]!.status = "completed";
+  emit(ctx, { type: "questCompleted", quest });
+}
+
+/** Applies one dialogue effect or quest reward; `npc` is the speaker. */
+export function applyEffect(ctx: Ctx, npc: string, eff: DialogueEffect): void {
   switch (eff.type) {
     case "setFlag": setFlag(ctx, eff.flag); break;
     case "giveItem": addItem(ctx, eff.item, eff.count); break;
@@ -97,6 +121,9 @@ function applyEffect(ctx: Ctx, npc: string, eff: DialogueEffect): void {
       break;
     case "rapport": changeRapport(ctx, eff.npc ?? npc, eff.amount); break;
     case "xp": gainXp(ctx, eff.subskill, eff.amount); break;
+    case "unlockSubskill": unlockSubskill(ctx, eff.subskill); break;
+    case "startQuest": startQuest(ctx, eff.quest); break;
+    case "turnInQuest": turnIn(ctx, eff.quest); break;
   }
 }
 

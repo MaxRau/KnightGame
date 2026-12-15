@@ -10,7 +10,12 @@ export type ConditionLeaf =
   | { flag: string }
   | { upgrade: string }
   | { met: string }
-  | { affinity: string; min: number };
+  | { affinity: string; min: number }
+  | { quest: string; status: QuestLeafStatus };
+
+/** Quest states a `quest` leaf can require; `active` also holds while the quest is ready. */
+export const QUEST_LEAF_STATUSES = ["available", "active", "ready", "completed"] as const;
+export type QuestLeafStatus = (typeof QUEST_LEAF_STATUSES)[number];
 
 export type Condition = { all: Condition[] } | { any: Condition[] } | ConditionLeaf;
 
@@ -23,10 +28,10 @@ export type CostLeaf = { coins: number };
 /** Anything a requirement report can contain. */
 export type RequirementLeaf = ConditionLeaf | CostLeaf;
 
-export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade" | "met" | "affinity";
+export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade" | "met" | "affinity" | "quest";
 
 /** Leaf type -> its required fields (beyond the discriminating key itself). */
-const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
+const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number" | readonly string[]>> = {
   subskill: { subskill: "string", minLevel: "number" },
   attribute: { attribute: "string", min: "number" },
   item: { item: "string", count: "number" },
@@ -35,6 +40,7 @@ const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number">> = {
   upgrade: { upgrade: "string" },
   met: { met: "string" },
   affinity: { affinity: "string", min: "number" },
+  quest: { quest: "string", status: QUEST_LEAF_STATUSES },
 };
 
 export const LEAF_KINDS = Object.keys(LEAF_SHAPES) as LeafKind[];
@@ -78,7 +84,9 @@ export function validateCondition(value: unknown, path: (string | number)[] = []
   const issues: ConditionIssue[] = [];
   for (const [field, type] of Object.entries(shape)) {
     const v = obj[field];
-    if (type === "string" ? typeof v !== "string" || v === "" : typeof v !== "number" || !Number.isFinite(v) || v < 0) {
+    if (Array.isArray(type)) {
+      if (!type.includes(v as string)) issues.push({ path: [...path, field], message: `"${kind}" leaf needs "${field}" to be one of ${type.join(", ")}` });
+    } else if (type === "string" ? typeof v !== "string" || v === "" : typeof v !== "number" || !Number.isFinite(v) || v < 0) {
       issues.push({ path: [...path, field], message: `"${kind}" leaf needs ${type === "string" ? "a non-empty string" : "a non-negative number"} "${field}"` });
     }
   }
