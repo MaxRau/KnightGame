@@ -2,7 +2,9 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup } from "@testing-library/react";
 import { createDriver } from "../../src/driver/driver.ts";
 import { newGame } from "../../src/sim/engine.ts";
-import { createGameStore, useGame } from "../../src/ui/store.ts";
+import { SAVE_KEY, parseSave } from "../../src/persistence/save.ts";
+import { createGameContext } from "../../src/ui/App.tsx";
+import { createGameStore, syncSchedule, useGame } from "../../src/ui/store.ts";
 import { memoryStorage } from "../helpers/storage.ts";
 import { content, manualClock, mount } from "./helpers.tsx";
 
@@ -55,5 +57,33 @@ describe("useGame store", () => {
     expect(notified).toBe(1);
     expect(store.getState().tick).toBe(20);
     expect(store.getState().activeAction?.kind).toBe("action");
+  });
+});
+
+describe("replacing the game with an import", () => {
+  test("swaps the state without catch-up, clears the log, saves at once and re-enables autosave", () => {
+    // A broken stored save: autosave starts disabled so the bad save isn't overwritten.
+    const storage = memoryStorage({ [SAVE_KEY]: "garbage" });
+    const clock = { ...manualClock, now: () => 5 * 3_600_000 };
+    const driver = createDriver({ content, state: newGame(content, 1), storage, clock, autosaveEnabled: false });
+    driver.saveNow();
+    expect(storage.data[SAVE_KEY]).toBe("garbage");
+
+    const ctx = createGameContext(driver, syncSchedule);
+    ctx.log.push("old message");
+    let notified = 0;
+    ctx.onReplaced(() => notified++);
+    const imported = { ...newGame(content, 7), tick: 98_765, coins: 42 };
+    ctx.replaceGame(imported);
+
+    expect(driver.getState()).toEqual(imported); // tick unchanged: no catch-up
+    expect(ctx.log.entries()).toEqual([]);
+    expect(notified).toBe(1);
+    expect(parseSave(storage.data[SAVE_KEY]!, content)).toEqual({ status: "loaded", state: imported, savedAt: 5 * 3_600_000, warnings: [] });
+    // Autosave is back on.
+    driver.advanceTicks(10);
+    driver.saveNow();
+    const again = parseSave(storage.data[SAVE_KEY]!, content);
+    expect(again.status === "loaded" && again.state.tick).toBe(98_775);
   });
 });

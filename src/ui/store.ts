@@ -50,6 +50,13 @@ export interface GameContextValue {
   content: Content;
   text: Text;
   log: LogStore;
+  /**
+   * Makes an imported state the current game (specs/persistence "Imports replace the game
+   * only after confirmation"): no catch-up, the log is cleared, the save is written at once,
+   * and listeners (the app's broken-save notice and offline dialog) are told.
+   */
+  replaceGame(state: GameState): void;
+  onReplaced(listener: () => void): () => void;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);

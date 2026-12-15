@@ -42,6 +42,11 @@ export interface Driver {
   advanceTicks(ticks: number): void;
   /** Replace the whole state (dev hooks). */
   loadState(state: GameState): void;
+  /**
+   * Replace the whole state with an imported save: no catch-up, autosave re-enabled (this
+   * counts as confirming that a broken stored save may be overwritten), saved immediately.
+   */
+  replaceState(state: GameState): void;
   getSpeed(): number;
   setSpeed(multiplier: number): void;
   start(): void;
@@ -119,6 +124,14 @@ export function createDriver(opts: DriverOptions): Driver {
     advanceTicks: advanceBy,
     loadState(next) {
       state = next;
+      publish([]);
+    },
+    replaceState(next) {
+      state = next;
+      carry = 0;
+      last = clock.now();
+      autosave = true;
+      saveNow();
       publish([]);
     },
     getSpeed: () => speed,

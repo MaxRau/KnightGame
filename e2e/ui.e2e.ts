@@ -76,3 +76,41 @@ describe("UI (fixture content)", () => {
     await page.context().close();
   }, 60_000);
 });
+
+describe("save export and import (fixture content)", () => {
+  test("export, start over, import the string, reload: the progress is back", async () => {
+    const { page, errors } = await app.open();
+    await page.evaluate(() => {
+      window.__game!.setSpeed(0);
+      const s = window.__game!.getState();
+      window.__game!.loadState({ ...s, inventory: { ...s.inventory, stick: 7 } });
+    });
+
+    await page.getByRole("button", { name: "Save" }).click();
+    const exported = await page.getByTestId("export-text").inputValue();
+    expect(exported.length).toBeGreaterThan(20);
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+
+    // Start over: the item is gone.
+    await page.evaluate(() => {
+      const s = window.__game!.getState();
+      window.__game!.loadState({ ...s, inventory: {} });
+    });
+    expect(await page.evaluate(() => window.__game!.getState().inventory.stick)).toBeUndefined();
+
+    await page.getByRole("button", { name: "Load" }).click();
+    await page.getByTestId("import-text").fill(exported);
+    await page.getByRole("dialog").getByRole("button", { name: "Load" }).click();
+    await page.getByRole("button", { name: "Confirm" }).click();
+    expect(await page.getByRole("dialog").count()).toBe(0);
+    expect(await page.evaluate(() => window.__game!.getState().inventory.stick)).toBe(7);
+
+    await page.reload();
+    await page.waitForFunction(() => window.__game !== undefined);
+    expect(await page.evaluate(() => window.__game!.getState().inventory.stick)).toBe(7);
+    await page.getByRole("tab", { name: "Inventory" }).click();
+    expect(await page.locator("[data-region=left]").textContent()).toContain("Stick");
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 60_000);
+});

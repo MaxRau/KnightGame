@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SAVE_KEY, catchUp, parseSave, serializeSave, startSession } from "../../src/persistence/save.ts";
+import { SAVE_KEY, catchUp, exportSave, importSave, parseSave, serializeSave, startSession } from "../../src/persistence/save.ts";
 import { memoryStorage } from "../helpers/storage.ts";
 import { advance, dispatch, newGame } from "../../src/sim/engine.ts";
 import { SAVE_VERSION, type GameState } from "../../src/sim/types.ts";
@@ -57,6 +57,50 @@ describe("persistence: save format", () => {
     expect("old.sub" in parsed.state.subskills).toBe(false);
     expect(parsed.state.loadouts[0]!.gear.head).toBeUndefined();
     expect(parsed.warnings).toEqual(expect.arrayContaining(['dropped item "old.item"', 'dropped flag "gone_flag"', 'dropped subskill "old.sub"', 'dropped equipped item "old.helm"']));
+  });
+});
+
+describe("persistence: export and import", () => {
+  test("export round trip restores the exact state", () => {
+    const s = playedState();
+    const exported = exportSave(s, 4321);
+    expect(exported).toMatch(/^[A-Za-z0-9+/]+=*$/);
+    expect(importSave(exported, content)).toEqual({ status: "loaded", state: s, savedAt: 4321, warnings: [] });
+    expect(playedState()).toEqual(s); // exporting doesn't change the state
+  });
+
+  test("non-ASCII text survives", () => {
+    const s = { ...newGame(content, 1), characterName: "Jörg Bäcker" };
+    const r = importSave(exportSave(s, 1), content);
+    expect(r.status === "loaded" && r.state.characterName).toBe("Jörg Bäcker");
+  });
+
+  test("surrounding whitespace and line breaks are ignored", () => {
+    const exported = exportSave(newGame(content, 1), 1);
+    const wrapped = `  \n${exported.slice(0, 10)}\n${exported.slice(10)}\n  `;
+    expect(importSave(wrapped, content).status).toBe("loaded");
+  });
+
+  test("garbage strings are not saves", () => {
+    for (const bad of ["hello", "", "   ", "aGVsbG8=", btoa("{\"x\":1}"), "%%%%"]) {
+      expect(importSave(bad, content)).toEqual({ status: "notSave" });
+    }
+  });
+
+  test("a newer save version is reported as newer", () => {
+    const exported = btoa(JSON.stringify({ saveVersion: SAVE_VERSION + 1, savedAt: 1, state: {} }));
+    expect(importSave(exported, content)).toEqual({ status: "newer", saveVersion: SAVE_VERSION + 1 });
+  });
+
+  test("an older (v1) export is migrated", () => {
+    const { plots: _p, upgrades: _u, ...v1 } = { ...newGame(content, 1), version: 1 };
+    const exported = btoa(JSON.stringify({ saveVersion: 1, savedAt: 5, state: v1 }));
+    const r = importSave(exported, content);
+    expect(r.status).toBe("loaded");
+    if (r.status === "loaded") {
+      expect(r.state.version).toBe(SAVE_VERSION);
+      expect(r.state.plots).toEqual(newGame(content, 1).plots);
+    }
   });
 });
 

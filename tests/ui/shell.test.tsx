@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, fireEvent, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import pkg from "../../package.json";
+import { exportSave, importSave } from "../../src/persistence/save.ts";
+import { saveFileName } from "../../src/ui/SaveDialogs.tsx";
 import { Shell } from "../../src/ui/Shell.tsx";
 import { mount, stateWith } from "./helpers.tsx";
 
@@ -15,14 +17,13 @@ describe("shell", () => {
     expect(region(container, "bottom").textContent).toBe("");
   });
 
-  test("top bar shows name, disabled Save/Load with tooltips, and version", () => {
-    const { container, getByRole } = mount(<Shell broken={null} />);
+  test("top bar shows name, enabled Save/Load, and version", () => {
+    const { container } = mount(<Shell broken={null} />);
     const top = within(region(container, "top"));
     expect(top.getByText("Tester")).toBeTruthy();
     const save = top.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     const load = top.getByRole("button", { name: "Load" }) as HTMLButtonElement;
-    expect(save.disabled && load.disabled).toBe(true);
-    expect(save.parentElement!.querySelector("[role=tooltip]")!.textContent).toBe("Saving to file is not available yet.");
+    expect(save.disabled || load.disabled).toBe(false);
     expect(top.getByText(`v${pkg.version}`)).toBeTruthy();
     // Dev speed control is absent unless the build sets DEV_HOOKS.
     expect(container.querySelector("[data-testid=speed-control]")).toBeNull();
@@ -78,6 +79,128 @@ describe("shell", () => {
     expect(css).toContain('"left tabs right"');
     expect(css).toContain('"left main right"');
     expect(css).toContain("grid-template-columns: 1fr 2fr 1fr");
+  });
+});
+
+describe("save export and import dialogs", () => {
+  const played = () => stateWith((s) => { s.inventory.stick = 5; s.coins = 12; s.tick = 4242; });
+  const top = (container: HTMLElement) => within(region(container, "top"));
+
+  test("Save opens export with the save string, Copy and Download", () => {
+    const m = mount(<Shell broken={null} />, played());
+    fireEvent.click(top(m.container).getByRole("button", { name: "Save" }));
+    const dialog = within(m.getByRole("dialog", { name: "Export save" }));
+    const saved = (dialog.getByTestId("export-text") as HTMLTextAreaElement).value;
+    const parsed = importSave(saved, m.driver.content);
+    expect(parsed.status === "loaded" && parsed.state).toEqual(m.driver.getState());
+    expect(dialog.getByRole("button", { name: "Copy" })).toBeTruthy();
+    expect(dialog.getByRole("button", { name: "Download" })).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Close" }));
+    expect(m.queryByRole("dialog")).toBeNull();
+  });
+
+  test("Copy puts the string on the clipboard and confirms", async () => {
+    const m = mount(<Shell broken={null} />, played());
+    let copied = "";
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t: string) => void (copied = t) } });
+    try {
+      fireEvent.click(top(m.container).getByRole("button", { name: "Save" }));
+      const dialog = within(m.getByRole("dialog"));
+      await act(async () => fireEvent.click(dialog.getByRole("button", { name: "Copy" })));
+      expect(copied).toBe((dialog.getByTestId("export-text") as HTMLTextAreaElement).value);
+      expect(dialog.getByRole("button", { name: "Copied!" })).toBeTruthy();
+    } finally {
+      if (original) Object.defineProperty(navigator, "clipboard", original);
+      else delete (navigator as { clipboard?: unknown }).clipboard;
+    }
+  });
+
+  test("Download saves a .txt file named for the character and date", () => {
+    expect(saveFileName("Jörg the Serf", new Date(2026, 11, 5))).toBe("knightgame-jorg-the-serf-2026-12-05.txt");
+    expect(saveFileName("!!!", new Date(2026, 0, 1))).toBe("knightgame-save-2026-01-01.txt");
+    const m = mount(<Shell broken={null} />, played());
+    let blob: Blob | null = null;
+    let download = "";
+    const create = URL.createObjectURL;
+    const revoke = URL.revokeObjectURL;
+    const click = HTMLAnchorElement.prototype.click;
+    URL.createObjectURL = (b: Blob) => { blob = b; return "blob:test"; };
+    URL.revokeObjectURL = () => {};
+    HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) { download = this.download; };
+    try {
+      fireEvent.click(top(m.container).getByRole("button", { name: "Save" }));
+      const dialog = within(m.getByRole("dialog"));
+      fireEvent.click(dialog.getByRole("button", { name: "Download" }));
+      expect(download).toMatch(/^knightgame-tester-\d{4}-\d{2}-\d{2}\.txt$/);
+      expect(blob).not.toBeNull();
+      expect(blob!.type).toStartWith("text/plain");
+    } finally {
+      URL.createObjectURL = create;
+      URL.revokeObjectURL = revoke;
+      HTMLAnchorElement.prototype.click = click;
+    }
+  });
+
+  test("Load opens import with a text box and a file picker", () => {
+    const m = mount(<Shell broken={null} />);
+    fireEvent.click(top(m.container).getByRole("button", { name: "Load" }));
+    const dialog = within(m.getByRole("dialog", { name: "Load save" }));
+    expect(dialog.getByTestId("import-text")).toBeTruthy();
+    expect((dialog.getByTestId("import-file") as HTMLInputElement).type).toBe("file");
+  });
+
+  test("a rejected paste keeps the dialog open and says why", () => {
+    const m = mount(<Shell broken={null} />);
+    const before = m.driver.getState();
+    fireEvent.click(top(m.container).getByRole("button", { name: "Load" }));
+    const dialog = within(m.getByRole("dialog"));
+    fireEvent.change(dialog.getByTestId("import-text"), { target: { value: "hello" } });
+    fireEvent.click(dialog.getByRole("button", { name: "Load" }));
+    expect(dialog.getByRole("alert").textContent).toBe("That isn't a save from this game.");
+    expect(m.getByRole("dialog")).toBeTruthy();
+    expect(m.driver.getState()).toBe(before);
+  });
+
+  test("cancelling at the confirmation leaves the game unchanged", () => {
+    const m = mount(<Shell broken={null} />);
+    const before = m.driver.getState();
+    fireEvent.click(top(m.container).getByRole("button", { name: "Load" }));
+    const dialog = within(m.getByRole("dialog"));
+    fireEvent.change(dialog.getByTestId("import-text"), { target: { value: exportSave(played(), 0) } });
+    fireEvent.click(dialog.getByRole("button", { name: "Load" }));
+    expect(m.getByTestId("import-summary").textContent).toContain("Tester");
+    fireEvent.click(m.getByRole("button", { name: "Cancel" }));
+    expect(m.queryByRole("dialog")).toBeNull();
+    expect(m.driver.getState()).toBe(before);
+  });
+
+  test("a confirmed import closes the dialog and shows the imported game", () => {
+    const m = mount(<Shell broken={null} />);
+    const imported = { ...played(), characterName: "Imported Hero" };
+    fireEvent.click(top(m.container).getByRole("button", { name: "Load" }));
+    const dialog = within(m.getByRole("dialog"));
+    fireEvent.change(dialog.getByTestId("import-text"), { target: { value: `\n ${exportSave(imported, 0)} \n` } });
+    fireEvent.click(dialog.getByRole("button", { name: "Load" }));
+    m.run(() => fireEvent.click(m.getByRole("button", { name: "Confirm" })));
+    expect(m.queryByRole("dialog")).toBeNull();
+    expect(m.driver.getState()).toEqual(imported);
+    expect(m.getByTestId("character-name").textContent).toBe("Imported Hero");
+    expect(within(region(m.container, "left")).getByText("Stick")).toBeTruthy();
+  });
+
+  test("a chosen file is loaded as if pasted", async () => {
+    const m = mount(<Shell broken={null} />);
+    fireEvent.click(top(m.container).getByRole("button", { name: "Load" }));
+    const input = m.getByTestId("import-file") as HTMLInputElement;
+    const file = new File([exportSave(played(), 0)], "save.txt", { type: "text/plain" });
+    await act(async () => {
+      Object.defineProperty(input, "files", { configurable: true, value: [file] });
+      fireEvent.change(input);
+      await file.text();
+    });
+    await act(async () => {});
+    expect(m.getByTestId("import-summary")).toBeTruthy();
   });
 });
 
