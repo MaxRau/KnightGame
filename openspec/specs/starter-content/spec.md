@@ -7,25 +7,18 @@ Defines the first playable slice of content (the Farm and the Forest): the progr
 ## Requirements
 
 ### Requirement: Start at the Farm
-A new game SHALL start at the Farm, with Herbalism → Farming unlocked at level 0 and no items or coins.
+A new game SHALL start at the Farm, with Herbalism → Farming unlocked at level 0, no coins, and an inventory holding only 8 handfuls of wheat seeds.
 
 #### Scenario: New game
 - **WHEN** a new game starts
-- **THEN** the player is at the Farm, Farming is unlocked at level 0, and the inventory is empty
+- **THEN** the player is at the Farm, Farming is unlocked at level 0, and the inventory holds only 8 handfuls of wheat seeds
 
 ### Requirement: Farm actions
-The Farm SHALL offer Till and Weed, both unlocked from the start and both awarding Farming XP. Till SHALL be able to drop coins and earthworms.
+Kleinacker Field SHALL offer its fields' step actions (Prepare, Sow, Tend, Harvest), all awarding Farming XP, with Field 1 workable from the start. It SHALL offer no other repeating farm actions. Prepare SHALL be able to drop earthworms and, rarely, stone.
 
 #### Scenario: Tilling progresses Farming
-- **WHEN** the player tills until 10 completions
+- **WHEN** the player prepares and sows Field 1 and tends it until it is ready
 - **THEN** Farming has gained XP
-
-### Requirement: Weeding finds herbs
-Weed SHALL drop weeds on success, and SHALL independently have a chance of dropping each of at least two valuable herb varieties: Sorrel (a consumable) and Feverfew (a material of higher rarity).
-
-#### Scenario: Both herbs obtainable
-- **WHEN** the player weeds for long enough
-- **THEN** both Sorrel and Feverfew are eventually obtained
 
 ### Requirement: Sorrel buff
 Using Sorrel SHALL apply a timed Perception buff.
@@ -67,18 +60,18 @@ Hunt SHALL have a small chance (at most 2% per success) of dropping a Sparrowhaw
 - **THEN** it occupies the Animal Companion slot, and Hunt's success chance rises
 
 ### Requirement: Subskill rewards
-Farming, Tracking and Woodcutting SHALL each grant attribute rewards at defined levels: Farming and Woodcutting at levels 1, 3, 5 and 7, and Tracking at levels 1, 4 and 7.
+Farming, Tracking and Woodcutting SHALL each grant attribute rewards at defined levels: Farming at every level from 1 to 7, Woodcutting at levels 1, 3, 5 and 7, and Tracking at levels 1, 4 and 7.
 
 #### Scenario: Farming reward
 - **WHEN** Farming reaches level 1
-- **THEN** the level-1 attribute reward is applied
+- **THEN** the level-1 Strength reward is applied
 
 ### Requirement: Happy-path playthrough
 The happy-path scenario SHALL, from a fixed seed and within bounded ticks:
-- reach Farming 2
+- reach Farming 2 by working Field 1
 - travel to the Forest
+- obtain a Sorrel, by foraging at the Forest Outskirts or from tending
 - obtain and equip a Sparrowhawk
-- obtain both herbs
 - level Woodcutting
 - return to the Farm
 - use a Sorrel
