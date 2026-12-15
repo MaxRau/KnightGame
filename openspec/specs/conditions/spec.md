@@ -24,6 +24,7 @@ The following leaf types SHALL be supported:
 - `item` with `count`, the owned quantity
 - `visited`, a location id
 - `flag`, a story flag that is set or unset, defined in content with a display label
+- `upgrade`, an upgrade id, which holds when that upgrade is built
 
 #### Scenario: Subskill leaf
 - **WHEN** a leaf is `{ "subskill": "herbalism.farming", "minLevel": 2 }` and farming is level 2
@@ -36,6 +37,10 @@ The following leaf types SHALL be supported:
 #### Scenario: Flag leaf
 - **WHEN** a leaf is `{ "flag": "met_hermit" }` and that flag has never been set
 - **THEN** the leaf does not hold
+
+#### Scenario: Upgrade leaf
+- **WHEN** a leaf is `{ "upgrade": "farm.clear_field_1" }` and Clear Field I is built
+- **THEN** the leaf holds, and its label reads "Built Clear Field I"
 
 ### Requirement: Extensible leaf types
 The condition format SHALL allow new leaf types to be added (for example faction rank, quest completion, NPC affinity in stage 2) without changing the meaning of existing conditions.
