@@ -3,18 +3,24 @@
  * "Save export", "Save import"). Import never touches the game until the player confirms.
  */
 import { useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { exportSave, importSave } from "../persistence/save.ts";
 import type { GameState } from "../sim/types.ts";
 import { useGameContext, useText } from "./store.ts";
 
+/**
+ * Rendered into document.body: the top bar that opens these dialogs is its own grid region,
+ * and later regions (the main panel) would otherwise paint over the backdrop and take clicks.
+ */
 function Dialog({ title, children }: { title: string; children: ReactNode }) {
-  return (
+  return createPortal(
     <div className="dialog-backdrop">
       <div className="dialog save-dialog" role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

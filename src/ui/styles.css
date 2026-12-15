@@ -137,7 +137,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 
 /* ---------- log & dialog ---------- */
 .event-log li { padding: 2px 0; border-bottom: 1px dotted var(--border); }
-.dialog-backdrop { position: fixed; inset: 0; background: #0005; display: flex; align-items: center; justify-content: center; }
+.dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: #0005; display: flex; align-items: center; justify-content: center; }
 .dialog { background: var(--panel); padding: 16px; border: 1px solid var(--border); min-width: 300px; max-height: 80vh; overflow: auto; }
 .save-dialog { width: min(560px, 90vw); }
 .save-text { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 12px; word-break: break-all; }
