@@ -204,6 +204,32 @@ describe("save export and import dialogs", () => {
   });
 });
 
+describe("modals sit above the page regions", () => {
+  // A dialog rendered inside a grid region can be painted over by a later region, which then
+  // intercepts its clicks (this broke the import dialog in CI's e2e run but not locally).
+  test("the save dialogs render outside every region", () => {
+    const m = mount(<Shell broken={null} />);
+    for (const name of ["Save", "Load"]) {
+      fireEvent.click(within(region(m.container, "top")).getByRole("button", { name }));
+      const dialog = m.getByRole("dialog");
+      expect(dialog.closest("[data-region]")).toBeNull();
+      expect(dialog.closest(".dialog-backdrop")!.parentElement).toBe(document.body);
+      fireEvent.click(within(dialog).getByRole("button", { name: name === "Save" ? "Close" : "Cancel" }));
+    }
+  });
+
+  // Inline, non-modal dialogs (like the equipment slot picker) sit in normal flow inside their
+  // region and are fine; anything modal must go through <Modal>.
+  test("only Modal.tsx declares aria-modal", async () => {
+    const offenders: string[] = [];
+    for await (const file of new Bun.Glob("src/ui/**/*.tsx").scan(".")) {
+      if (file.replaceAll("\\", "/").endsWith("src/ui/Modal.tsx")) continue;
+      if ((await Bun.file(file).text()).includes("aria-modal")) offenders.push(file);
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
 describe("dev speed control", () => {
   test("offers pause/1x/10x/100x and sets the driver speed; 100x runs 100,000 ticks per second", async () => {
     const { SpeedControl } = await import("../../src/ui/SpeedControl.tsx");
