@@ -47,6 +47,45 @@ export type ParseResult =
   | { status: "corrupt"; error: string }
   | { status: "newer"; saveVersion: number };
 
+/** Base64 of UTF-8 text (btoa alone only handles Latin-1). */
+function toBase64(text: string): string {
+  let binary = "";
+  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+/** Inverse of toBase64; null when the input isn't base64 or isn't valid UTF-8. */
+function fromBase64(encoded: string): string | null {
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded) || encoded.length % 4 !== 0) return null;
+  try {
+    const binary = atob(encoded);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+/** The whole save as one portable string (specs/persistence "Save export"). */
+export function exportSave(state: GameState, now: number): string {
+  return toBase64(serializeSave(state, now));
+}
+
+export type ImportResult = ParseResult | { status: "notSave" };
+
+/**
+ * Decodes and parses an exported save string under the same rules as a stored save.
+ * Anything that isn't base64 of a save file is "notSave"; the caller decides what to do with
+ * a loaded result (imports skip offline catch-up).
+ */
+export function importSave(text: string, content: Content): ImportResult {
+  const trimmed = text.replace(/\s+/g, "");
+  const json = trimmed === "" ? null : fromBase64(trimmed);
+  if (json === null) return { status: "notSave" };
+  const parsed = parseSave(json, content);
+  return parsed.status === "corrupt" ? { status: "notSave" } : parsed;
+}
+
 const isObj = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 

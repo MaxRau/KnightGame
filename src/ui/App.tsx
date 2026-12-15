@@ -1,5 +1,5 @@
 /** Root of the prototype UI: builds the store, text and log, then renders the shell. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Driver } from "../driver/driver.ts";
 import type { SessionStart } from "../persistence/save.ts";
 import { createText, type TextOptions } from "../text/text.ts";
@@ -22,7 +22,23 @@ export function createGameContext(driver: Driver, schedule?: Schedule, textOptio
   const text = createText(driver.content, textOptions);
   const log = createLogStore(text);
   driver.onEvents((events) => log.pushEvents(events));
-  return { driver, store: createGameStore(driver, schedule), content: driver.content, text, log };
+  const replaced = new Set<() => void>();
+  return {
+    driver,
+    store: createGameStore(driver, schedule),
+    content: driver.content,
+    text,
+    log,
+    replaceGame(state) {
+      driver.replaceState(state);
+      log.clear();
+      for (const l of replaced) l();
+    },
+    onReplaced(listener) {
+      replaced.add(listener);
+      return () => replaced.delete(listener);
+    },
+  };
 }
 
 export function App({ driver, session, schedule, textOptions }: AppProps) {
@@ -38,11 +54,17 @@ export function App({ driver, session, schedule, textOptions }: AppProps) {
     return value;
   });
   const [dialogOpen, setDialogOpen] = useState(true);
+  const [broken, setBroken] = useState(session.status === "broken" ? session.reason : null);
+  // An imported game supersedes the start-up notices.
+  useEffect(() => ctx.onReplaced(() => {
+    setBroken(null);
+    setDialogOpen(false);
+  }), [ctx]);
   const summary = session.status === "loaded" ? session.catchUp : null;
   return (
     <GameContext.Provider value={ctx}>
       <UiStateProvider>
-        <Shell broken={session.status === "broken" ? session.reason : null} />
+        <Shell broken={broken} />
         {dialogOpen && <OfflineDialog summary={summary} onClose={() => setDialogOpen(false)} />}
       </UiStateProvider>
     </GameContext.Provider>

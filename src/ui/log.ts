@@ -21,6 +21,7 @@ export interface LogStore {
   entries(): readonly LogEntry[];
   subscribe(listener: () => void): () => void;
   push(...messages: string[]): void;
+  clear(): void;
   pushEvents(events: GameEvent[]): void;
 }
 
@@ -43,6 +44,10 @@ export function createLogStore(text: Text, cap = LOG_CAP): LogStore {
       return () => listeners.delete(listener);
     },
     push,
+    clear() {
+      entries = [];
+      for (const l of listeners) l();
+    },
     pushEvents(events) {
       const messages = events.map((e) => formatEvent(e, text)).filter((m): m is string => m !== null);
       if (messages.length <= COLLAPSE_ABOVE) return push(...messages);
