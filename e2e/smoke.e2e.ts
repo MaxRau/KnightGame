@@ -65,6 +65,44 @@ describe("browser smoke (real data)", () => {
     await page.context().close();
   }, 60_000);
 
+  test("fast turn-in: a ready quest from the forest, Turn in, hand it over, Field 5 unlocks", async () => {
+    const { page, errors } = await app.open();
+    await page.evaluate(() => {
+      const g = window.__game!;
+      g.setSpeed(0);
+      const s = g.getState();
+      g.loadState({
+        ...s,
+        location: "forest.outskirts",
+        visited: ["farm.croft", "farm.field", "forest.outskirts"],
+        subskills: { ...s.subskills, "herbalism.farming": { xp: 700, level: 3, unlocked: true } },
+        npcs: { ...s.npcs, "npc.ulrich": { met: true, rapport: 0, usedOptions: [] } },
+        inventory: { ...s.inventory, "crop.wheat_grain": 40 },
+        quests: { "farm.land_1": { status: "active", startedAt: 0, counts: [0], visited: [false] } },
+      });
+    });
+
+    await page.getByRole("tab", { name: "Quests" }).click();
+    const quest = page.locator('[data-quest="farm.land_1"]');
+    expect(await quest.locator(".quest-objective").textContent()).toBe("Wheat Grain 40/40");
+    await quest.getByRole("button", { name: "Turn in" }).click();
+    await page.evaluate(() => window.__game!.advance(6000));
+
+    const dialogue = page.getByRole("region", { name: "Conversation with Ulrich the Reeve" });
+    await dialogue.waitFor({ timeout: 5000 });
+    expect(await page.getByTestId("location").textContent()).toBe("Kleinacker Field");
+    await dialogue.getByRole("button", { name: "Hand over the grain for Field 5." }).click();
+    expect(await dialogue.getByTestId("dialogue-line").textContent()).toContain("Field 5 is yours");
+    await dialogue.getByRole("button", { name: "Leave" }).click();
+
+    await page.locator('[data-plot="farm.field_5"] .step-button', { hasText: /^Prepare$/ }).waitFor({ timeout: 5000 });
+    expect(await page.locator('[data-plot="farm.field_5"]').evaluate((el) => el.classList.contains("locked"))).toBe(false);
+    await page.getByRole("tab", { name: "Log" }).click();
+    expect(await page.locator("[data-testid=event-log]").textContent()).toContain("Quest complete: Land for the Willing I.");
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 60_000);
+
   test("conversation: talk to Ulrich, pick a topic, leave", async () => {
     const { page, errors } = await app.open();
     await page.evaluate(() => window.__game!.setSpeed(0));

@@ -65,13 +65,21 @@ describe("shell", () => {
     expect(within(left).getByText("+20% Field Yield")).toBeTruthy();
   });
 
-  test("right tabs: Log enabled, Quests and Factions disabled", () => {
+  test("right tabs: Log and Quests enabled, Factions disabled", () => {
     const { container } = mount(<Shell broken={null} />);
     const right = within(region(container, "right"));
     expect((right.getByRole("tab", { name: "Log" }) as HTMLButtonElement).disabled).toBe(false);
-    expect((right.getByRole("tab", { name: "Quests" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((right.getByRole("tab", { name: "Quests" }) as HTMLButtonElement).disabled).toBe(false);
     expect((right.getByRole("tab", { name: "Factions" }) as HTMLButtonElement).disabled).toBe(true);
     expect(right.getByText("Nothing has happened yet.")).toBeTruthy();
+  });
+
+  test("Quests tab: clicking it shows the quest view in the right panel; the main panel is unchanged", () => {
+    const { container } = mount(<Shell broken={null} />);
+    const right = within(region(container, "right"));
+    fireEvent.click(right.getByRole("tab", { name: "Quests" }));
+    expect(right.getByRole("region", { name: "Quests" })).toBeTruthy();
+    expect(within(region(container, "main")).getByTestId("location").textContent).toBe("Field");
   });
 
   test("grid layout puts the tab bar over the main panel's columns", async () => {

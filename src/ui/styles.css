@@ -189,3 +189,17 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .option-button { text-align: left; padding: 6px 10px; border: 1px solid var(--border); background: #fff; }
 .dialogue-activity { position: relative; display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; border: 1px dashed var(--border); }
 .dialogue-leave { align-self: flex-start; }
+
+/* ---------- quests ---------- */
+.quest-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.quest-card { border: 1px solid var(--border); background: #fff; padding: 6px 8px; }
+.quest-card.quest-ready { border-color: var(--ready); background: var(--ready-bg); }
+.quest-header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.quest-header h3 { margin: 0; font-size: 1em; }
+.quest-status, .quest-giver { font-size: 0.8em; color: var(--muted); }
+.quest-giver, .quest-description { margin: 2px 0; }
+.quest-objectives { list-style: none; padding: 0; margin: 4px 0; }
+.quest-objective.met { color: var(--ok); }
+.quest-actions { display: flex; gap: 6px; }
+.quests-completed { margin-top: 10px; }
+.quests-completed summary { cursor: pointer; color: var(--muted); }
