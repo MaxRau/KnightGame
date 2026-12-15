@@ -64,4 +64,28 @@ describe("browser smoke (real data)", () => {
     expect(errors).toEqual([]);
     await page.context().close();
   }, 60_000);
+
+  test("conversation: talk to Ulrich, pick a topic, leave", async () => {
+    const { page, errors } = await app.open();
+    await page.evaluate(() => window.__game!.setSpeed(0));
+    await page.getByRole("button", { name: "Travel to Kleinacker Field" }).click();
+    await page.evaluate(() => window.__game!.advance(1000));
+
+    await page.getByRole("region", { name: "People" }).getByRole("button", { name: "Talk to Ulrich the Reeve" }).click();
+    const dialogue = page.getByRole("region", { name: "Conversation with Ulrich the Reeve" });
+    await dialogue.waitFor({ timeout: 5000 });
+    expect(await page.locator(".plot-card").count()).toBe(0);
+    expect(await dialogue.getByTestId("dialogue-line").textContent()).toContain("I'm Ulrich, reeve to Lord Albrecht");
+
+    await dialogue.getByRole("button", { name: "Well met, Ulrich." }).click();
+    await dialogue.getByRole("button", { name: "Who is Lord Albrecht?" }).click();
+    expect(await dialogue.getByTestId("dialogue-line").textContent()).toContain("Albrecht von Falkenried");
+
+    await dialogue.getByRole("button", { name: "Leave" }).click();
+    expect(await dialogue.count()).toBe(0);
+    expect(await page.locator(".plot-card").count()).toBe(14);
+    expect(await page.locator("[data-testid=event-log]").textContent()).toContain("You meet Ulrich the Reeve.");
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 60_000);
 });
