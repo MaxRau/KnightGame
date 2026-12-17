@@ -64,7 +64,10 @@
     "name": "Charcoaler's Glade",
     "description": "The clearing is ringed by charred stumps and low shelters blackened by smoke. A great earthen mound holds the slow-burning heart of a charcoal kiln, and the air tastes of ash and pine. In the spaces between the huts, cords of split wood are stacked.",
     "theme": "forest",
-    "actions": [{ "action": "forest.forage_glade", "unlock": { "subskill": "herbalism.foraging", "minLevel": 2 } }],
+    "actions": [
+      { "action": "forest.forage_glade", "unlock": { "subskill": "herbalism.foraging", "minLevel": 2 } },
+      { "action": "forest.make_charcoal", "unlock": { "faction": "fellowship", "minRank": "fellowship.collier" } }
+    ],
     "npcs": [{ "npc": "npc.marthe" }],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 }
@@ -78,7 +81,7 @@
     "actions": [{ "action": "forest.forage_steps", "unlock": { "subskill": "herbalism.foraging", "minLevel": 3 } }],
     "exits": [
       { "to": "forest.outskirts", "travelTicks": 5000 },
-      { "to": "forest.white_ruins", "travelTicks": 5000 },
+      { "to": "forest.white_ruins", "travelTicks": 5000, "unlock": { "faction": "wardens", "minRank": "wardens.beater" } },
       { "to": "forest.harts_run", "travelTicks": 5000 }
     ]
   },
@@ -98,7 +101,8 @@
     "description": "The trees open onto a long, grassy hollow where the ground is stitched with the tracks of deer. Ferns bend along the trail, and the air carries a mingled scent of crushed clover, musk, and distant wood smoke. At the far end of the clearing, a stag's antlers flash for a moment between the trunks before the forest claims him.",
     "theme": "forest",
     "actions": [
-      { "action": "forest.hunt" }
+      { "action": "forest.hunt" },
+      { "action": "forest.fly_hawk", "unlock": { "subskill": "hunting.falconry", "minLevel": 0 } }
     ],
     "exits": [
       { "to": "forest.kings_steps", "travelTicks": 5000 }

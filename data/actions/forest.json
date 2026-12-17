@@ -25,6 +25,30 @@
     ]
   },
   {
+    "id": "forest.fly_hawk", "name": "Fly the Hawk", "description": "Cast a hawk off the fist over the long grass of the run, and call it back to the lure.",
+    "subskill": "hunting.falconry",
+    "duration": { "baseTicks": 5000, "speedFrom": { "dexterity": 0.01 }, "perSubskillLevel": 0.05 },
+    "success": { "base": 0.5, "from": { "perception": 0.02, "luck": 0.01, "hunting_power": 0.05 }, "perSubskillLevel": 0.04, "min": 0.05, "max": 0.95 },
+    "xp": [{ "subskill": "hunting.falconry", "amount": 20 }],
+    "drops": [
+      { "item": "game.pheasant_feather", "chance": 0.7, "min": 1, "max": 3 },
+      { "item": "game.rabbit_meat", "chance": 0.3, "min": 1, "max": 1 },
+      { "item": "game.heron_plume", "chance": 0.03, "min": 1, "max": 1 }
+    ]
+  },
+  {
+    "id": "forest.make_charcoal", "name": "Make Charcoal", "description": "Stack pine logs tight, turf them over and let them smother into charcoal.",
+    "subskill": "silvestria.woodcutting",
+    "duration": { "baseTicks": 8000, "speedFrom": { "endurance": 0.01 }, "perSubskillLevel": 0.03 },
+    "success": { "base": 0.75, "from": { "perception": 0.01 }, "perSubskillLevel": 0.02, "min": 0.05, "max": 0.98 },
+    "xp": [{ "subskill": "silvestria.woodcutting", "amount": 20 }],
+    "inputs": [{ "item": "wood.pine_log", "count": 3 }],
+    "drops": [
+      { "item": "forest.charcoal", "chance": 1, "min": 1, "max": 2 },
+      { "item": "forest.wood_ash", "chance": 0.4, "min": 1, "max": 2 }
+    ]
+  },
+  {
     "id": "forest.chop", "name": "Chop", "description": "Fell a pine and trim it into logs.",
     "subskill": "silvestria.woodcutting",
     "duration": { "baseTicks": 3000, "speedFrom": { "strength": 0.015 }, "perSubskillLevel": 0.05 },

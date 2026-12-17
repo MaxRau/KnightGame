@@ -1,0 +1,6 @@
+[
+  { "id": "forest.charcoal", "name": "Charcoal", "description": "Light, black and brittle, it rings when you tap it. Burns hotter than any wood, and every smith wants it.",
+    "type": "material", "subtype": "smithing", "rarity": "common", "baseValue": 5, "tags": ["fuel"] },
+  { "id": "game.heron_plume", "name": "Heron Plume", "description": "A long grey plume taken by the hawk from a heron on the wing. Nobles pay well to wear one in a cap.",
+    "type": "material", "subtype": "tailoring", "rarity": "rare", "baseValue": 40, "tags": ["feather"] }
+]

@@ -24,6 +24,16 @@
         ]
       },
       {
+        "id": "hunting.falconry", "name": "Falconry",
+        "description": "Flying a hawk at game, the sport the Wardens teach their huntsmen.",
+        "unlock": { "faction": "wardens", "minRank": "wardens.huntsman" },
+        "rewards": [
+          { "level": 1, "label": "+1 Hunting Power", "effects": [{ "type": "attribute", "attribute": "hunting_power", "add": 1 }] },
+          { "level": 4, "label": "+1 Perception", "effects": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+          { "level": 7, "label": "+1 Luck", "effects": [{ "type": "attribute", "attribute": "luck", "add": 1 }] }
+        ]
+      },
+      {
         "id": "hunting.angling", "name": "Angling",
         "description": "Catching fish with line, hook and patience.",
         "unlock": { "visited": "farm.riverbank" },

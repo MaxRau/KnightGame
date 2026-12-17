@@ -1,0 +1,32 @@
+[
+  {
+    "id": "wardens", "name": "Wardens of the Dornwald",
+    "description": "The lord's foresters and huntsmen, sworn to keep his deer, his timber and his peace in the Dornwald. Old Wendel has kept the oath longer than anyone.",
+    "join": { "quest": "forest.snares", "status": "completed" },
+    "ranks": [
+      { "id": "wardens.beater", "name": "Beater", "minReputation": 0,
+        "rewards": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+      { "id": "wardens.huntsman", "name": "Huntsman", "minReputation": 15, "condition": { "subskill": "hunting.tracking", "minLevel": 3 },
+        "rewards": [{ "type": "attribute", "attribute": "hunting_power", "add": 1 }] },
+      { "id": "wardens.forester", "name": "Forester", "minReputation": 35, "condition": { "subskill": "hunting.trapping", "minLevel": 3 },
+        "rewards": [{ "type": "attribute", "attribute": "dexterity", "add": 1 }] },
+      { "id": "wardens.warden", "name": "Warden", "minReputation": 60, "condition": { "subskill": "hunting.tracking", "minLevel": 5 },
+        "rewards": [{ "type": "attribute", "attribute": "luck", "add": 1 }, { "type": "attribute", "attribute": "hunting_power", "add": 1 }] }
+    ]
+  },
+  {
+    "id": "fellowship", "name": "Charcoal-burners' Fellowship",
+    "description": "The colliers of the Dornwald glades, who stack, smother and sell the charcoal that Steinburg's smiths cannot work without. They look after their own.",
+    "join": { "quest": "forest.kiln_wood", "status": "completed" },
+    "ranks": [
+      { "id": "fellowship.carrier", "name": "Wood-carrier", "minReputation": 0,
+        "rewards": [{ "type": "attribute", "attribute": "strength", "add": 1 }] },
+      { "id": "fellowship.collier", "name": "Collier", "minReputation": 15, "condition": { "subskill": "silvestria.woodcutting", "minLevel": 3 },
+        "rewards": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
+      { "id": "fellowship.burner", "name": "Burner", "minReputation": 35, "condition": { "subskill": "silvestria.woodcutting", "minLevel": 4 },
+        "rewards": [{ "type": "attribute", "attribute": "endurance", "add": 1 }] },
+      { "id": "fellowship.kilnmaster", "name": "Kiln-master", "minReputation": 60, "condition": { "subskill": "silvestria.woodcutting", "minLevel": 5 },
+        "rewards": [{ "type": "attribute", "attribute": "strength", "add": 1 }, { "type": "attribute", "attribute": "charisma", "add": 1 }] }
+    ]
+  }
+]
