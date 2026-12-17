@@ -65,12 +65,12 @@ describe("shell", () => {
     expect(within(left).getByText("+20% Field Yield")).toBeTruthy();
   });
 
-  test("right tabs: Log and Quests enabled, Factions disabled", () => {
+  test("right tabs: Log, Quests and Factions enabled", () => {
     const { container } = mount(<Shell broken={null} />);
     const right = within(region(container, "right"));
     expect((right.getByRole("tab", { name: "Log" }) as HTMLButtonElement).disabled).toBe(false);
     expect((right.getByRole("tab", { name: "Quests" }) as HTMLButtonElement).disabled).toBe(false);
-    expect((right.getByRole("tab", { name: "Factions" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((right.getByRole("tab", { name: "Factions" }) as HTMLButtonElement).disabled).toBe(false);
     expect(right.getByText("Nothing has happened yet.")).toBeTruthy();
   });
 
@@ -79,6 +79,14 @@ describe("shell", () => {
     const right = within(region(container, "right"));
     fireEvent.click(right.getByRole("tab", { name: "Quests" }));
     expect(right.getByRole("region", { name: "Quests" })).toBeTruthy();
+    expect(within(region(container, "main")).getByTestId("location").textContent).toBe("Field");
+  });
+
+  test("Factions tab: clicking it shows the faction view in the right panel", () => {
+    const { container } = mount(<Shell broken={null} />);
+    const right = within(region(container, "right"));
+    fireEvent.click(right.getByRole("tab", { name: "Factions" }));
+    expect(right.getByRole("region", { name: "Factions" })).toBeTruthy();
     expect(within(region(container, "main")).getByTestId("location").textContent).toBe("Field");
   });
 

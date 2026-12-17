@@ -8,6 +8,7 @@ import { SkillView } from "./left/SkillView.tsx";
 import { StatsView } from "./left/StatsView.tsx";
 import { LocationView } from "./main/LocationView.tsx";
 import { MapView } from "./main/MapView.tsx";
+import { FactionsView } from "./right/FactionsView.tsx";
 import { LogView } from "./right/LogView.tsx";
 import { QuestsView } from "./right/QuestsView.tsx";
 import { useGame, useText } from "./store.ts";
@@ -79,12 +80,13 @@ export function Shell({ broken }: { broken: "corrupt" | "newer" | null }) {
           tabs={[
             { key: "log", label: text.t("tab.log") },
             { key: "quests", label: text.t("tab.quests") },
-            { key: "factions", label: text.t("tab.factions"), disabled: true, hint: later },
+            { key: "factions", label: text.t("tab.factions") },
           ]}
         />
         <div className="panel-body">
           {rightTab === "log" && <LogView />}
           {rightTab === "quests" && <QuestsView />}
+          {rightTab === "factions" && <FactionsView />}
         </div>
       </aside>
 

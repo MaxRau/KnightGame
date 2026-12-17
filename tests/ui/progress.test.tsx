@@ -44,6 +44,19 @@ describe("stats view", () => {
   });
 });
 
+describe("stats view: faction ranks", () => {
+  test("Rank modifier: each held rank is its own breakdown source", () => {
+    const m = mount(<StatsView />, stateWith((s) => void (s.factions["fx.guild"] = { reputation: 20, rank: 1 })));
+    expect(m.getByTestId("attr-perception").textContent).toBe("7");
+    const tip = within(m.container.querySelector("[data-attribute=perception]") as HTMLElement).getByRole("tooltip");
+    expect([...tip.querySelectorAll(".breakdown > span")].map((e) => e.textContent)).toEqual([
+      "Base: 5",
+      "Hand of the Field Guild: +1",
+      "Reaper of the Field Guild: +1",
+    ]);
+  });
+});
+
 describe("skill view", () => {
   const node = (root: HTMLElement, key: string) => root.querySelector(`[data-node="${key}"]`) as HTMLElement;
 
