@@ -315,3 +315,61 @@ describe("game-data: quests", () => {
     expect(errors).toContain('NPC "fx.elder" option "take_sticks": unknown quest "nope"');
   });
 });
+
+describe("game-data: factions", () => {
+  const factions = "factions/fixture.json";
+
+  test("fixture factions load, with ranks in order and indexed by id", async () => {
+    const { fixtureContent } = await import("../helpers/content.ts");
+    const c = fixtureContent();
+    expect(c.factionOrder).toEqual(["fx.guild"]);
+    expect(c.factions["fx.guild"]!.ranks.map((r) => r.id)).toEqual(["fx.guild.hand", "fx.guild.reaper", "fx.guild.steward"]);
+    expect(c.ranks["fx.guild.reaper"]).toMatchObject({ faction: "fx.guild", index: 1, name: "Reaper" });
+    expect(c.npcs["fx.elder"]!.faction).toBe("fx.guild");
+    expect(c.actions["glade.burn"]!.inputs).toEqual([{ item: "stick", count: 3 }]);
+  });
+
+  test("schema: a faction without ranks, a negative threshold and a zero reputation change are rejected", () => {
+    let errors = loadErrors(editFile(fixtureFiles(), factions, (d) => { d[0].ranks[1].minReputation = -5; }));
+    expect(errors.some((e) => e.includes('entry "fx.guild"') && e.includes("minReputation"))).toBe(true);
+    errors = loadErrors(editFile(fixtureFiles(), factions, (d) => { d[0].ranks = []; }));
+    expect(errors.some((e) => e.includes('entry "fx.guild"') && e.includes("ranks"))).toBe(true);
+    errors = loadErrors(editFile(fixtureFiles(), "npcs/fixture.json", (d) => void (d[0].nodes[3].options[7].effects[1].amount = 0)));
+    expect(errors.some((e) => e.includes("reputation change must not be 0"))).toBe(true);
+  });
+
+  test("Unknown rank: a leaf naming a rank the faction doesn't define fails, naming the owner and the rank", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), "locations/fixture.json", (d) => void (d[2].exits[0].unlock = { faction: "fx.guild", minRank: "fx.guild.ranger" })));
+    expect(errors).toContain('location "glade" exit to "grove": unknown rank "fx.guild.ranger" of faction "fx.guild"');
+  });
+
+  test("a faction file needs only JSON", () => {
+    expect(loadErrors(fixtureFiles())).toEqual([]);
+  });
+
+  test.each([
+    ["rank id prefix", (d: any) => void (d[0].ranks[1].id = "guild.reaper"), 'faction "fx.guild": rank id "guild.reaper" must start with "fx.guild."'],
+    ["duplicate rank id", (d: any) => void (d[0].ranks[1].id = "fx.guild.hand"), 'faction "fx.guild": duplicate rank id "fx.guild.hand"'],
+    ["decreasing threshold", (d: any) => void (d[0].ranks[2].minReputation = 10), 'faction "fx.guild": rank "fx.guild.steward" needs less reputation (10) than the rank below it (15)'],
+    ["reward attribute", (d: any) => void (d[0].ranks[0].rewards[0].attribute = "nope"), 'faction "fx.guild" rank "fx.guild.hand": unknown attribute "nope"'],
+    ["reward flag", (d: any) => void (d[0].ranks[2].rewards[1].flag = "nope"), 'faction "fx.guild" rank "fx.guild.steward": unknown flag "nope"'],
+    ["join condition", (d: any) => void (d[0].join = { met: "nope" }), 'faction "fx.guild" join: unknown NPC "nope"'],
+    ["rank condition", (d: any) => void (d[0].ranks[1].condition = { reputation: "nope", min: 1 }), 'faction "fx.guild" rank "fx.guild.reaper": unknown faction "nope"'],
+  ])("faction %s fails", (_name, edit, message) => {
+    expect(loadErrors(editFile(fixtureFiles(), factions, edit))).toContain(message);
+  });
+
+  test.each([
+    ["NPC faction", "npcs/fixture.json", (d: any) => void (d[0].faction = "nope"), 'NPC "fx.elder": unknown faction "nope"'],
+    ["dialogue effect", "npcs/fixture.json", (d: any) => void (d[0].nodes[3].options[5].effects[0].faction = "nope"), 'NPC "fx.elder" option "join_guild": unknown faction "nope"'],
+    ["quest reward", "quests/fixture.json", (d: any) => void (d[1].rewards[2].faction = "nope"), 'quest "fx.rounds" reward 2: unknown faction "nope"'],
+    ["action input", "actions/fixture.json", (d: any) => void (d[d.length - 1].inputs[0].item = "nope"), 'action "glade.burn" input: unknown item "nope"'],
+  ])("dangling %s fails", (_name, file, edit, message) => {
+    expect(loadErrors(editFile(fixtureFiles(), file, edit))).toContain(message);
+  });
+
+  test("repeatable free reputation is rejected", () => {
+    const errors = loadErrors(editFile(fixtureFiles(), "npcs/fixture.json", (d) => void d[0].nodes[3].options[7].effects.shift()));
+    expect(errors).toContain('NPC "fx.elder" option "donate": grants items, coins, XP or rapport for free, so it must be marked "once"');
+  });
+});

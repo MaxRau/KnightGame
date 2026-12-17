@@ -2,6 +2,7 @@
 import type { Content } from "../content/loader.ts";
 import type { ExitDef } from "../content/schema.ts";
 import { evaluateCondition, type LeafResult } from "./conditions.ts";
+import { freeCount } from "./inventory.ts";
 import type { GameState } from "./types.ts";
 
 export interface Availability {
@@ -16,10 +17,12 @@ export function actionAvailability(state: GameState, content: Content, actionId:
   const entry = content.locations[state.location]?.actions.find((a) => a.action === actionId);
   const own = evaluateCondition(action.unlock, state, content);
   const local = evaluateCondition(entry?.unlock, state, content);
+  // Per-loop inputs must be on hand as free items (see specs/actions "Action inputs").
+  const inputs: LeafResult[] = action.inputs.map(({ item, count }) => ({ leaf: { item, count }, met: freeCount(state, item) >= count }));
   return {
     offered: entry !== undefined,
-    locked: !(own.met && local.met),
-    requirements: [...own.leaves, ...local.leaves],
+    locked: !(own.met && local.met && inputs.every((i) => i.met)),
+    requirements: [...own.leaves, ...local.leaves, ...inputs],
   };
 }
 

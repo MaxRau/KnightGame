@@ -1,0 +1,14 @@
+[
+  {
+    "id": "fx.guild", "name": "Field Guild", "description": "Keepers of the open field.",
+    "join": { "met": "fx.elder" },
+    "ranks": [
+      { "id": "fx.guild.hand", "name": "Hand", "minReputation": 0,
+        "rewards": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+      { "id": "fx.guild.reaper", "name": "Reaper", "minReputation": 15, "condition": { "subskill": "herbalism.gathering", "minLevel": 1 },
+        "rewards": [{ "type": "attribute", "attribute": "perception", "add": 1 }] },
+      { "id": "fx.guild.steward", "name": "Steward", "minReputation": 40,
+        "rewards": [{ "type": "attribute", "attribute": "luck", "add": 2 }, { "type": "flag", "flag": "met_hermit" }] }
+    ]
+  }
+]

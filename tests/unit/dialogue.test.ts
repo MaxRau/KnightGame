@@ -150,3 +150,30 @@ describe("dialogue: quest effects", () => {
     expect(rejected(s, work("give_sticks")).code).toBe("optionLocked");
   });
 });
+
+describe("dialogue: faction effects", () => {
+  const member = (reputation: number) => {
+    const s = newGame(content, 1);
+    s.npcs["fx.elder"]!.met = true;
+    s.subskills["herbalism.gathering"] = { xp: 0, level: 1, unlocked: true };
+    s.factions["fx.guild"] = { reputation, rank: 0 };
+    return s;
+  };
+
+  test("Ask for promotion: with the next rank's requirements met, the option promotes one rank", () => {
+    const r = ok(member(20), choose("promote", "work"));
+    expect(r.state.factions["fx.guild"]!.rank).toBe(1);
+    expect(eventsOf(r.events, "rankAdvanced")).toEqual([expect.objectContaining({ faction: "fx.guild", rank: "fx.guild.reaper" })]);
+  });
+
+  test("Not yet: without the reputation, the option is locked showing the unmet requirement", () => {
+    const s = member(10);
+    const promote = nodeView(s, content, "fx.elder", "work")!.options.find((o) => o.id === "promote")!;
+    expect(promote.locked).toBe(true);
+    expect(promote.requirements).toEqual([
+      { leaf: { reputation: "fx.guild", min: 15 }, met: false },
+      { leaf: { subskill: "herbalism.gathering", minLevel: 1 }, met: true },
+    ]);
+    expect(rejected(s, choose("promote", "work")).code).toBe("optionLocked");
+  });
+});

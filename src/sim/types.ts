@@ -3,7 +3,7 @@ import type { GearSlot } from "../content/schema.ts";
 import type { LeafResult } from "./conditions.ts";
 import type { RngState } from "./rng.ts";
 
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const QUICK_SLOT_COUNT = 3;
 export const LOADOUT_COUNT = 3;
 
@@ -71,6 +71,14 @@ export interface QuestState {
   visited: boolean[];
 }
 
+/** Standing with one faction (see specs/factions). */
+export interface FactionState {
+  /** Never below 0; kept whether or not the player is a member. */
+  reputation: number;
+  /** Index into the faction's ranks; null while not a member. */
+  rank: number | null;
+}
+
 export interface Buff {
   /** The consumable item that applied the buff (buffs refresh per source). */
   source: string;
@@ -103,6 +111,8 @@ export interface GameState {
   npcs: Record<string, NpcState>;
   /** Started quests only. */
   quests: Record<string, QuestState>;
+  /** Every faction in content, keyed by id. */
+  factions: Record<string, FactionState>;
 }
 
 /** Slot references accepted by equip/unequip: a gear slot or a quick slot (0-based). */
@@ -197,6 +207,9 @@ export type GameEventBody =
   | { type: "questReady"; quest: string }
   | { type: "questCompleted"; quest: string }
   | { type: "questAbandoned"; quest: string }
+  | { type: "reputationChanged"; faction: string; amount: number }
+  | { type: "factionJoined"; faction: string; rank: string }
+  | { type: "rankAdvanced"; faction: string; rank: string }
   | { type: "loadoutSwitched"; index: number; missing: SlotRef[] };
 
 export type GameEvent = { tick: number } & GameEventBody;

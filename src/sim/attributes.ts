@@ -1,6 +1,6 @@
 /**
  * Effective attribute values (see specs/attributes). Subskill level rewards, gear in the
- * active loadout and buffs are the only sources, and they only ever add to attributes.
+ * active loadout, buffs, built upgrades and faction ranks held are the only sources.
  */
 import type { Content } from "../content/loader.ts";
 import { GEAR_SLOTS } from "../content/schema.ts";
@@ -24,7 +24,20 @@ export interface AttributeBreakdown {
   equipment: { item: string; amount: number }[];
   buffs: { source: string; amount: number; expiresAt: number }[];
   upgrades: { upgrade: string; amount: number }[];
+  /** Rewards of faction ranks held (see specs/attributes "Faction ranks as a modifier source"). */
+  factions: { rank: string; amount: number }[];
   total: number;
+}
+
+/** Ranks held in every faction, in content order, lowest rank first. */
+function heldRankIds(state: GameState, content: Content): string[] {
+  const out: string[] = [];
+  for (const faction of content.factionOrder) {
+    const rank = state.factions[faction]?.rank;
+    if (rank === null || rank === undefined) continue;
+    out.push(...content.factions[faction]!.ranks.slice(0, rank + 1).map((r) => r.id));
+  }
+  return out;
 }
 
 /** Built upgrades in content order (the order their modifiers are applied and listed). */
@@ -55,8 +68,13 @@ export function attributeBreakdown(state: GameState, content: Content, attribute
   const upgrades = builtUpgradeIds(state, content)
     .map((upgrade) => ({ upgrade, amount: content.upgrades[upgrade]!.effects[attribute] ?? 0 }))
     .filter((u) => u.amount !== 0);
-  const total = base + [...rewards, ...equipment, ...buffs, ...upgrades].reduce((sum, x) => sum + x.amount, 0);
-  return { base, rewards, equipment, buffs, upgrades, total };
+  const factions: AttributeBreakdown["factions"] = [];
+  for (const rank of heldRankIds(state, content)) {
+    const amount = content.ranks[rank]!.rewards.reduce((sum, r) => sum + (r.type === "attribute" && r.attribute === attribute ? r.add : 0), 0);
+    if (amount !== 0) factions.push({ rank, amount });
+  }
+  const total = base + [...rewards, ...equipment, ...buffs, ...upgrades, ...factions].reduce((sum, x) => sum + x.amount, 0);
+  return { base, rewards, equipment, buffs, upgrades, factions, total };
 }
 
 /** All effective core and special attribute values. Not memoised; see effectiveAttributes. */
@@ -83,6 +101,9 @@ export function computeAttributes(state: GameState, content: Content): Record<st
   }
   for (const upgrade of builtUpgradeIds(state, content)) {
     for (const [a, v] of Object.entries(content.upgrades[upgrade]!.effects)) add(a, v);
+  }
+  for (const rank of heldRankIds(state, content)) {
+    for (const r of content.ranks[rank]!.rewards) if (r.type === "attribute") add(r.attribute, r.add);
   }
   return out;
 }

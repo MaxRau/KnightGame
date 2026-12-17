@@ -17,7 +17,7 @@
       { "type": "action", "action": "field.gather", "count": 3, "location": "field" },
       { "type": "visit", "location": "grove" }
     ],
-    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.falconry" }, { "type": "setFlag", "flag": "met_hermit" }]
+    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.falconry" }, { "type": "setFlag", "flag": "met_hermit" }, { "type": "reputation", "faction": "fx.guild", "amount": 15 }]
   },
   {
     "id": "fx.errand", "name": "The Hermit's Errand", "description": "Take word to the Hermit once you know the field well.",

@@ -209,3 +209,40 @@ describe("actions: one-shot and targeted actions", () => {
     expect(s.activeAction).toMatchObject({ startedAt: 500, target: { plot: "fx.bed_1" } });
   });
 });
+
+describe("actions: inputs", () => {
+  const atGlade = (sticks: number) => {
+    const s = newGame(content, 5);
+    s.location = "glade";
+    s.visited.push("glade");
+    s.inventory.stick = sticks;
+    return s;
+  };
+
+  test("a new game has every faction's state", () => {
+    expect(Object.keys(newGame(content, 1).factions)).toEqual(content.factionOrder);
+  });
+
+  test("Charcoal loop: each loop consumes its inputs at the start; the loop stops, locked, when they run short", () => {
+    const s0 = run(atGlade(7), { type: "startAction", action: "glade.burn" });
+    expect(s0.inventory.stick).toBe(4);
+    const { state, events } = advance(s0, content, 20_000);
+    expect(state.inventory.stick).toBe(1);
+    expect(state.inventory["herb.berry"]).toBe(2);
+    expect(state.activeAction).toBeNull();
+    expect(events.filter((e) => e.type === "actionStopped")).toEqual([expect.objectContaining({ action: "glade.burn", reason: "locked" })]);
+  });
+
+  test("Locked without inputs: starting is rejected with the missing input as a requirement", () => {
+    const r = dispatch(atGlade(2), content, { type: "startAction", action: "glade.burn" });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.rejection).toEqual({ code: "locked", requirements: [{ leaf: { item: "stick", count: 3 }, met: false }] });
+  });
+
+  test("split advance with inputs equals one advance", () => {
+    const s0 = run(atGlade(10), { type: "startAction", action: "glade.burn" });
+    let split = s0;
+    for (let i = 0; i < 9; i++) split = advance(split, content, 1_111).state;
+    expect(split).toEqual(advance(s0, content, 9_999).state);
+  });
+});

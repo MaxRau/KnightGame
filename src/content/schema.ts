@@ -168,6 +168,8 @@ export const actionSchema = z.strictObject({
     max: prob,
   }).refine((s) => s.max >= s.min, { message: "success max must be >= min", path: ["max"] }),
   xp: z.array(z.strictObject({ subskill: id, amount: z.number().int().positive() })).min(1),
+  /** Items consumed at the start of each loop (see specs/actions "Action inputs"). */
+  inputs: z.array(z.strictObject({ item: id, count: z.number().int().positive() })).default([]),
   drops: z.array(dropSchema).default([]),
 });
 
@@ -194,6 +196,8 @@ const gainCoinsEffect = z.strictObject({ type: z.literal("gainCoins"), amount: p
 /** Changes rapport with `npc`, or with the speaker (for quests: the turn-in NPC) when omitted. */
 const rapportEffect = z.strictObject({ type: z.literal("rapport"), npc: id.optional(), amount: z.number().int().refine((n) => n !== 0, "rapport change must not be 0") });
 const xpEffect = z.strictObject({ type: z.literal("xp"), subskill: id, amount: positiveInt });
+/** Changes reputation with a faction (never below 0). */
+const reputationEffect = z.strictObject({ type: z.literal("reputation"), faction: id, amount: z.number().int().refine((n) => n !== 0, "reputation change must not be 0") });
 /** Unlocks a subskill at level 0 even if its own unlock condition doesn't hold. */
 const unlockSubskillEffect = z.strictObject({ type: z.literal("unlockSubskill"), subskill: id });
 
@@ -211,6 +215,11 @@ export const dialogueEffectSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("startQuest"), quest: id }),
   /** Turns in a ready quest; the option is locked unless the quest is ready. */
   z.strictObject({ type: z.literal("turnInQuest"), quest: id }),
+  reputationEffect,
+  /** Joins a faction at its first rank; the option is locked unless the player can join. */
+  z.strictObject({ type: z.literal("joinFaction"), faction: id }),
+  /** Promotes one rank; the option is locked unless the next rank's requirements hold. */
+  z.strictObject({ type: z.literal("advanceRank"), faction: id }),
 ]);
 
 /** What turning in a quest gives, applied in order (see specs/quests "Rewards"). */
@@ -221,6 +230,7 @@ export const questRewardSchema = z.discriminatedUnion("type", [
   rapportEffect,
   setFlagEffect,
   unlockSubskillEffect,
+  reputationEffect,
 ]);
 
 export const dialogueOptionSchema = z.strictObject({
@@ -247,6 +257,8 @@ export const npcSchema = z.strictObject({
   name: text,
   description: text,
   baseAffinity: z.number().int().min(0).max(100),
+  /** The faction the NPC belongs to; fellow members like the player better. */
+  faction: id.optional(),
   /** Gates opening a conversation; a present NPC whose condition fails is shown locked. */
   talk: conditionSchema.optional(),
   /** Tried in order when a conversation opens; the last has no condition. */
@@ -280,6 +292,27 @@ export const questSchema = z.strictObject({
   offer: conditionSchema.optional(),
   objectives: z.array(questObjectiveSchema).min(1),
   rewards: z.array(questRewardSchema).default([]),
+});
+
+// ---------- factions ----------
+
+export const rankSchema = z.strictObject({
+  /** Prefixed with the faction id, e.g. "wardens.huntsman". */
+  id,
+  name: text,
+  minReputation: z.number().int().nonnegative(),
+  condition: conditionSchema.optional(),
+  /** Held while the rank (or a higher one) is held, like subskill level rewards. */
+  rewards: z.array(rewardEffectSchema).default([]),
+});
+
+export const factionSchema = z.strictObject({
+  id,
+  name: text,
+  description: text,
+  /** Joining needs this and the first rank's requirements. */
+  join: conditionSchema.optional(),
+  ranks: z.array(rankSchema).min(1),
 });
 
 // ---------- plots, crops, upgrades ----------
@@ -366,5 +399,7 @@ export type DialogueOptionDef = z.infer<typeof dialogueOptionSchema>;
 export type DialogueNodeDef = z.infer<typeof dialogueNodeSchema>;
 export type NpcDef = z.infer<typeof npcSchema>;
 export type QuestDef = z.infer<typeof questSchema>;
+export type FactionDef = z.infer<typeof factionSchema>;
+export type RankDef = z.infer<typeof rankSchema>;
 export type QuestObjective = z.infer<typeof questObjectiveSchema>;
 export type QuestReward = z.infer<typeof questRewardSchema>;

@@ -14,6 +14,7 @@ import { equip, switchLoadout, unequip, unlockedQuickSlots } from "./equipment.t
 import { assignHand, completeHandSteps, driveHands, nextHandTick, releaseHand } from "./hands.ts";
 import { freeCount, owned, removeItem } from "./inventory.ts";
 import { exitAvailability, exitFrom, findRoute } from "./locations.ts";
+import { emptyFaction } from "./factions.ts";
 import { emptyNpc } from "./npcs.ts";
 import { emptyPlot, nextRipeTick, ripenDue } from "./plots.ts";
 import { abandonQuest, emitQuestTransitions, questSnapshot, trackQuestEvents } from "./quests.ts";
@@ -54,6 +55,7 @@ export function newGame(content: Content, seed: number): GameState {
     upgrades: {},
     npcs: Object.fromEntries(Object.keys(content.npcs).sort().map((id) => [id, emptyNpc()])),
     quests: {},
+    factions: Object.fromEntries(Object.keys(content.factions).sort().map((id) => [id, emptyFaction()])),
   };
   for (const { item, count } of content.game.startingItems) state.inventory[item] = (state.inventory[item] ?? 0) + count;
   refreshUnlocks({ content, state, events: [] }, true);
