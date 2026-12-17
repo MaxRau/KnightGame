@@ -68,7 +68,7 @@ The tab bar SHALL switch the main panel between the Location view and the Map vi
 - **THEN** the main panel shows the known places list
 
 ### Requirement: Side panel tabs
-The left panel SHALL have tabs for Inventory, Equipment, Stats, Skills and Improvements. The right panel SHALL have tabs for Log, Quests and Factions, with Quests and Factions shown disabled in stage 1.
+The left panel SHALL have tabs for Inventory, Equipment, Stats, Skills and Improvements. The right panel SHALL have tabs for Log, Quests and Factions, with Factions shown disabled until factions exist.
 
 #### Scenario: Left tab switch
 - **WHEN** the player clicks the Skills tab in the left panel
@@ -77,6 +77,10 @@ The left panel SHALL have tabs for Inventory, Equipment, Stats, Skills and Impro
 #### Scenario: Improvements tab
 - **WHEN** the player clicks the Improvements tab in the left panel
 - **THEN** the left panel lists the built upgrades
+
+#### Scenario: Quests tab
+- **WHEN** the player clicks the Quests tab in the right panel
+- **THEN** the right panel shows the quest view
 
 ### Requirement: Offline summary dialog
 After offline catch-up, the game SHALL show a dismissible dialog summarising the time simulated, XP gained per subskill, levels gained, items gained and coins gained. No dialog SHALL appear when no catch-up was simulated.

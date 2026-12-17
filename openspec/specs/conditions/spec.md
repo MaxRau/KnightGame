@@ -70,3 +70,14 @@ Their labels SHALL read like "Met Old Wendel" and "Affinity 60 with Old Wendel".
 #### Scenario: Affinity leaf
 - **WHEN** a leaf is `{ "affinity": "forest.wendel", "min": 60 }` and his affinity is 52
 - **THEN** the leaf does not hold
+
+### Requirement: Quest leaf type
+A `quest` leaf SHALL name a quest and a status (`available`, `active`, `ready` or `completed`). `active` SHALL also hold for ready quests. Its label SHALL read like "Completed Land for the Willing I".
+
+#### Scenario: Completed leaf
+- **WHEN** a leaf is `{ "quest": "farm.land_1", "status": "completed" }` and that quest has been turned in
+- **THEN** the leaf holds
+
+#### Scenario: Active includes ready
+- **WHEN** a leaf requires a quest to be `active` and the quest is ready
+- **THEN** the leaf holds
