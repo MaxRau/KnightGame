@@ -1,7 +1,7 @@
 /** The repeating action loop: duration, success, XP and drops (see specs/actions). */
 import type { Content } from "../content/loader.ts";
 import { computeAttributes } from "./attributes.ts";
-import { addCoins, addItem } from "./inventory.ts";
+import { addCoins, addItem, removeItem } from "./inventory.ts";
 import { actionAvailability, exitAvailability, exitFrom } from "./locations.ts";
 import { applyPlotStep, checkPlotStep, type StepOutcome } from "./plots.ts";
 import { nextFloat, nextInt } from "./rng.ts";
@@ -60,7 +60,9 @@ export function successChance(state: GameState, content: Content, actionId: stri
   return Math.min(max, Math.max(min, raw));
 }
 
+/** Starts a loop; its inputs are paid now and not refunded if it fails or is stopped. */
 export function beginActionLoop(ctx: Ctx, actionId: string, target?: ActionTarget): void {
+  for (const { item, count } of ctx.content.actions[actionId]?.inputs ?? []) removeItem(ctx.state, item, count);
   const duration = actionDuration(ctx.state, ctx.content, actionId);
   ctx.state.activeAction = target
     ? { kind: "action", id: actionId, startedAt: ctx.state.tick, duration, target }

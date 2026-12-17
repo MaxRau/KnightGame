@@ -8,6 +8,7 @@ import type { DialogueEffect, DialogueOptionDef } from "../content/schema.ts";
 import { evaluateCondition, type LeafResult } from "./conditions.ts";
 import { addCoins, addItem, freeCount, removeItem } from "./inventory.ts";
 import { changeRapport, emptyNpc, meet, npcPresentAt, talkAvailability } from "./npcs.ts";
+import { advanceRank, changeReputation, joinFaction, joinStep, promotionStep } from "./factions.ts";
 import { questLeafHolds, startQuest, turnInNpc } from "./quests.ts";
 import { emit, gainXp, setFlag, unlockSubskill, type Ctx } from "./skills.ts";
 import type { GameState, Rejection } from "./types.ts";
@@ -21,23 +22,33 @@ export function greetingNode(state: GameState, content: Content, npc: string): s
 
 /**
  * Requirements the game adds for an option's effects: free items to hand over, coins to pay,
- * and the quest state that starting (available) or turning in (ready) needs.
+ * the quest state that starting (available) or turning in (ready) needs, and what joining or
+ * the next promotion needs. `blocked` is set when an effect can't apply at all (already a
+ * member, already at the top rank).
  */
-function costLeaves(state: GameState, content: Content, effects: readonly DialogueEffect[]): LeafResult[] {
+function costLeaves(state: GameState, content: Content, effects: readonly DialogueEffect[]): { leaves: LeafResult[]; blocked: boolean } {
   const items = new Map<string, number>();
   let coins = 0;
-  const quests: LeafResult[] = [];
+  let blocked = false;
+  const gates: LeafResult[] = [];
   for (const eff of effects) {
     if (eff.type === "takeItem") items.set(eff.item, (items.get(eff.item) ?? 0) + eff.count);
     else if (eff.type === "payCoins") coins += eff.amount;
     else if (eff.type === "startQuest" || eff.type === "turnInQuest") {
       const status = eff.type === "startQuest" ? "available" : "ready";
-      quests.push({ leaf: { quest: eff.quest, status }, met: questLeafHolds(state, content, eff.quest, status) });
+      gates.push({ leaf: { quest: eff.quest, status }, met: questLeafHolds(state, content, eff.quest, status) });
+    } else if (eff.type === "joinFaction" || eff.type === "advanceRank") {
+      const step = eff.type === "joinFaction" ? joinStep(state, content, eff.faction) : promotionStep(state, content, eff.faction);
+      if (!step) blocked = true;
+      else {
+        gates.push(...step.requirements);
+        if (!step.allowed) blocked ||= step.requirements.every((r) => r.met); // e.g. an any-group that fails
+      }
     }
   }
-  const out: LeafResult[] = [...quests, ...[...items].map(([item, count]) => ({ leaf: { item, count }, met: freeCount(state, item) >= count }))];
+  const out: LeafResult[] = [...gates, ...[...items].map(([item, count]) => ({ leaf: { item, count }, met: freeCount(state, item) >= count }))];
   if (coins > 0) out.push({ leaf: { coins }, met: state.coins >= coins });
-  return out;
+  return { leaves: out, blocked };
 }
 
 export interface OptionView {
@@ -54,8 +65,9 @@ function optionState(state: GameState, content: Content, npc: string, opt: Dialo
   if (opt.once && state.npcs[npc]?.usedOptions.includes(opt.id)) return null;
   const cond = evaluateCondition(opt.condition, state, content);
   if (opt.hidden && !cond.met) return null;
-  const requirements = [...cond.leaves, ...costLeaves(state, content, opt.effects)];
-  return { id: opt.id, locked: !cond.met || !requirements.every((r) => r.met), requirements, next: opt.next ?? null };
+  const costs = costLeaves(state, content, opt.effects);
+  const requirements = [...cond.leaves, ...costs.leaves];
+  return { id: opt.id, locked: !cond.met || costs.blocked || !costs.leaves.every((r) => r.met), requirements, next: opt.next ?? null };
 }
 
 export interface NodeView {
@@ -124,6 +136,9 @@ export function applyEffect(ctx: Ctx, npc: string, eff: DialogueEffect): void {
     case "unlockSubskill": unlockSubskill(ctx, eff.subskill); break;
     case "startQuest": startQuest(ctx, eff.quest); break;
     case "turnInQuest": turnIn(ctx, eff.quest); break;
+    case "reputation": changeReputation(ctx, eff.faction, eff.amount); break;
+    case "joinFaction": joinFaction(ctx, eff.faction); break;
+    case "advanceRank": advanceRank(ctx, eff.faction); break;
   }
 }
 

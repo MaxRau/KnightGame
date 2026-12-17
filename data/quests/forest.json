@@ -8,7 +8,7 @@
       { "type": "item", "item": "game.rabbit_pelt", "count": 4, "deliver": true },
       { "type": "visit", "location": "forest.harts_run" }
     ],
-    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.trapping" }, { "type": "rapport", "amount": 5 }]
+    "rewards": [{ "type": "unlockSubskill", "subskill": "hunting.trapping" }, { "type": "rapport", "amount": 5 }, { "type": "reputation", "faction": "wardens", "amount": 10 }]
   },
   {
     "id": "forest.kiln_wood", "name": "Wood for the Kiln",
@@ -19,7 +19,46 @@
     "rewards": [
       { "type": "gainCoins", "amount": 40 },
       { "type": "rapport", "amount": 10 },
-      { "type": "xp", "subskill": "rhetoric.persuasion", "amount": 60 }
+      { "type": "xp", "subskill": "rhetoric.persuasion", "amount": 60 },
+      { "type": "reputation", "faction": "fellowship", "amount": 10 }
     ]
+  },
+  {
+    "id": "forest.warden_cull", "name": "Thinning the Run",
+    "description": "Too many rabbits are eating the young growth on Hart's Run. Wendel wants them thinned, and their pelts brought to the hut.",
+    "giver": "npc.wendel", "turnIn": { "node": "wardens" },
+    "offer": { "faction": "wardens", "minRank": "wardens.beater" },
+    "objectives": [
+      { "type": "action", "action": "forest.hunt", "count": 12, "location": "forest.harts_run" },
+      { "type": "item", "item": "game.rabbit_pelt", "count": 6, "deliver": true }
+    ],
+    "rewards": [{ "type": "reputation", "faction": "wardens", "amount": 20 }, { "type": "xp", "subskill": "hunting.tracking", "amount": 120 }]
+  },
+  {
+    "id": "forest.warden_ruins", "name": "Watch on the Ruins",
+    "description": "Someone has been setting snares near the White Ruins without the lord's leave. Wendel wants the ruins walked and the lord's own lines kept full, so poachers find nothing worth taking.",
+    "giver": "npc.wendel", "turnIn": { "node": "wardens" },
+    "offer": { "all": [{ "faction": "wardens", "minRank": "wardens.huntsman" }, { "quest": "forest.warden_cull", "status": "completed" }] },
+    "objectives": [
+      { "type": "visit", "location": "forest.white_ruins" },
+      { "type": "action", "action": "forest.set_snares", "count": 15 }
+    ],
+    "rewards": [{ "type": "reputation", "faction": "wardens", "amount": 30 }, { "type": "gainCoins", "amount": 80 }]
+  },
+  {
+    "id": "forest.steinburg_cart", "name": "The Steinburg Cart",
+    "description": "The monthly cart to Steinburg leaves soon, and the Fellowship's stacks are low. Marthe needs a load of pine to send down with it.",
+    "giver": "npc.marthe", "turnIn": { "node": "fellowship" },
+    "offer": { "faction": "fellowship", "minRank": "fellowship.carrier" },
+    "objectives": [{ "type": "item", "item": "wood.pine_log", "count": 40, "deliver": true }],
+    "rewards": [{ "type": "reputation", "faction": "fellowship", "amount": 20 }, { "type": "gainCoins", "amount": 60 }]
+  },
+  {
+    "id": "forest.own_burn", "name": "A Burn of Your Own",
+    "description": "A collier is judged by the charcoal they make. Marthe wants a full sack from your own burns to send to the smiths under the Fellowship's mark.",
+    "giver": "npc.marthe", "turnIn": { "node": "fellowship" },
+    "offer": { "all": [{ "faction": "fellowship", "minRank": "fellowship.collier" }, { "quest": "forest.steinburg_cart", "status": "completed" }] },
+    "objectives": [{ "type": "item", "item": "forest.charcoal", "count": 20, "deliver": true }],
+    "rewards": [{ "type": "reputation", "faction": "fellowship", "amount": 30 }, { "type": "gainCoins", "amount": 120 }]
   }
 ]

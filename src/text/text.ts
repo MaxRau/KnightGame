@@ -11,7 +11,7 @@ export type TextKey = keyof typeof enCatalog;
 export type TextParams = Record<string, string | number>;
 
 /** Content tables that carry display text, and their name field. */
-export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade" | "npc" | "quest";
+export type ContentKind = "attribute" | "flag" | "category" | "skill" | "subskill" | "item" | "action" | "location" | "plotKind" | "plot" | "crop" | "upgrade" | "npc" | "quest" | "faction" | "rank";
 
 export interface Text {
   /** The content set display text is read from. */
@@ -51,6 +51,8 @@ function table(content: Content, kind: ContentKind): Record<string, Record<strin
     case "upgrade": return content.upgrades;
     case "npc": return content.npcs;
     case "quest": return content.quests;
+    case "faction": return content.factions;
+    case "rank": return content.ranks;
   }
 }
 

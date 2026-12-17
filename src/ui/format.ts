@@ -114,6 +114,12 @@ export function formatEvent(event: GameEvent, text: Text): string | null {
       return text.t("event.questCompleted", { quest: text.name("quest", event.quest) });
     case "questAbandoned":
       return text.t("event.questAbandoned", { quest: text.name("quest", event.quest) });
+    case "reputationChanged":
+      return text.t(event.amount > 0 ? "event.reputationUp" : "event.reputationDown", { amount: Math.abs(event.amount), faction: text.name("faction", event.faction) });
+    case "factionJoined":
+      return text.t("event.factionJoined", { faction: text.name("faction", event.faction), rank: text.name("rank", event.rank) });
+    case "rankAdvanced":
+      return text.t("event.rankAdvanced", { faction: text.name("faction", event.faction), rank: text.name("rank", event.rank) });
     case "xpGained":
     case "actionCompleted":
     case "flagSet":

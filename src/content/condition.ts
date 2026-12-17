@@ -11,7 +11,9 @@ export type ConditionLeaf =
   | { upgrade: string }
   | { met: string }
   | { affinity: string; min: number }
-  | { quest: string; status: QuestLeafStatus };
+  | { quest: string; status: QuestLeafStatus }
+  | { faction: string; minRank: string }
+  | { reputation: string; min: number };
 
 /** Quest states a `quest` leaf can require; `active` also holds while the quest is ready. */
 export const QUEST_LEAF_STATUSES = ["available", "active", "ready", "completed"] as const;
@@ -28,7 +30,7 @@ export type CostLeaf = { coins: number };
 /** Anything a requirement report can contain. */
 export type RequirementLeaf = ConditionLeaf | CostLeaf;
 
-export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade" | "met" | "affinity" | "quest";
+export type LeafKind = "subskill" | "attribute" | "item" | "visited" | "flag" | "upgrade" | "met" | "affinity" | "quest" | "faction" | "reputation";
 
 /** Leaf type -> its required fields (beyond the discriminating key itself). */
 const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number" | readonly string[]>> = {
@@ -41,6 +43,8 @@ const LEAF_SHAPES: Record<LeafKind, Record<string, "string" | "number" | readonl
   met: { met: "string" },
   affinity: { affinity: "string", min: "number" },
   quest: { quest: "string", status: QUEST_LEAF_STATUSES },
+  faction: { faction: "string", minRank: "string" },
+  reputation: { reputation: "string", min: "number" },
 };
 
 export const LEAF_KINDS = Object.keys(LEAF_SHAPES) as LeafKind[];

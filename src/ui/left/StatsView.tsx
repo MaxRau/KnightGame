@@ -15,6 +15,7 @@ export function StatsView() {
         return {
           id,
           ...b,
+          factions: b.factions.map((x) => ({ ...x, faction: c.ranks[x.rank]!.faction })),
           // Whole seconds, so the view re-renders once per second rather than every frame.
           buffs: b.buffs.map((x) => ({ ...x, secondsLeft: Math.ceil((x.expiresAt - s.tick) / TICKS_PER_MS / 1000) })),
         };
@@ -39,6 +40,9 @@ export function StatsView() {
                   ))}
                   {r.upgrades.map((x) => (
                     <span key={x.upgrade}>{text.t("stats.upgrade", { upgrade: text.name("upgrade", x.upgrade), amount: signed(x.amount) })}</span>
+                  ))}
+                  {r.factions.map((x) => (
+                    <span key={x.rank}>{text.t("stats.faction", { rank: text.name("rank", x.rank), faction: text.name("faction", x.faction), amount: signed(x.amount) })}</span>
                   ))}
                   {r.buffs.map((x) => (
                     <span key={x.source}>

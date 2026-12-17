@@ -4,6 +4,10 @@
  */
 import type { Content } from "../content/loader.ts";
 import { computeAttributes } from "./attributes.ts";
+import { rankOf } from "./factions.ts";
+
+/** Added to an NPC's affinity while the player belongs to the NPC's faction. */
+export const FELLOW_MEMBER_BONUS = 10;
 import type { GameState } from "./types.ts";
 
 export const RAPPORT_MIN = -50;
@@ -26,7 +30,7 @@ export function rapportOf(state: GameState, npc: string): number {
 }
 
 /**
- * base + rapport + 2 × (Charisma − 5) + npc_affinity, clamped to 0–100. Pass `attrs` when
+ * base + rapport + 2 × (Charisma − 5) + npc_affinity (+10 for a fellow faction member), clamped to 0–100. Pass `attrs` when
  * already computed; inside the engine always let it compute from the working state.
  */
 export function npcAffinity(state: GameState, content: Content, npc: string, attrs?: Readonly<Record<string, number>>): number {
@@ -36,6 +40,7 @@ export function npcAffinity(state: GameState, content: Content, npc: string, att
   const raw = def.baseAffinity
     + rapportOf(state, npc)
     + CHARISMA_WEIGHT * ((a.charisma ?? CHARISMA_BASELINE) - CHARISMA_BASELINE)
-    + (a.npc_affinity ?? 0);
+    + (a.npc_affinity ?? 0)
+    + (def.faction && rankOf(state, def.faction) !== null ? FELLOW_MEMBER_BONUS : 0);
   return Math.max(0, Math.min(100, Math.round(raw)));
 }

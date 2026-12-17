@@ -1,6 +1,6 @@
 [
   {
-    "id": "npc.wendel", "name": "Old Wendel", "baseAffinity": 30,
+    "id": "npc.wendel", "name": "Old Wendel", "baseAffinity": 30, "faction": "wardens",
     "description": "The trapper of the Dornwald, grey-bearded and wiry, with hands scarred by snare wire. He talks to strangers as little as he can.",
     "greetings": [{ "node": "again", "condition": { "met": "npc.wendel" } }, { "node": "first" }],
     "nodes": [
@@ -25,6 +25,7 @@
           { "id": "share_wood", "text": "\"The Dornwald is wide enough for two hunters, surely.\"", "once": true, "next": "share",
             "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
           { "id": "ask_snares", "text": "Ask how he sets his snares.", "condition": { "affinity": "npc.wendel", "min": 45 }, "next": "snares" },
+          { "id": "ask_wardens", "text": "Ask about the Wardens of the Dornwald.", "next": "wardens" },
           { "id": "ask_work", "text": "\"Could you use a hand?\"", "next": "work" },
           { "id": "bye", "text": "Leave him to his work." }
         ]
@@ -71,6 +72,74 @@
         "options": [{ "id": "snares_done_back", "text": "Thank you, Wendel.", "next": "work" }]
       },
       {
+        "id": "wardens",
+        "text": "Wendel sets down the hide. \"The Wardens keep the Dornwald for the lord. His deer, his timber, his peace. We're few, and we're old, most of us. We could use young legs.\"",
+        "options": [
+          { "id": "join_wardens", "text": "\"I'll keep the wood with you. Take me into the Wardens.\"", "hidden": true, "once": true, "condition": { "quest": "forest.snares", "status": "completed" }, "next": "wardens_joined",
+            "effects": [{ "type": "joinFaction", "faction": "wardens" }] },
+          { "id": "ask_oath", "text": "Ask what a Warden swears to.", "next": "wardens_oath" },
+          { "id": "take_cull", "text": "\"What needs doing on the run?\"", "hidden": true, "condition": { "quest": "forest.warden_cull", "status": "available" }, "next": "cull_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.warden_cull" }] },
+          { "id": "give_cull", "text": "Hand over the pelts from Hart's Run.", "hidden": true, "condition": { "quest": "forest.warden_cull", "status": "active" }, "next": "cull_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.warden_cull" }] },
+          { "id": "take_ruins", "text": "\"You spoke of poachers.\"", "hidden": true, "condition": { "quest": "forest.warden_ruins", "status": "available" }, "next": "ruins_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.warden_ruins" }] },
+          { "id": "give_ruins", "text": "Tell him the ruins are quiet and the lines are full.", "hidden": true, "condition": { "quest": "forest.warden_ruins", "status": "active" }, "next": "ruins_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.warden_ruins" }] },
+          { "id": "promote_huntsman", "text": "Ask to be made a Huntsman.", "hidden": true, "once": true, "condition": { "faction": "wardens", "minRank": "wardens.beater" }, "next": "wardens_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "wardens" }] },
+          { "id": "promote_forester", "text": "Ask to be made a Forester.", "hidden": true, "once": true, "condition": { "faction": "wardens", "minRank": "wardens.huntsman" }, "next": "wardens_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "wardens" }] },
+          { "id": "promote_warden", "text": "Ask to be made a Warden.", "hidden": true, "once": true, "condition": { "faction": "wardens", "minRank": "wardens.forester" }, "next": "wardens_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "wardens" }] },
+          { "id": "wardens_back", "text": "Back.", "next": "topics" }
+        ]
+      },
+      {
+        "id": "wardens_oath",
+        "text": "\"To keep the lord's deer from every hand but his. To fell no oak without leave. To put out any fire you find, and turn no lost soul away from the road.\" He looks at you sidelong. \"Easy to say.\"",
+        "options": [
+          { "id": "swear_oath", "text": "Say the oath back to him, word for word.", "hidden": true, "once": true, "condition": { "faction": "wardens", "minRank": "wardens.beater" }, "next": "wardens_sworn",
+            "effects": [{ "type": "reputation", "faction": "wardens", "amount": 5 }] },
+          { "id": "oath_back", "text": "Easy to say.", "next": "wardens" }
+        ]
+      },
+      {
+        "id": "wardens_sworn",
+        "text": "He listens to the end, then grunts. \"Word for word. Most can't manage it sober.\"",
+        "options": [{ "id": "wardens_sworn_back", "text": "I meant it.", "next": "wardens" }]
+      },
+      {
+        "id": "wardens_joined",
+        "text": "He fetches a green hood from a peg, stiff with age, and tosses it to you. \"Beater, then. You walk ahead of the hunt and make noise. Everyone starts there.\"",
+        "options": [{ "id": "wardens_joined_back", "text": "I'll make noise.", "next": "wardens" }]
+      },
+      {
+        "id": "wardens_promoted",
+        "text": "Wendel looks you up and down for a long while, then nods. \"You've earned it. Don't make me sorry.\"",
+        "options": [{ "id": "wardens_promoted_back", "text": "I won't.", "next": "wardens" }]
+      },
+      {
+        "id": "cull_task",
+        "text": "\"Rabbits. Too many of them, eating the young growth on the run. Hunt there till you've thinned them, and bring me six good pelts.\"",
+        "options": [{ "id": "cull_task_back", "text": "I'll thin them.", "next": "wardens" }]
+      },
+      {
+        "id": "cull_done",
+        "text": "He counts the pelts and hangs them with his own. \"The saplings will thank you. So do I.\"",
+        "options": [{ "id": "cull_done_back", "text": "Glad to help.", "next": "wardens" }]
+      },
+      {
+        "id": "ruins_task",
+        "text": "\"Somebody's setting wire by the White Ruins without the lord's leave. Walk the ruins, and keep our own lines full. A poacher who finds nothing worth taking goes somewhere else.\"",
+        "options": [{ "id": "ruins_task_back", "text": "I'll walk the ruins.", "next": "wardens" }]
+      },
+      {
+        "id": "ruins_done",
+        "text": "\"Quiet, is it.\" He almost smiles. \"Quiet is what we're for. Here, the lord pays for quiet.\"",
+        "options": [{ "id": "ruins_done_back", "text": "Thank you.", "next": "wardens" }]
+      },
+      {
         "id": "snares",
         "text": "He shows you a loop of wire, twisted just so. \"Low on the run, where the grass is bent. Rabbit goes through head first and the loop does the rest. Don't set them where the deer walk. Those belong to the lord.\"",
         "options": [{ "id": "snares_back", "text": "Thank you, Wendel.", "next": "topics" }]
@@ -78,7 +147,7 @@
     ]
   },
   {
-    "id": "npc.marthe", "name": "Marthe", "baseAffinity": 35,
+    "id": "npc.marthe", "name": "Marthe", "baseAffinity": 35, "faction": "fellowship",
     "description": "The charcoal-burner of the glade, soot-streaked to the elbows. She tends the kiln mound day and night and has a laugh like a crow.",
     "greetings": [{ "node": "again", "condition": { "met": "npc.marthe" } }, { "node": "first" }],
     "nodes": [
@@ -103,6 +172,7 @@
           { "id": "praise_burn", "text": "\"I've never seen a mound burn so even. You've a gift for it.\"", "once": true, "next": "praise",
             "effects": [{ "type": "xp", "subskill": "rhetoric.persuasion", "amount": 80 }, { "type": "rapport", "amount": 3 }] },
           { "id": "ask_ruins", "text": "Ask about the white stones in the wood.", "condition": { "affinity": "npc.marthe", "min": 50 }, "next": "ruins" },
+          { "id": "ask_fellowship", "text": "Ask about the charcoal-burners' Fellowship.", "next": "fellowship" },
           { "id": "ask_work", "text": "\"Anything I can do for you?\"", "next": "work" },
           { "id": "bye", "text": "Farewell, Marthe." }
         ]
@@ -147,6 +217,74 @@
         "id": "kiln_done",
         "text": "She counts the logs with a blackened finger and presses coins into your hand. \"When the carter goes down to Steinburg, I'll tell them who cut the wood.\"",
         "options": [{ "id": "kiln_done_back", "text": "Glad to help.", "next": "work" }]
+      },
+      {
+        "id": "fellowship",
+        "text": "Marthe leans on her rake. \"The Fellowship? Every collier from here to the Steinburg road. We stack for each other, sit each other's burns when someone's sick, and sell under one mark so the smiths can't play us off.\"",
+        "options": [
+          { "id": "join_fellowship", "text": "\"I'd like to be one of you.\"", "hidden": true, "once": true, "condition": { "quest": "forest.kiln_wood", "status": "completed" }, "next": "fellowship_joined",
+            "effects": [{ "type": "joinFaction", "faction": "fellowship" }] },
+          { "id": "ask_mark", "text": "Ask about the Fellowship's mark.", "next": "fellowship_mark" },
+          { "id": "take_cart", "text": "\"When does the Steinburg cart go?\"", "hidden": true, "condition": { "quest": "forest.steinburg_cart", "status": "available" }, "next": "cart_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.steinburg_cart" }] },
+          { "id": "give_cart", "text": "Stack the pine logs for the cart.", "hidden": true, "condition": { "quest": "forest.steinburg_cart", "status": "active" }, "next": "cart_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.steinburg_cart" }] },
+          { "id": "take_burn", "text": "\"Teach me to burn a mound of my own.\"", "hidden": true, "condition": { "quest": "forest.own_burn", "status": "available" }, "next": "burn_task",
+            "effects": [{ "type": "startQuest", "quest": "forest.own_burn" }] },
+          { "id": "give_burn", "text": "Hand over a sack of your own charcoal.", "hidden": true, "condition": { "quest": "forest.own_burn", "status": "active" }, "next": "burn_done",
+            "effects": [{ "type": "turnInQuest", "quest": "forest.own_burn" }] },
+          { "id": "promote_collier", "text": "Ask to be counted a Collier.", "hidden": true, "once": true, "condition": { "faction": "fellowship", "minRank": "fellowship.carrier" }, "next": "fellowship_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "fellowship" }] },
+          { "id": "promote_burner", "text": "Ask to be counted a Burner.", "hidden": true, "once": true, "condition": { "faction": "fellowship", "minRank": "fellowship.collier" }, "next": "fellowship_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "fellowship" }] },
+          { "id": "promote_kilnmaster", "text": "Ask to be counted a Kiln-master.", "hidden": true, "once": true, "condition": { "faction": "fellowship", "minRank": "fellowship.burner" }, "next": "fellowship_promoted",
+            "effects": [{ "type": "advanceRank", "faction": "fellowship" }] },
+          { "id": "fellowship_back", "text": "Back.", "next": "topics" }
+        ]
+      },
+      {
+        "id": "fellowship_mark",
+        "text": "She draws it in the ash with a finger: a mound with three flames over it. \"Burned into every sack. A smith sees that, he knows it's good charcoal and a fair price. Our grandmothers made that mark.\"",
+        "options": [
+          { "id": "help_mark", "text": "Offer to paint the mark on her empty sacks.", "hidden": true, "once": true, "condition": { "faction": "fellowship", "minRank": "fellowship.carrier" }, "next": "fellowship_painted",
+            "effects": [{ "type": "reputation", "faction": "fellowship", "amount": 5 }] },
+          { "id": "mark_back", "text": "A good mark.", "next": "fellowship" }
+        ]
+      },
+      {
+        "id": "fellowship_painted",
+        "text": "You paint flames on sacks until your hands are as black as hers. She holds one up to the light. \"Not bad. The smiths won't know the difference.\"",
+        "options": [{ "id": "fellowship_painted_back", "text": "High praise.", "next": "fellowship" }]
+      },
+      {
+        "id": "fellowship_joined",
+        "text": "She spits on her palm and holds it out, and you shake it. \"Wood-carrier. You fetch, you stack, and you learn. Welcome to the smoke.\"",
+        "options": [{ "id": "fellowship_joined_back", "text": "Glad to be here.", "next": "fellowship" }]
+      },
+      {
+        "id": "fellowship_promoted",
+        "text": "Marthe laughs her crow's laugh and claps you on the back, leaving a black handprint. \"Look at you. The others will hear of it by nightfall.\"",
+        "options": [{ "id": "fellowship_promoted_back", "text": "Thank you, Marthe.", "next": "fellowship" }]
+      },
+      {
+        "id": "cart_task",
+        "text": "\"End of the month. Forty logs, and the cart takes them down with the charcoal. Steinburg's carpenters pay for pine too.\"",
+        "options": [{ "id": "cart_task_back", "text": "Forty logs.", "next": "fellowship" }]
+      },
+      {
+        "id": "cart_done",
+        "text": "\"That's a full cart.\" She counts out your share. \"The others noticed who hauled it.\"",
+        "options": [{ "id": "cart_done_back", "text": "Good.", "next": "fellowship" }]
+      },
+      {
+        "id": "burn_task",
+        "text": "\"You've seen me do it often enough. Stack your own mound here, burn it, and bring me twenty pieces of charcoal. If it rings when I tap it, it goes out under our mark.\"",
+        "options": [{ "id": "burn_task_back", "text": "Twenty pieces.", "next": "fellowship" }]
+      },
+      {
+        "id": "burn_done",
+        "text": "She taps every piece against her rake and listens. \"Rings true. That's a collier's charcoal.\"",
+        "options": [{ "id": "burn_done_back", "text": "I learned from the best.", "next": "fellowship" }]
       },
       {
         "id": "ruins",

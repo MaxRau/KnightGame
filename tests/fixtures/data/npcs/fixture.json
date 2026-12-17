@@ -1,6 +1,6 @@
 [
   {
-    "id": "fx.elder", "name": "The Elder", "description": "An old woman who knows the field.", "baseAffinity": 40,
+    "id": "fx.elder", "name": "The Elder", "description": "An old woman who knows the field.", "baseAffinity": 40, "faction": "fx.guild",
     "greetings": [{ "node": "again", "condition": { "met": "fx.elder" } }, { "node": "hello" }],
     "nodes": [
       {
@@ -32,6 +32,9 @@
           { "id": "take_rounds", "text": "I'll do the rounds.", "next": "work", "effects": [{ "type": "startQuest", "quest": "fx.rounds" }] },
           { "id": "done_rounds", "text": "Rounds are done.", "next": "work", "effects": [{ "type": "turnInQuest", "quest": "fx.rounds" }] },
           { "id": "take_errand", "text": "I'll see the Hermit.", "next": "work", "effects": [{ "type": "startQuest", "quest": "fx.errand" }] },
+          { "id": "join_guild", "text": "I'd like to join the Guild.", "next": "work", "effects": [{ "type": "joinFaction", "faction": "fx.guild" }] },
+          { "id": "promote", "text": "Have I earned a higher place?", "next": "work", "effects": [{ "type": "advanceRank", "faction": "fx.guild" }] },
+          { "id": "donate", "text": "Give a stick to the Guild.", "next": "work", "effects": [{ "type": "takeItem", "item": "stick", "count": 1 }, { "type": "reputation", "faction": "fx.guild", "amount": 5 }] },
           { "id": "work_back", "text": "Back.", "next": "hello" }
         ]
       }

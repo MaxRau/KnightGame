@@ -158,3 +158,26 @@ describe("conditions: quest leaves", () => {
       .toEqual(["Rounds on offer", "Accepted Rounds", "Rounds ready to turn in", "Completed Rounds"]);
   });
 });
+
+describe("conditions: faction leaves", () => {
+  const text = createText(content, { onMissing: (m) => { throw new Error(`missing ${m}`); } });
+  const label = (cond: Condition, s: GameState) => requirementLabels(evaluateCondition(cond, s, content).leaves, text)[0];
+
+  test("Rank leaf: holds at that rank or higher, labelled with rank and faction", () => {
+    const leaf: Condition = { faction: "fx.guild", minRank: "fx.guild.reaper" };
+    expect(label(leaf, stateWith((s) => void (s.factions["fx.guild"]!.rank = 0)))).toEqual({ label: "Reaper of the Field Guild", met: false });
+    expect(label(leaf, stateWith((s) => void (s.factions["fx.guild"]!.rank = 1)))!.met).toBe(true);
+    expect(label(leaf, stateWith((s) => void (s.factions["fx.guild"]!.rank = 2)))!.met).toBe(true);
+  });
+
+  test("Not a member: reputation alone doesn't satisfy a rank leaf", () => {
+    const s = stateWith((x) => void (x.factions["fx.guild"]!.reputation = 40));
+    expect(evaluateCondition({ faction: "fx.guild", minRank: "fx.guild.hand" }, s, content).met).toBe(false);
+  });
+
+  test("reputation leaf: holds at the minimum, member or not", () => {
+    const leaf: Condition = { reputation: "fx.guild", min: 25 };
+    expect(label(leaf, stateWith((s) => void (s.factions["fx.guild"]!.reputation = 24)))).toEqual({ label: "25 reputation with the Field Guild", met: false });
+    expect(label(leaf, stateWith((s) => void (s.factions["fx.guild"]!.reputation = 25)))!.met).toBe(true);
+  });
+});

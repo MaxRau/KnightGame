@@ -312,3 +312,15 @@ describe("quests: turn-in route", () => {
     expect(turnInRoute(with_(met), content, "fx.sticks")).toEqual({ ok: false, reason: "notReady" });
   });
 });
+
+describe("quests: faction rewards", () => {
+  test("Faction quest: turning in a quest that rewards reputation raises it, member or not", () => {
+    const s = with_((x) => {
+      met(x);
+      x.quests["fx.rounds"] = { status: "active", startedAt: 0, counts: [3, 1], visited: [false, true] };
+    });
+    const r = ok(s, say("done_rounds"));
+    expect(r.state.factions["fx.guild"]).toEqual({ reputation: 15, rank: null });
+    expect(eventsOf(r.events, "reputationChanged")).toEqual([expect.objectContaining({ faction: "fx.guild", amount: 15 })]);
+  });
+});

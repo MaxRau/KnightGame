@@ -103,6 +103,40 @@ describe("browser smoke (real data)", () => {
     await page.context().close();
   }, 60_000);
 
+  test("factions: join the Wardens through Wendel, and the Factions tab shows Beater", async () => {
+    const { page, errors } = await app.open();
+    await page.evaluate(() => {
+      const g = window.__game!;
+      g.setSpeed(0);
+      const s = g.getState();
+      g.loadState({
+        ...s,
+        location: "forest.trappers_hut",
+        visited: ["farm.croft", "farm.field", "forest.outskirts", "forest.depths", "forest.trappers_hut"],
+        npcs: { ...s.npcs, "npc.wendel": { met: true, rapport: 0, usedOptions: [] } },
+        quests: { "forest.snares": { status: "completed", startedAt: 0, counts: [0, 0], visited: [false, false] } },
+        factions: { ...s.factions, wardens: { reputation: 10, rank: null } },
+      });
+    });
+
+    await page.getByRole("region", { name: "People" }).getByRole("button", { name: "Talk to Old Wendel" }).click();
+    const dialogue = page.getByRole("region", { name: "Conversation with Old Wendel" });
+    await dialogue.waitFor({ timeout: 5000 });
+    await dialogue.getByRole("button", { name: "Me again." }).click();
+    await dialogue.getByRole("button", { name: "Ask about the Wardens of the Dornwald." }).click();
+    await dialogue.getByRole("button", { name: /Take me into the Wardens/ }).click();
+    expect(await dialogue.getByTestId("dialogue-line").textContent()).toContain("Beater, then.");
+
+    await page.getByRole("tab", { name: "Factions" }).click();
+    const wardens = page.locator('[data-faction="wardens"]');
+    expect(await wardens.locator(".faction-rank").textContent()).toBe("Beater");
+    expect(await wardens.locator(".faction-reputation").textContent()).toBe("10 reputation");
+    await page.getByRole("tab", { name: "Log" }).click();
+    expect(await page.locator("[data-testid=event-log]").textContent()).toContain("You join the Wardens of the Dornwald as a Beater.");
+    expect(errors).toEqual([]);
+    await page.context().close();
+  }, 60_000);
+
   test("conversation: talk to Ulrich, pick a topic, leave", async () => {
     const { page, errors } = await app.open();
     await page.evaluate(() => window.__game!.setSpeed(0));

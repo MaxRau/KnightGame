@@ -41,6 +41,16 @@ export const MIGRATIONS: Record<number, (state: any, content: Content) => any> =
   // v3 -> v4 (add-quests): quest state is new. Fields 5-8 now unlock by quest; their old
   // placeholder flags are no longer content, so sanitising drops them with a warning.
   3: (state) => ({ ...state, quests: {} }),
+  // v4 -> v5 (add-factions): faction standing is new. The entry quests now reward 10
+  // reputation, so players who completed them before get it here.
+  4: (state) => {
+    const factions: Record<string, { reputation: number; rank: null }> = {};
+    const quests = isObj(state.quests) ? state.quests : {};
+    for (const [quest, faction] of [["forest.snares", "wardens"], ["forest.kiln_wood", "fellowship"]] as const) {
+      if (isObj(quests[quest]) && quests[quest].status === "completed") factions[faction] = { reputation: 10, rank: null };
+    }
+    return { ...state, factions };
+  },
 };
 
 export function serializeSave(state: GameState, savedAt: number): string {
@@ -296,6 +306,22 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     };
   }
 
+  const factions = fresh.factions;
+  for (const [id, f] of Object.entries(isObj(raw.factions) ? raw.factions : {})) {
+    const def = content.factions[id];
+    if (!def) {
+      drop(`faction "${id}"`);
+      continue;
+    }
+    if (!isObj(f)) continue;
+    let rank: number | null = isNum(f.rank) && f.rank >= 0 ? Math.floor(f.rank) : null;
+    if (rank !== null && rank >= def.ranks.length) {
+      rank = def.ranks.length - 1;
+      drop(`rank of faction "${id}" above its highest rank`);
+    }
+    factions[id] = { reputation: isNum(f.reputation) && f.reputation > 0 ? Math.floor(f.reputation) : 0, rank };
+  }
+
   const state: GameState = {
     version: SAVE_VERSION,
     tick: raw.tick,
@@ -316,6 +342,7 @@ export function sanitizeState(raw: any, content: Content): { state: GameState; w
     upgrades,
     npcs,
     quests,
+    factions,
   };
   // Hands beyond the capacity the built upgrades give are released, in plot id order.
   let capacity = handCapacity(state, content);

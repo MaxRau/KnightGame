@@ -183,3 +183,20 @@ describe("farming log messages with the shipped content", () => {
     expect(message).toBe("The Count's reeve takes 27 Wheat Grain and 18 Straw. You keep 3 Wheat Grain and 2 Straw.");
   });
 });
+
+describe("event log: factions", () => {
+  test.each([
+    [{ type: "reputationChanged", faction: "fx.guild", amount: 5 }, "+5 reputation with the Field Guild."],
+    [{ type: "factionJoined", faction: "fx.guild", rank: "fx.guild.hand" }, "You join the Field Guild as a Hand."],
+    [{ type: "rankAdvanced", faction: "fx.guild", rank: "fx.guild.reaper" }, "You are now a Reaper of the Field Guild."],
+  ] as const)("%o", (body, expected) => {
+    expect(formatEvent(ev(body as any), text)).toBe(expected);
+  });
+});
+
+test("Promotion message (shipped content): names the rank and the faction", async () => {
+  const { loadContent } = await import("../../src/content/loader.ts");
+  const { dataFiles } = await import("../helpers/content.ts");
+  const shipped = createText(loadContent(dataFiles()));
+  expect(formatEvent(ev({ type: "rankAdvanced", faction: "wardens", rank: "wardens.huntsman" }), shipped)).toBe("You are now a Huntsman of the Wardens of the Dornwald.");
+});

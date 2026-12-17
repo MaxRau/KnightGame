@@ -17,6 +17,7 @@ import {
   locationSchema,
   npcSchema,
   questSchema,
+  factionSchema,
   plotKindSchema,
   plotSchema,
   plotsFileSchema,
@@ -30,6 +31,8 @@ import {
   type CropDef,
   type FlagDef,
   type QuestDef,
+  type FactionDef,
+  type RankDef,
   type GameConfig,
   type ItemDef,
   type LocationDef,
@@ -50,6 +53,7 @@ export interface RawFile {
 }
 
 export type SubskillEntry = SubskillDef & { skill: string; category: string };
+export type RankEntry = RankDef & { faction: string; index: number };
 
 export interface Content {
   attributes: Record<string, AttributeDef>;
@@ -83,6 +87,11 @@ export interface Content {
   quests: Record<string, QuestDef>;
   /** Quest ids in content order. */
   questOrder: string[];
+  factions: Record<string, FactionDef>;
+  /** Faction ids in content order. */
+  factionOrder: string[];
+  /** Every rank by id, with its faction and its index in the faction's ranks. */
+  ranks: Record<string, RankEntry>;
   text: Record<string, string>;
 }
 
@@ -93,7 +102,7 @@ export class ContentError extends Error {
   }
 }
 
-type ListKind = "attributes" | "flags" | "categories" | "skills" | "items" | "actions" | "locations" | "plotKinds" | "plots" | "crops" | "upgrades" | "npcs" | "quests";
+type ListKind = "attributes" | "flags" | "categories" | "skills" | "items" | "actions" | "locations" | "plotKinds" | "plots" | "crops" | "upgrades" | "npcs" | "quests" | "factions";
 
 const LIST_SCHEMAS: Record<ListKind, z.ZodType> = {
   attributes: attributeSchema,
@@ -109,6 +118,7 @@ const LIST_SCHEMAS: Record<ListKind, z.ZodType> = {
   upgrades: upgradeSchema,
   npcs: npcSchema,
   quests: questSchema,
+  factions: factionSchema,
 };
 
 function classify(file: string): ListKind | "xp" | "game" | "text" | "plotsFile" | null {
@@ -120,7 +130,7 @@ function classify(file: string): ListKind | "xp" | "game" | "text" | "plotsFile"
   if (f === "game.json") return "game";
   if (f === "plots.json") return "plotsFile";
   if (f === "text/en.json") return "text";
-  for (const dir of ["skills", "items", "actions", "locations", "crops", "upgrades", "npcs", "quests"] as const) {
+  for (const dir of ["skills", "items", "actions", "locations", "crops", "upgrades", "npcs", "quests", "factions"] as const) {
     if (f.startsWith(`${dir}/`) && f.endsWith(".json")) return dir;
   }
   return null;
@@ -134,7 +144,7 @@ export function loadContent(files: RawFile[]): Content {
   const issues: string[] = [];
   const lists: Record<ListKind, { file: string; entry: { id: string } }[]> = {
     attributes: [], flags: [], categories: [], skills: [], items: [], actions: [], locations: [],
-    plotKinds: [], plots: [], crops: [], upgrades: [], npcs: [], quests: [],
+    plotKinds: [], plots: [], crops: [], upgrades: [], npcs: [], quests: [], factions: [],
   };
   let xp: XpTable | undefined;
   let game: GameConfig | undefined;
@@ -156,7 +166,7 @@ export function loadContent(files: RawFile[]): Content {
   for (const { file, data } of [...files].sort((a, b) => a.file.localeCompare(b.file))) {
     const kind = classify(file);
     if (!kind) {
-      issues.push(`${file}: unrecognised content file (expected attributes/flags/categories/xp/game/plots.json, text/en.json, or skills|items|actions|locations|crops|upgrades|npcs|quests/*.json)`);
+      issues.push(`${file}: unrecognised content file (expected attributes/flags/categories/xp/game/plots.json, text/en.json, or skills|items|actions|locations|crops|upgrades|npcs|quests|factions/*.json)`);
       continue;
     }
     if (kind === "plotsFile") {
@@ -219,6 +229,20 @@ export function loadContent(files: RawFile[]): Content {
   const upgrades = index<UpgradeDef>("upgrades");
   const npcs = index<NpcDef>("npcs");
   const quests = index<QuestDef>("quests");
+  const factions = index<FactionDef>("factions");
+  const ranks: Record<string, RankEntry> = {};
+  for (const faction of Object.values(factions)) {
+    const where = `faction "${faction.id}"`;
+    faction.ranks.forEach((rank, index) => {
+      if (!rank.id.startsWith(`${faction.id}.`)) issues.push(`${where}: rank id "${rank.id}" must start with "${faction.id}."`);
+      if (rank.id in ranks) issues.push(`${where}: duplicate rank id "${rank.id}"`);
+      ranks[rank.id] = { ...rank, faction: faction.id, index };
+      const prev = faction.ranks[index - 1];
+      if (prev && rank.minReputation < prev.minReputation) {
+        issues.push(`${where}: rank "${rank.id}" needs less reputation (${rank.minReputation}) than the rank below it (${prev.minReputation})`);
+      }
+    });
+  }
 
   const subskills: Record<string, SubskillEntry> = {};
   for (const skill of Object.values(skills)) {
@@ -247,6 +271,10 @@ export function loadContent(files: RawFile[]): Content {
       else if ("met" in leaf) ref(where, "NPC", leaf.met, npcs);
       else if ("affinity" in leaf) ref(where, "NPC", leaf.affinity, npcs);
       else if ("quest" in leaf) ref(where, "quest", leaf.quest, quests);
+      else if ("faction" in leaf) {
+        ref(where, "faction", leaf.faction, factions);
+        if (factions[leaf.faction] && ranks[leaf.minRank]?.faction !== leaf.faction) issues.push(`${where}: unknown rank "${leaf.minRank}" of faction "${leaf.faction}"`);
+      } else if ("reputation" in leaf) ref(where, "faction", leaf.reputation, factions);
       else issues.push(`${where}: unsupported condition leaf "${kind}"`);
     });
   const checkMods = (where: string, mods: Record<string, number> | undefined) => {
@@ -296,6 +324,7 @@ export function loadContent(files: RawFile[]): Content {
     checkMods(where, action.success.from);
     for (const x of action.xp) ref(where, "subskill", x.subskill, subskills);
     for (const d of action.drops) if ("item" in d) ref(where, "item", d.item, items);
+    for (const input of action.inputs) ref(`${where} input`, "item", input.item, items);
   }
   for (const loc of Object.values(locations)) {
     const where = `location "${loc.id}"`;
@@ -381,6 +410,7 @@ export function loadContent(files: RawFile[]): Content {
     }
     npcNodes[npc.id] = nodes;
     checkCondition(`${where} talk`, npc.talk);
+    if (npc.faction !== undefined) ref(where, "faction", npc.faction, factions);
     npc.greetings.forEach((g, i) => {
       if (!(g.node in nodes)) issues.push(`${where} greeting ${i}: unknown node "${g.node}"`);
       checkCondition(`${where} greeting ${i}`, g.condition);
@@ -402,9 +432,10 @@ export function loadContent(files: RawFile[]): Content {
           else if (eff.type === "rapport" && eff.npc !== undefined) ref(at, "NPC", eff.npc, npcs);
           else if (eff.type === "xp" || eff.type === "unlockSubskill") ref(at, "subskill", eff.subskill, subskills);
           else if (eff.type === "startQuest" || eff.type === "turnInQuest") ref(at, "quest", eff.quest, quests);
-          if (eff.type === "giveItem" || eff.type === "gainCoins" || eff.type === "xp" || (eff.type === "rapport" && eff.amount > 0)) grants = true;
-          // Quest effects gate the option by quest state, so it can't be repeated for free either.
-          if (eff.type === "takeItem" || eff.type === "payCoins" || eff.type === "startQuest" || eff.type === "turnInQuest") costs = true;
+          else if (eff.type === "reputation" || eff.type === "joinFaction" || eff.type === "advanceRank") ref(at, "faction", eff.faction, factions);
+          if (eff.type === "giveItem" || eff.type === "gainCoins" || eff.type === "xp" || ((eff.type === "rapport" || eff.type === "reputation") && eff.amount > 0)) grants = true;
+          // Quest and faction effects gate the option by state, so it can't be repeated for free either.
+          if (["takeItem", "payCoins", "startQuest", "turnInQuest", "joinFaction", "advanceRank"].includes(eff.type)) costs = true;
         }
         if (grants && !costs && !opt.once) {
           issues.push(`${at}: grants items, coins, XP or rapport for free, so it must be marked "once"`);
@@ -440,7 +471,22 @@ export function loadContent(files: RawFile[]): Content {
       else if (r.type === "xp" || r.type === "unlockSubskill") ref(at, "subskill", r.subskill, subskills);
       else if (r.type === "rapport" && r.npc !== undefined) ref(at, "NPC", r.npc, npcs);
       else if (r.type === "setFlag") ref(at, "flag", r.flag, flags);
+      else if (r.type === "reputation") ref(at, "faction", r.faction, factions);
     });
+  }
+
+  // ---- factions (after the index above, so leaves can name ranks) ----
+  for (const faction of Object.values(factions)) {
+    const where = `faction "${faction.id}"`;
+    checkCondition(`${where} join`, faction.join);
+    for (const rank of faction.ranks) {
+      const at = `${where} rank "${rank.id}"`;
+      checkCondition(at, rank.condition);
+      for (const r of rank.rewards) {
+        if (r.type === "attribute") ref(at, "attribute", r.attribute, attributes);
+        else ref(at, "flag", r.flag, flags);
+      }
+    }
   }
 
   if (issues.length > 0) throw new ContentError(issues);
@@ -473,6 +519,9 @@ export function loadContent(files: RawFile[]): Content {
     npcNodes,
     quests,
     questOrder: Object.keys(quests),
+    factions,
+    factionOrder: Object.keys(factions),
+    ranks,
     text: text!,
   });
 }

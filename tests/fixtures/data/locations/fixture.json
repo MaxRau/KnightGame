@@ -13,7 +13,7 @@
   },
   {
     "id": "glade", "name": "Glade", "description": "A sunlit glade.",
-    "actions": [],
+    "actions": [{ "action": "glade.burn" }],
     "exits": [{ "to": "grove", "travelTicks": 2000 }, { "to": "field", "travelTicks": 9000 }],
     "npcs": [{ "npc": "fx.hermit", "presence": { "flag": "met_hermit" } }]
   }

@@ -3,6 +3,7 @@ import type { Condition, ConditionLeaf, RequirementLeaf } from "../content/condi
 import type { Content } from "../content/loader.ts";
 import { npcAffinity } from "./affinity.ts";
 import { computeAttributes } from "./attributes.ts";
+import { holdsRank, reputationOf } from "./factions.ts";
 import { questLeafHolds } from "./quests.ts";
 import type { GameState } from "./types.ts";
 
@@ -40,6 +41,8 @@ export function evaluateCondition(cond: Condition | undefined, state: GameState,
       return npcAffinity(state, content, leaf.affinity, attrs) >= leaf.min;
     }
     if ("quest" in leaf) return questLeafHolds(state, content, leaf.quest, leaf.status);
+    if ("faction" in leaf) return holdsRank(state, content, leaf.faction, leaf.minRank);
+    if ("reputation" in leaf) return reputationOf(state, leaf.reputation) >= leaf.min;
     return state.flags[leaf.flag] === true;
   };
 

@@ -311,3 +311,54 @@ describe("persistence: quest state", () => {
     expect(parsed.status === "loaded" && parsed.state.quests["fx.rounds"]!.counts).toEqual([3, 0]);
   });
 });
+
+describe("persistence: faction state", () => {
+  test("a v4 save loads with every faction unjoined", () => {
+    const { factions: _f, ...v4 } = { ...newGame(content, 1), version: 4 };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 4, savedAt: 5, state: v4 }), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.factions).toEqual({ "fx.guild": { reputation: 0, rank: null } });
+    expect(parsed.warnings).toEqual([]);
+  });
+
+  test("reputation and rank survive a round trip", () => {
+    const s = newGame(content, 1);
+    s.factions["fx.guild"] = { reputation: 22, rank: 1 };
+    expect(parseSave(serializeSave(s, 1), content)).toEqual({ status: "loaded", state: s, savedAt: 1, warnings: [] });
+  });
+
+  test("an unknown faction is dropped, a rank above the top is clamped, bad reputation is floored at 0", () => {
+    const s = newGame(content, 1) as any;
+    s.factions["old.faction"] = { reputation: 5, rank: 0 };
+    s.factions["fx.guild"] = { reputation: -4, rank: 7 };
+    const parsed = parseSave(serializeSave(s, 1), content);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.factions).toEqual({ "fx.guild": { reputation: 0, rank: 2 } });
+    expect([...parsed.warnings].sort()).toEqual(['dropped faction "old.faction"', 'dropped rank of faction "fx.guild" above its highest rank']);
+  });
+});
+
+describe("persistence: v4 migration (shipped content)", () => {
+  test("a v4 save that completed Snares and Patience and Wood for the Kiln gets 10 reputation with each faction", async () => {
+    const { dataFiles } = await import("../helpers/content.ts");
+    const shipped = loadContent(dataFiles());
+    const done = { status: "completed", startedAt: 0, counts: [0, 0], visited: [false, false] };
+    const { factions: _f, ...v4 } = { ...newGame(shipped, 1), version: 4, quests: { "forest.snares": done, "forest.kiln_wood": { ...done, counts: [0], visited: [false] } } };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 4, savedAt: 5, state: v4 }), shipped);
+    expect(parsed.status).toBe("loaded");
+    if (parsed.status !== "loaded") return;
+    expect(parsed.state.factions).toEqual({ wardens: { reputation: 10, rank: null }, fellowship: { reputation: 10, rank: null } });
+    expect(parsed.warnings).toEqual([]);
+  });
+
+  test("a v4 save with no entry quest done starts every faction at 0", async () => {
+    const { dataFiles } = await import("../helpers/content.ts");
+    const shipped = loadContent(dataFiles());
+    const { factions: _f, ...v4 } = { ...newGame(shipped, 1), version: 4 };
+    const parsed = parseSave(JSON.stringify({ saveVersion: 4, savedAt: 5, state: v4 }), shipped);
+    if (parsed.status !== "loaded") throw new Error(parsed.status);
+    expect(parsed.state.factions).toEqual({ wardens: { reputation: 0, rank: null }, fellowship: { reputation: 0, rank: null } });
+  });
+});

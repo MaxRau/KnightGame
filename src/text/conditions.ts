@@ -6,6 +6,8 @@ import type { Text } from "./text.ts";
 export function leafLabel(leaf: RequirementLeaf, text: Text): string {
   if ("coins" in leaf) return text.t("condition.coins", { amount: leaf.coins });
   if ("met" in leaf) return text.t("condition.met", { npc: text.name("npc", leaf.met) });
+  if ("faction" in leaf) return text.t("condition.faction", { rank: text.name("rank", leaf.minRank), faction: text.name("faction", leaf.faction) });
+  if ("reputation" in leaf) return text.t("condition.reputation", { min: leaf.min, faction: text.name("faction", leaf.reputation) });
   if ("quest" in leaf) return text.t(`condition.quest.${leaf.status}`, { quest: text.name("quest", leaf.quest) });
   if ("affinity" in leaf) return text.t("condition.affinity", { npc: text.name("npc", leaf.affinity), min: leaf.min });
   if ("subskill" in leaf) {
